@@ -1,3 +1,8 @@
-# Frames brutes exportées de Spritesheets.ai : seules les ~12 frames retenues
-# sont versionnées, dans assets/hero/attack/.
+# Frames brutes de la v1 (Spritesheets.ai), non versionnées
 Spritesheet/
+__pycache__/
+*.pyc
+tools/pixel/out/
+worker/.wrangler/
+node_modules/
+.DS_Store
