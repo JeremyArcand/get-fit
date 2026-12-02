@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Portail vers l'Aventure</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800&family=Figtree:wght@400;600;800&family=Silkscreen&display=swap" rel="stylesheet">
+<style>
+/* VOICE: démo d'animation, une seule chose à regarder
+   IDEA: passer par un portail grec puis traverser les nuages vers le village, comme l'ouverture de Hay Day
+   PICTURE: l'écran de téléphone lui-même, Suivi puis Aventure
+   COLOUR and TYPE: palette du guide B ; Cinzel, Figtree, Silkscreen
+   LAYOUT: un téléphone centré, une ligne d'explication dessous */
+:root{color-scheme:light dark;--bg:light-dark(#e9dcc6,#15110e);--ink:light-dark(#1b1410,#f3e7d6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:24px 12px;gap:14px;min-height:100vh}
+img,.px{image-rendering:pixelated}
+.phone{width:min(390px,100%);height:760px;border:10px solid #1b1410;border-radius:44px;overflow:hidden;position:relative;background:#f3e7d6;color:#1b1410}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column}
+.top{padding:22px 16px 8px;display:flex;justify-content:space-between;align-items:flex-end}
+.t{font:800 26px Cinzel,serif}.s{font-size:13px;color:#6b5a48}
+.lvl{font:12px Silkscreen,monospace;background:#1b1410;color:#ffcf3a;padding:4px 8px;border-radius:4px}
+.mea{height:8px;margin:4px 16px 12px;background:repeating-linear-gradient(90deg,#c4623a 0 8px,transparent 8px 14px);opacity:.6}
+.sw{margin:0 16px 12px;display:flex;border:2px solid #1b1410;border-radius:12px;overflow:hidden}
+.sw button{flex:1;border:0;font:800 14px Figtree;min-height:48px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.on{background:#1b1410;color:#f3e7d6}
+.go{background:#ffcf3a;color:#1b1410;font:13px Silkscreen,monospace!important}
+.portal{width:36px;height:40px;background:url(assets/ui/portail_sheet.png) 0 0/216px 40px;animation:spin .6s steps(6) infinite}
+@keyframes spin{to{background-position:-216px 0}}
+.card{margin:0 16px 10px;background:#fffaf2;border:2px solid #1b1410;border-radius:14px;padding:12px;box-shadow:3px 3px 0 #1b1410;display:flex;gap:10px;align-items:center}
+.card img{width:28px;height:28px}.card b{font-size:22px;display:block;line-height:1.1}
+.adv{opacity:0;pointer-events:none;background:#7fb3cf}
+.adv.show{opacity:1;pointer-events:auto}
+.world{position:absolute;inset:0;background:url(assets/scenes/village.png) center/cover no-repeat;transform-origin:50% 62%}
+.hud{position:absolute;left:0;right:0;top:0;padding:22px 12px 0;display:flex;justify-content:space-between;align-items:center}
+.chip{background:#fff8ec;border:2px solid #1b1410;border-radius:99px;padding:4px 10px;font:12px Silkscreen,monospace}
+.back{border:2px solid #1b1410;background:#fffaf2;border-radius:12px;min-height:44px;padding:0 12px;font:800 13px Figtree;display:flex;gap:6px;align-items:center;cursor:pointer}
+.heroCard{position:absolute;left:12px;right:12px;bottom:16px;background:#fffaf2;border:2px solid #1b1410;border-radius:16px;padding:12px;box-shadow:3px 3px 0 #1b1410;display:flex;gap:12px;align-items:center}
+.blocks{display:flex;gap:2px;margin-top:6px}.blocks i{flex:1;height:8px;background:#eadbc4}.blocks i.f{background:#ffcf3a}
+.vortex{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#ffe9a8 0 8%,#7fd4ff 8% 20%,#2f8de0 20% 34%,#9d4edd 34% 48%,#1d5fa8 48% 62%,#0b1026 62%);clip-path:circle(0% at 75% 15%);opacity:0}
+.clouds{position:absolute;inset:0;pointer-events:none;opacity:0}
+.clouds img{position:absolute;width:260px}
+.hint{max-width:390px;text-align:center;font-size:14px;color:light-dark(#6b5a48,#b3a28d)}
+button:focus-visible{outline:3px solid #1f6fb2;outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <section class="screen" id="suivi" aria-label="Mode Suivi">
+    <div class="top"><div><div class="s">Mercredi 2 décembre</div><div class="t">Aujourd'hui</div></div><span class="lvl">NIV 9</span></div>
+    <div class="mea"></div>
+    <div class="sw"><button class="on" aria-pressed="true">Suivi</button><button class="go" id="toAdv" aria-label="Passer le portail vers l'Aventure"><span class="portal px" aria-hidden="true"></span>Aventure</button></div>
+    <div class="card"><img src="assets/ui/lune.png" alt=""><div><b>84</b><span class="s">Sommeil · Reposé</span></div></div>
+    <div class="card"><img src="assets/ui/coeur.png" alt=""><div><b>63 bpm</b><span class="s">FC au repos · −5 en 6 sem.</span></div></div>
+    <div class="card"><img src="assets/ui/pas.png" alt=""><div><b>8 430</b><span class="s">Pas aujourd'hui</span></div></div>
+    <div class="card"><img src="assets/ui/haltere.png" alt=""><div><b>3 sur 4</b><span class="s">Séances cette semaine</span></div></div>
+  </section>
+  <section class="screen adv" id="adv" aria-label="Mode Aventure">
+    <div class="world" id="world" role="img" aria-label="Le village : Temple, Forge, Stade, Agora et le héros"></div>
+    <div class="hud"><button class="back" id="toSuivi"><img src="assets/ui/coeur.png" alt="" style="width:18px;height:18px">Suivi</button><div style="display:flex;gap:6px"><span class="chip">340 or</span><span class="chip">120 énergie</span></div></div>
+    <div class="heroCard" id="heroCard"><img src="assets/icons/app-192.png" alt="Ton héros" style="width:56px;height:56px;border:2px solid #1b1410;border-radius:12px"><div style="flex:1"><div style="font:800 17px Cinzel,serif">Jérémy · Hoplite</div><div class="s">Niveau 9 · Forge 4 · Stade 5 · Agora 4</div><div class="blocks"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div>
+  </section>
+  <div class="vortex" id="vortex"></div>
+  <div class="clouds" id="clouds">
+    <img class="px" src="assets/ui/nuage1.png" alt="" data-dx="-1" data-dy="-1" style="left:-60px;top:20px">
+    <img class="px" src="assets/ui/nuage2.png" alt="" data-dx="1" data-dy="-1" style="left:170px;top:-10px">
+    <img class="px" src="assets/ui/nuage3.png" alt="" data-dx="-1" data-dy="0" style="left:-90px;top:200px">
+    <img class="px" src="assets/ui/nuage1.png" alt="" data-dx="1" data-dy="0" style="left:180px;top:240px">
+    <img class="px" src="assets/ui/nuage2.png" alt="" data-dx="-1" data-dy="0" style="left:20px;top:360px">
+    <img class="px" src="assets/ui/nuage3.png" alt="" data-dx="1" data-dy="1" style="left:160px;top:470px">
+    <img class="px" src="assets/ui/nuage1.png" alt="" data-dx="-1" data-dy="1" style="left:-70px;top:560px">
+    <img class="px" src="assets/ui/nuage2.png" alt="" data-dx="1" data-dy="1" style="left:150px;top:640px">
+    <img class="px" src="assets/ui/nuage3.png" alt="" data-dx="0" data-dy="0" style="left:60px;top:110px">
+    <img class="px" src="assets/ui/nuage1.png" alt="" data-dx="0" data-dy="1" style="left:50px;top:480px">
+  </div>
+</div>
+<p class="hint">Touche le portail « Aventure » : il s'ouvre, tu traverses les nuages et la caméra plonge vers ton village. « Suivi » te ramène.</p>
+<script>
+{
+const $ = id => document.getElementById(id);
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clouds = [...document.querySelectorAll('#clouds img')];
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let busy = false;
+function setClouds(out, ms) {
+  clouds.forEach(c => {
+    c.style.transition = `transform ${ms}ms cubic-bezier(.2,.7,.2,1), opacity ${ms}ms`;
+    const dx = +c.dataset.dx, dy = +c.dataset.dy;
+    c.style.transform = out ? `translate(${dx * 320}px, ${dy * 260}px) scale(1.6)` : 'none';
+    c.style.opacity = out ? '0' : '1';
+  });
+}
+async function toAdventure() {
+  if (busy) return; busy = true;
+  const v = $('vortex'), cl = $('clouds'), w = $('world'), adv = $('adv'), hc = $('heroCard');
+  if (reduce) { adv.classList.add('show'); busy = false; return; }
+  v.style.transition = 'clip-path .55s ease-in, opacity .2s'; v.style.opacity = '1'; v.style.clipPath = 'circle(150% at 75% 15%)';
+  await wait(520);
+  cl.style.transition = 'none'; setClouds(false, 0); cl.style.opacity = '1'; cl.style.background = '#bfe3ff';
+  w.style.transition = 'none'; w.style.transform = 'scale(2.6)'; hc.style.transition = 'none'; hc.style.transform = 'translateY(140%)';
+  adv.classList.add('show'); $('suivi').style.visibility = 'hidden';
+  v.style.transition = 'opacity .25s'; v.style.opacity = '0';
+  await wait(260);
+  cl.style.transition = 'background .5s'; cl.style.background = 'transparent';
+  requestAnimationFrame(() => {
+    setClouds(true, 1500);
+    w.style.transition = 'transform 1.7s cubic-bezier(.16,.8,.2,1)'; w.style.transform = 'scale(1)';
+  });
+  await wait(1250);
+  hc.style.transition = 'transform .45s cubic-bezier(.2,1.4,.4,1)'; hc.style.transform = 'none';
+  await wait(500);
+  cl.style.opacity = '0'; v.style.clipPath = 'circle(0% at 75% 15%)'; busy = false;
+}
+async function toSuivi() {
+  if (busy) return; busy = true;
+  const cl = $('clouds'), adv = $('adv'), w = $('world');
+  if (reduce) { adv.classList.remove('show'); $('suivi').style.visibility = 'visible'; busy = false; return; }
+  cl.style.opacity = '1'; setClouds(true, 0);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setClouds(false, 600); w.style.transition = 'transform .7s ease-in'; w.style.transform = 'scale(1.8)';
+  }));
+  await wait(650);
+  adv.classList.remove('show'); $('suivi').style.visibility = 'visible';
+  cl.style.transition = 'opacity .35s'; cl.style.opacity = '0';
+  await wait(360); busy = false;
+}
+$('toAdv').addEventListener('click', toAdventure);
+$('toSuivi').addEventListener('click', toSuivi);
+}
+</script>
+</body>
+</html>
