@@ -113,6 +113,7 @@ print('ok')
 
 bg = combat_bg(False)
 bg.ell(30, 140, 74, 146, 'cave'); bg.ell(130, 140, 170, 146, 'cave')
+bg.big(2).save('out/combat_base.png')  # décor sans personnages, pour l'app
 bg.im.alpha_composite(hero_attack(2).im, (10, 80))
 bg.im.alpha_composite(harpy(1).im, (108, 22))
 bg.big(2).save('out/combat.png')
