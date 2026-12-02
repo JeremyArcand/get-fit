@@ -38,11 +38,11 @@ Lis `docs/decisions-design.md` avant toute modification de règle de jeu, et `do
 - `worker/` : Cloudflare Worker qui ira chercher les données Garmin (amorce, à compléter quand la montre et la clé API sont disponibles).
 
 ## Prochaines étapes
-1. Intégrer le pixel art dans `app/` (village, carte saga avec étapes dynamiques, combat animé).
-2. Coder l'économie (équipement, fusion, Forge).
-3. Brancher le Worker sur l'API personnelle Garmin, puis remplacer les données fictives.
-4. Publier sur GitHub Pages.
+1. Brancher le Worker sur l'API personnelle Garmin, puis remplacer les données fictives.
+2. Équilibrer l'économie par simulation.
 
 ## Conventions
+- Travailler directement sur `main` : chaque modification est poussée et publiée sur GitHub Pages.
+- `app/sw.js` est en « réseau d'abord » ; ajouter les nouveaux assets à sa liste pour le mode hors ligne.
 - Pas de secrets dans le dépôt : la clé Garmin vit dans les secrets du Worker (`wrangler secret put`).
 - Le style visuel : vase grec à figures noires — terre cuite #c4623a, noir #1b1410, bleu égéen #1f6fb2 ; polices Cinzel (titres) et Figtree (texte).
