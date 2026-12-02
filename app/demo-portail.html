@@ -30,7 +30,7 @@ img,.px{image-rendering:pixelated}
 @keyframes spin{to{background-position:-216px 0}}
 .card{margin:0 16px 10px;background:#fffaf2;border:2px solid #1b1410;border-radius:14px;padding:12px;box-shadow:3px 3px 0 #1b1410;display:flex;gap:10px;align-items:center}
 .card img{width:28px;height:28px}.card b{font-size:22px;display:block;line-height:1.1}
-.adv{opacity:0;pointer-events:none;background:#7fb3cf}
+.adv{opacity:0;pointer-events:none;background:linear-gradient(#bfe3ff 0 55%,#c99e6a 55%)}
 .adv.show{opacity:1;pointer-events:auto}
 .world{position:absolute;inset:0;background:url(assets/scenes/village.png) center/cover no-repeat;transform-origin:50% 62%}
 .hud{position:absolute;left:0;right:0;top:0;padding:22px 12px 0;display:flex;justify-content:space-between;align-items:center}
@@ -38,7 +38,6 @@ img,.px{image-rendering:pixelated}
 .back{border:2px solid #1b1410;background:#fffaf2;border-radius:12px;min-height:44px;padding:0 12px;font:800 13px Figtree;display:flex;gap:6px;align-items:center;cursor:pointer}
 .heroCard{position:absolute;left:12px;right:12px;bottom:16px;background:#fffaf2;border:2px solid #1b1410;border-radius:16px;padding:12px;box-shadow:3px 3px 0 #1b1410;display:flex;gap:12px;align-items:center}
 .blocks{display:flex;gap:2px;margin-top:6px}.blocks i{flex:1;height:8px;background:#eadbc4}.blocks i.f{background:#ffcf3a}
-.vortex{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#ffe9a8 0 8%,#7fd4ff 8% 20%,#2f8de0 20% 34%,#9d4edd 34% 48%,#1d5fa8 48% 62%,#0b1026 62%);clip-path:circle(0% at 75% 15%);opacity:0}
 .clouds{position:absolute;inset:0;pointer-events:none;opacity:0}
 .clouds img{position:absolute;width:260px}
 .hint{max-width:390px;text-align:center;font-size:14px;color:light-dark(#6b5a48,#b3a28d)}
@@ -61,8 +60,7 @@ button:focus-visible{outline:3px solid #1f6fb2;outline-offset:2px}
     <div class="hud"><button class="back" id="toSuivi"><img src="assets/ui/coeur.png" alt="" style="width:18px;height:18px">Suivi</button><div style="display:flex;gap:6px"><span class="chip">340 or</span><span class="chip">120 énergie</span></div></div>
     <div class="heroCard" id="heroCard"><img src="assets/icons/app-192.png" alt="Ton héros" style="width:56px;height:56px;border:2px solid #1b1410;border-radius:12px"><div style="flex:1"><div style="font:800 17px Cinzel,serif">Jérémy · Hoplite</div><div class="s">Niveau 9 · Forge 4 · Stade 5 · Agora 4</div><div class="blocks"><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i class="f"></i><i></i><i></i><i></i></div></div></div>
   </section>
-  <div class="vortex" id="vortex"></div>
-  <div class="clouds" id="clouds">
+    <div class="clouds" id="clouds">
     <img class="px" src="assets/ui/nuage1.png" alt="" data-dx="-1" data-dy="-1" style="left:-60px;top:20px">
     <img class="px" src="assets/ui/nuage2.png" alt="" data-dx="1" data-dy="-1" style="left:170px;top:-10px">
     <img class="px" src="assets/ui/nuage3.png" alt="" data-dx="-1" data-dy="0" style="left:-90px;top:200px">
@@ -75,7 +73,7 @@ button:focus-visible{outline:3px solid #1f6fb2;outline-offset:2px}
     <img class="px" src="assets/ui/nuage1.png" alt="" data-dx="0" data-dy="1" style="left:50px;top:480px">
   </div>
 </div>
-<p class="hint">Touche le portail « Aventure » : il s'ouvre, tu traverses les nuages et la caméra plonge vers ton village. « Suivi » te ramène.</p>
+<p class="hint">Touche le portail « Aventure » : les nuages se forment, puis s'écartent pendant que la caméra descend de très haut jusqu'à ton village. « Suivi » te ramène.</p>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -93,34 +91,33 @@ function setClouds(out, ms) {
 }
 async function toAdventure() {
   if (busy) return; busy = true;
-  const v = $('vortex'), cl = $('clouds'), w = $('world'), adv = $('adv'), hc = $('heroCard');
-  if (reduce) { adv.classList.add('show'); busy = false; return; }
-  v.style.transition = 'clip-path .55s ease-in, opacity .2s'; v.style.opacity = '1'; v.style.clipPath = 'circle(150% at 75% 15%)';
-  await wait(520);
-  cl.style.transition = 'none'; setClouds(false, 0); cl.style.opacity = '1'; cl.style.background = '#bfe3ff';
-  w.style.transition = 'none'; w.style.transform = 'scale(2.6)'; hc.style.transition = 'none'; hc.style.transform = 'translateY(140%)';
+  const cl = $('clouds'), w = $('world'), adv = $('adv'), hc = $('heroCard');
+  if (reduce) { adv.classList.add('show'); $('suivi').style.visibility = 'hidden'; busy = false; return; }
+  setClouds(true, 0); cl.style.transition = 'opacity .3s'; cl.style.opacity = '1';
+  requestAnimationFrame(() => requestAnimationFrame(() => setClouds(false, 450)));
+  await wait(480);
+  w.style.transition = 'none'; w.style.transform = 'scale(.28)';
+  hc.style.transition = 'none'; hc.style.transform = 'translateY(140%)';
   adv.classList.add('show'); $('suivi').style.visibility = 'hidden';
-  v.style.transition = 'opacity .25s'; v.style.opacity = '0';
-  await wait(260);
-  cl.style.transition = 'background .5s'; cl.style.background = 'transparent';
-  requestAnimationFrame(() => {
-    setClouds(true, 1500);
-    w.style.transition = 'transform 1.7s cubic-bezier(.16,.8,.2,1)'; w.style.transform = 'scale(1)';
-  });
-  await wait(1250);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    setClouds(true, 1600);
+    w.style.transition = 'transform 2.2s cubic-bezier(.22,.7,.18,1)'; w.style.transform = 'scale(1)';
+  }));
+  await wait(1900);
   hc.style.transition = 'transform .45s cubic-bezier(.2,1.4,.4,1)'; hc.style.transform = 'none';
   await wait(500);
-  cl.style.opacity = '0'; v.style.clipPath = 'circle(0% at 75% 15%)'; busy = false;
+  cl.style.opacity = '0'; busy = false;
 }
 async function toSuivi() {
   if (busy) return; busy = true;
-  const cl = $('clouds'), adv = $('adv'), w = $('world');
+  const cl = $('clouds'), adv = $('adv'), w = $('world'), hc = $('heroCard');
   if (reduce) { adv.classList.remove('show'); $('suivi').style.visibility = 'visible'; busy = false; return; }
-  cl.style.opacity = '1'; setClouds(true, 0);
+  hc.style.transition = 'transform .3s ease-in'; hc.style.transform = 'translateY(140%)';
+  cl.style.transition = 'none'; cl.style.opacity = '1'; setClouds(true, 0);
   requestAnimationFrame(() => requestAnimationFrame(() => {
-    setClouds(false, 600); w.style.transition = 'transform .7s ease-in'; w.style.transform = 'scale(1.8)';
+    setClouds(false, 900); w.style.transition = 'transform 1s ease-in'; w.style.transform = 'scale(.28)';
   }));
-  await wait(650);
+  await wait(950);
   adv.classList.remove('show'); $('suivi').style.visibility = 'visible';
   cl.style.transition = 'opacity .35s'; cl.style.opacity = '0';
   await wait(360); busy = false;
