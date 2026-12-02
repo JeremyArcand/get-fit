@@ -21,11 +21,13 @@ Lis `docs/decisions-design.md` avant toute modification de règle de jeu, et `do
 - Énergie : +40 par séance montre, +30 par saisie, plafond 100 + 20 × niveau du Stade. Une quête coûte 20.
 - Saisies manuelles : max 2 / semaine.
 
-## Économie (décidée, pas encore codée)
-- Équipement porté : arme, bouclier, casque, armure, amulette → attaque, défense, PV.
-- Raretés : Commun, Rare, Ultra-rare, Mythique, Légendaire. Fusion de 3 objets identiques → rareté supérieure (coûte de l'or).
-- Amélioration +1 à +10 à la Forge avec de l'or, **plafonnée au niveau réel de la Forge**.
-- Vente d'objets ; décorations du village achetées avec de l'or (cosmétique seulement).
+## Économie (codée dans `app/index.html` ; chiffres provisoires, pas encore simulés)
+- Équipement porté : arme, bouclier, casque, armure, amulette → attaque, défense, PV (× 1 / 1,6 / 2,5 / 4 / 6 selon la rareté, +10 % par amélioration). Bonus de victoire = (attaque + défense + PV/5) × 0,2 %, total plafonné à 95 %.
+- Raretés : Commun, Rare, Ultra-rare, Mythique, Légendaire. Fusion de 3 objets identiques (même nom, même rareté, non portés) → rareté supérieure, coût 50 × 2^rareté (Commun = 0).
+- Amélioration +1 à +10 à la Forge, **plafonnée au niveau réel de la Forge**, coût 25 × (n visé) × (rareté + 1).
+- Vente : 8 / 25 / 80 / 250 / 800 or, +5 par amélioration. Décorations du village (cosmétique seulement) : 150 / 300 / 500.
+- Or passif : +3 par 1000 pas (max 12 000 pas), crédité à la fin de la journée.
+- Butin seulement après une vraie séance : un objet possible par séance des 7 derniers jours.
 
 ## Structure
 - `app/` : la PWA (HTML/CSS/JS sans framework pour l'instant). `index.html` = prototype jouable avec données Garmin fictives.
