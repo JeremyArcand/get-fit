@@ -4,6 +4,8 @@ App personnelle de suivi d'entraînement **gamifiée** : les vraies données d'u
 
 Lis `docs/decisions-design.md` avant toute modification de règle de jeu, et `docs/etude-progression-engagement.md` pour le pourquoi.
 
+**Design :** l'app a deux modes, **Suivi** (vraies données, interface moderne) et **Aventure** (jeu en pixel art), avec un sélecteur en haut. Pour tout écran du Suivi, suis `docs/guide-style-suivi.md` (direction B « Accents pixel ») et utilise les icônes de `app/assets/ui/`.
+
 ## Principe central (à ne jamais casser)
 - **Deux vitesses** : le *héros* (XP, niveau, butin) récompense l'**effort** chaque jour ; le *village* (bâtiments) reflète les **résultats réels**, lentement.
 - Chaque bâtiment affiche la **vraie métrique** à côté de son niveau (ex. « Stade niv. 5 — FC au repos 63 bpm, −5 »).
