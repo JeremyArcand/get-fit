@@ -1,0 +1,15 @@
+name = "getfit-garmin"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+# Interroge Garmin toutes les heures
+[triggers]
+crons = ["7 * * * *"]
+
+[[kv_namespaces]]
+binding = "DATA"
+id = "A_REMPLIR_APRES_wrangler_kv_namespace_create"
+
+# Secrets (jamais dans le dépôt) :
+#   wrangler secret put GARMIN_API_KEY
+#   wrangler secret put APP_TOKEN      (jeton partagé avec l'app)

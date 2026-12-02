@@ -1,0 +1,44 @@
+# Get Fit — contexte pour Claude Code
+
+App personnelle de suivi d'entraînement **gamifiée** : les vraies données d'une montre Garmin (Venu 3) font progresser un héros grec et son village. Tout le texte de l'app est en **français (Québec)**.
+
+Lis `docs/decisions-design.md` avant toute modification de règle de jeu, et `docs/etude-progression-engagement.md` pour le pourquoi.
+
+## Principe central (à ne jamais casser)
+- **Deux vitesses** : le *héros* (XP, niveau, butin) récompense l'**effort** chaque jour ; le *village* (bâtiments) reflète les **résultats réels**, lentement.
+- Chaque bâtiment affiche la **vraie métrique** à côté de son niveau (ex. « Stade niv. 5 — FC au repos 63 bpm, −5 »).
+- **Jamais de pénalité directe.** On retire des bonus, on n'enlève pas d'XP.
+- L'or **ne peut jamais** acheter d'énergie ni de niveaux de bâtiment : ceux-là viennent seulement de la vraie vie.
+
+## Règles chiffrées (référence : `app/index.html`, fonction `compute()`)
+- XP séance = METs × minutes × 0,42 (saisie manuelle × 0,75). Muscu 5 METs, course 9, hockey 8 (Compendium 2024).
+- Coût du niveau n du héros = 300 × n^0,75.
+- Bonus de repos : +40 XP par jour sans séance, plafond 120, consommé jusqu'à 50 % de la séance suivante.
+- État du jour (nuit précédente) : score ≥ 80 Reposé (XP ×1,25), < 60 Fatigué (énergie −10).
+- Bâtiments : montée quand la métrique cible dépasse le niveau, au plus 1 niveau / 14 j (4 j sous le record) et seulement si actif dans les 7 derniers jours. Baisse : −1 par 14 j d'inactivité de l'activité liée, plancher = moitié du record.
+- Énergie : +40 par séance montre, +30 par saisie, plafond 100 + 20 × niveau du Stade. Une quête coûte 20.
+- Saisies manuelles : max 2 / semaine.
+
+## Économie (décidée, pas encore codée)
+- Équipement porté : arme, bouclier, casque, armure, amulette → attaque, défense, PV.
+- Raretés : Commun, Rare, Ultra-rare, Mythique, Légendaire. Fusion de 3 objets identiques → rareté supérieure (coûte de l'or).
+- Amélioration +1 à +10 à la Forge avec de l'or, **plafonnée au niveau réel de la Forge**.
+- Vente d'objets ; décorations du village achetées avec de l'or (cosmétique seulement).
+
+## Structure
+- `app/` : la PWA (HTML/CSS/JS sans framework pour l'instant). `index.html` = prototype jouable avec données Garmin fictives.
+- `app/assets/` : pixel art (sprites, scènes, icônes). Facteur d'agrandissement ×2 à ×6, toujours `image-rendering: pixelated`.
+- `app/assets/scenes/saga_base.png` + `saga_nodes.json` : carte d'aventure verticale sans les étapes, et coordonnées des 20 étapes (pixels de base, ×2 à l'affichage) pour les dessiner dynamiquement.
+- `tools/pixel/` : générateurs Python (Pillow) de tout le pixel art. `cd tools/pixel && mkdir -p out && python3 anim.py && python3 saga.py`.
+- `tools/simulation/` : simulation de 26 semaines pour équilibrer les courbes.
+- `worker/` : Cloudflare Worker qui ira chercher les données Garmin (amorce, à compléter quand la montre et la clé API sont disponibles).
+
+## Prochaines étapes
+1. Intégrer le pixel art dans `app/` (village, carte saga avec étapes dynamiques, combat animé).
+2. Coder l'économie (équipement, fusion, Forge).
+3. Brancher le Worker sur l'API personnelle Garmin, puis remplacer les données fictives.
+4. Publier sur GitHub Pages.
+
+## Conventions
+- Pas de secrets dans le dépôt : la clé Garmin vit dans les secrets du Worker (`wrangler secret put`).
+- Le style visuel : vase grec à figures noires — terre cuite #c4623a, noir #1b1410, bleu égéen #1f6fb2 ; polices Cinzel (titres) et Figtree (texte).
