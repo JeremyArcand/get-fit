@@ -62,7 +62,7 @@ select,input{font:16px Figtree;padding:9px;border-radius:9px;border:1px solid va
 .scene{position:relative;width:min(100vw,390px);aspect-ratio:390/430;margin:0 0 12px;left:50%;translate:-50%;background:url(assets/scenes/village.png) 0 0/100% 100%;border-radius:12px;overflow:hidden}
 .lab{position:absolute;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:4px;padding:2px 7px;font-size:12px;line-height:1.3;white-space:nowrap}
 .lab b{display:block;font-family:Cinzel,serif;font-size:13px}
-.mapwrap{position:relative;margin-bottom:12px}
+.mapwrap{position:relative;width:min(100vw,394px);left:50%;translate:-50%;margin-bottom:12px}
 .map{height:min(56vh,540px);overflow:auto;overscroll-behavior:contain;border-radius:12px;border:2px solid #1b1410;background:#1b1410}
 .mapin{position:relative;width:calc(195px*var(--z));height:calc(1000px*var(--z));margin:0 auto;overflow:hidden;background:url(assets/scenes/saga_base.png) 0 0/100% 100%}
 .mapin canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -85,14 +85,15 @@ dialog.duel::backdrop{background:#000a}
 .harpy{left:216px;top:44px;width:168px;height:168px;background-image:url(assets/sprites/harpy_fly.png);background-size:672px 168px;animation:vol .6s steps(4) infinite;transition:transform .35s ease-in,opacity .6s}
 @keyframes vol{to{background-position-x:-672px}}
 @keyframes lance{to{background-position-x:-920px}}
+@keyframes rate{to{background-position-x:-552px}}
 @keyframes pique{to{background-position-x:-336px}}
-[data-ph=attaque] .hero{animation:lance .7s steps(5);transform:translateX(56px)}
-[data-ph=esquive] .hero{animation:lance .7s steps(5);transform:translateX(30px)}
+[data-ph=attaque] .hero{animation:lance .7s steps(5);transform:translateX(84px)}
+[data-ph=esquive] .hero{animation:rate .7s steps(3);transform:translateX(30px)}
 [data-ph=esquive] .harpy{transform:translateY(-34px)}
 [data-ph=pique] .harpy,[data-ph=attaque] .harpy,[data-ph=griffe] .harpy,[data-ph=touche] .harpy,[data-ph=victoire] .harpy{background-image:url(assets/sprites/harpy_attack.png);background-size:504px 168px;animation:pique .4s steps(2) infinite}
-[data-ph=pique] .harpy,[data-ph=attaque] .harpy{transform:translate(-18px,52px)}
-[data-ph=touche] .harpy,[data-ph=victoire] .harpy{animation:none;background-position-x:-336px;transform:translate(0,52px)}
-[data-ph=touche] .hero{transform:translateX(56px);background-position-x:-552px}
+[data-ph=pique] .harpy,[data-ph=attaque] .harpy{transform:translate(-18px,64px)}
+[data-ph=touche] .harpy,[data-ph=victoire] .harpy{animation:none;background-position-x:-336px;transform:translate(0,64px)}
+[data-ph=touche] .hero{transform:translateX(84px);background-position-x:-552px}
 [data-ph=victoire] .harpy{opacity:0;transform:translate(26px,80px)}
 [data-ph=griffe] .harpy{transform:translate(-110px,44px)}
 [data-ph=recul] .hero{transform:translateX(-16px);filter:brightness(1.8)}
@@ -117,12 +118,12 @@ const CAT={muscu:'force',course:'cardio',hockey:'cardio',soccer:'cardio',basket:
 const K=0.42,TH=[0,8,16,25,34,44,54,65,77,90],HIST=42;
 const ZONES=[
 {id:'village',nom:'Village',de:'du village',lvl:1,req:s=>true},
-{id:'arcadie',nom:"Forêt d'Arcadie",lvl:2,req:s=>true},
-{id:'parnasse',nom:'Grottes du Parnasse',lvl:6,req:s=>true},
-{id:'volcan',nom:"Volcan d'Héphaïstos",lvl:9,req:s=>s.forge>=4,txt:'Forge 4',now:s=>s.forge},
-{id:'crete',nom:'Labyrinthe de Crète',lvl:13,req:s=>s.agora>=6,txt:'Agora 6',now:s=>s.agora},
-{id:'olympe',nom:'Mont Olympe',lvl:10,req:s=>s.stade>=5,txt:'Stade 5',now:s=>s.stade},
-{id:'enfers',nom:'Les Enfers',lvl:18,req:s=>s.forge>=8&&s.stade>=8&&s.agora>=8,txt:'Tous les bâtiments 8',now:s=>`Forge ${s.forge}, Stade ${s.stade}, Agora ${s.agora}`}];
+{id:'arcadie',nom:"Forêt d'Arcadie",de:"d'Arcadie",lvl:2,req:s=>true},
+{id:'parnasse',nom:'Grottes du Parnasse',de:'du Parnasse',lvl:6,req:s=>true},
+{id:'volcan',nom:"Volcan d'Héphaïstos",de:"d'Héphaïstos",lvl:9,req:s=>s.forge>=4,txt:'Forge 4',now:s=>s.forge},
+{id:'crete',nom:'Labyrinthe de Crète',de:'de Crète',lvl:13,req:s=>s.agora>=6,txt:'Agora 6',now:s=>s.agora},
+{id:'olympe',nom:'Mont Olympe',de:"de l'Olympe",lvl:10,req:s=>s.stade>=5,txt:'Stade 5',now:s=>s.stade},
+{id:'enfers',nom:'Les Enfers',de:'des Enfers',lvl:18,req:s=>s.forge>=8&&s.stade>=8&&s.agora>=8,txt:'Tous les bâtiments 8',now:s=>`Forge ${s.forge}, Stade ${s.stade}, Agora ${s.agora}`}];
 let SAGA=null,sagaErr=false,mapZ=2,mapSel=null;
 const RAR=[['Commun',70],['Rare',22],['Ultra-rare',6],['Mythique',1.8],['Légendaire',.2]];
 const OBJ=['Glaive','Bouclier','Casque','Lance','Cnémides','Amulette'];
@@ -269,7 +270,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.q){const n=+b.dataset.q,c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20)return;
   S.quests.push({day:c.n-1,z:z.id,n});
   if(Math.random()<proba(c,z)){const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4));S.gold+=gold;let r=Math.random()*100*(1-c.agora*.03),acc=0,rar='Commun';for(const[k,w]of RAR.slice().reverse()){acc+=w;if(r<acc){rar=k;break}}
-   S.inv.push({n:OBJ[Math.floor(Math.random()*OBJ.length)]+' '+(z.de||'de '+z.nom.split(' ').pop()),r:rar});S.saga=Math.max(faites(),n);save();duel(true,`Victoire ! +${gold} or · objet ${rar}`)}
+   S.inv.push({n:OBJ[Math.floor(Math.random()*OBJ.length)]+' '+z.de,r:rar});S.saga=Math.max(faites(),n);save();duel(true,`Victoire ! +${gold} or · objet ${rar}`)}
   else{save();duel(false,'Retraite… le héros reviendra plus fort.')}return}});
 document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElementById('mErr').textContent=''});
 render();
