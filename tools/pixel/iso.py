@@ -26,7 +26,7 @@ P.update({
 })
 
 T = 16
-G = 27                    # grille 27×27
+G = 35                    # grille 35×35
 OX, OY = G * T + 40, 40   # origine écran de la tuile (0,0)
 W, H = 2 * G * T + 80, int(2 * G * T * .6) + 420
 
@@ -104,7 +104,7 @@ def cylinder(s, cx, cy, z, r, h, left, right, top):
 random.seed(11)
 CEN = (G - 1) / 2
 CW0 = CEN * T + T / 2            # centre monde
-def Rt(a): return 12.4 + .7 * math.sin(a * 3 + 1) + .4 * math.sin(a * 5) + .2 * math.sin(a * 8 + 2)   # rayon en tuiles
+def Rt(a): return 16.4 + .9 * math.sin(a * 3 + 1) + .4 * math.sin(a * 5) + .2 * math.sin(a * 8 + 2)   # rayon en tuiles
 def inside(i, j):
     d = math.hypot(i - CEN, j - CEN); a = math.atan2(j - CEN, i - CEN)
     return d < Rt(a) - .55
@@ -113,7 +113,7 @@ def outline(z, k=1.0, n=160, wob=0):
     return [pr(CW0 + Rt(a) * T * k * (1 + wob * math.sin(a * 7)) * math.cos(a), CW0 + Rt(a) * T * k * (1 + wob * math.sin(a * 7)) * math.sin(a), z) for a in [i * 2 * math.pi / n for i in range(n)]]
 
 SAND, WATER = set(), set()
-PLAZA = {(i, j) for i in (12, 13, 14) for j in (12, 13, 14)}
+PLAZA = {(i, j) for i in (16, 17, 18) for j in (16, 17, 18)}
 def chemin(a, b):
     (i, j), (k, l) = a, b
     while (i, j) != (k, l):
@@ -121,20 +121,24 @@ def chemin(a, b):
         if i != k: i += 1 if k > i else -1
         elif j != l: j += 1 if l > j else -1
     SAND.add((k, l))
-BATS = {'temple': (11, 7, 3, 3, (12, 10)), 'bibliotheque': (6, 13, 3, 3, (9, 14)), 'colisee': (17, 6, 3, 3, (17, 9)),
-        'forge': (11, 18, 3, 3, (12, 17)), 'stade': (19, 12, 3, 3, (18, 13)), 'agora': (17, 17, 3, 3, (17, 16))}
-for k, (i0, j0, ni, nj, door) in BATS.items(): chemin((13, 13), door)
+BATS = {'temple': (15, 11, 3, 3, (16, 14)), 'bibliotheque': (10, 17, 3, 3, (13, 18)), 'colisee': (21, 10, 3, 3, (21, 13)),
+        'forge': (15, 22, 3, 3, (16, 21)), 'stade': (23, 16, 3, 3, (22, 17)), 'agora': (21, 21, 3, 3, (21, 20))}
+for k, (i0, j0, ni, nj, door) in BATS.items(): chemin((17, 17), door)
+PORTAIL = (27, 7, 2, 2)
+for a2, b2 in (((18, 15), (20, 15)), ((20, 15), (20, 8)), ((20, 8), (26, 8))): chemin(a2, b2)
+PLOTS = [(8, 8), (4, 21), (12, 27), (27, 19)]
 SAND |= PLAZA
 WATER = set()
-POND = (21.0 * T, 19.6 * T, 1.9 * T, 1.3 * T)
-PONDT = {(i, j) for i in range(19, 24) for j in range(18, 22)}
+POND = (25.0 * T, 23.6 * T, 1.9 * T, 1.3 * T)
+PONDT = {(i, j) for i in range(23, 28) for j in range(22, 26)}
 FOOT = {(i, j) for (i0, j0, ni, nj, _) in BATS.values() for i in range(i0, i0 + ni) for j in range(j0, j0 + nj)}
+FOOT |= {(i, j) for (i0, j0) in PLOTS for i in range(i0, i0 + 3) for j in range(j0, j0 + 3)} | {(i, j) for i in range(27, 29) for j in range(7, 9)}
 NEAR = {(i + di, j + dj) for (i, j) in FOOT for di in (-1, 0, 1) for dj in (-1, 0, 1)} | PONDT
 
 def island():
     s = C()
     # cône + bord : couches empilées de la pointe jusqu'au gazon (contour lisse)
-    NL, Dm, RIM = 80, 320, 12
+    NL, Dm, RIM = 96, 400, 12
     for k in range(NL, -1, -1):
         t = k / NL; z = -RIM - Dm * t; sc = max(.015, (1 - t) ** .75 * (1 - .25 * t))
         pts, mid, dark = [], [], []
@@ -254,7 +258,7 @@ VEG = {'olivier': t_olivier, 'cypres': t_cypres, 'pin': t_pin, 'buisson': t_buis
 
 def plants():
     random.seed(5); out = []
-    zones = [((7, 7), 'cypres'), ((7, 20), 'pin'), ((22, 8), 'olivier'), ((4, 11), 'olivier'), ((15, 23), 'pin'), ((12, 3), 'cypres'), ((23, 14), 'pin')]
+    zones = [((11, 11), 'cypres'), ((10, 24), 'pin'), ((26, 12), 'olivier'), ((6, 15), 'olivier'), ((19, 28), 'pin'), ((16, 6), 'cypres'), ((29, 14), 'pin'), ((4, 9), 'pin'), ((24, 29), 'olivier'), ((31, 22), 'cypres'), ((10, 31), 'olivier')]
     cand = [(i, j) for (i, j) in MASK if (i, j) not in NEAR and (i, j) not in SAND and (i, j) not in WATER
             and math.hypot(i - CEN, j - CEN) < Rt(math.atan2(j - CEN, i - CEN)) - 1.2]
     random.shuffle(cand); used = set()
@@ -268,8 +272,8 @@ def plants():
         sz = random.choice((.8, .9, 1.0, 1.1)); X, Y = i * T + random.randrange(4, 12), j * T + random.randrange(4, 12)
         out.append((kind, sz, X, Y)); used |= {(i + di, j + dj) for di in (0, 1) for dj in (0, 1)} if kind not in ('buisson', 'cypres') else {(i, j)}
     # rochers au bord
-    for n in range(14):
-        a = n * 2 * math.pi / 14 + .2; r = (Rt(a) - 1.0) * T
+    for n in range(20):
+        a = n * 2 * math.pi / 20 + .2; r = (Rt(a) - 1.0) * T
         X, Y = CW0 + r * math.cos(a), CW0 + r * math.sin(a); i, j = int(X // T), int(Y // T)
         if (i, j) in NEAR or (i, j) in SAND or (i, j) in WATER: continue
         out.append((('rocher', 'rochers')[n % 2], random.choice((.8, 1.0, 1.2)), X, Y))
@@ -414,6 +418,54 @@ def d_fontaine(s, X, Y):
     cylinder(s, X, Y, 4, 1.5, 9, 'marble', 'marbleS', 'marbleH'); cylinder(s, X, Y, 13, 4, 2, 'marble', 'marbleS', 'marbleH'); ell_ring(s, X, Y, 15, 3, 'water')
     for (dx, dz) in ((-5, 12), (5, 12), (-7, 8), (7, 8)): s.wpx(X + dx, Y, dz, 'waterH')
 
+
+P.update({'dirtT': (176, 132, 88), 'dirtTH': (196, 156, 108), 'rope': (214, 190, 140), 'portB': (60, 150, 230), 'portH': (170, 230, 255), 'portD': (34, 90, 170), 'rune': (130, 230, 255)})
+def chantier(s, i0, j0):
+    x, y = i0 * T + 3, j0 * T + 3; w = d = 3 * T - 6
+    s.poly([(x, y, 0), (x + w, y, 0), (x + w, y + d, 0), (x, y + d, 0)], 'dirtT')
+    for k in range(40):
+        s.wpx(x + random.random() * w, y + random.random() * d, 0, random.choice(('dirt', 'dirtTH', 'dirtS')))
+    pts = [(x, y), (x + w, y), (x + w, y + d), (x, y + d)]
+    for (X, Y) in pts: bx(s, X - 1, Y - 1, 0, 2, 2, 9, 'wood')
+    for (a, b) in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        (X1, Y1), (X2, Y2) = pts[a], pts[b]
+        s.line((X1, Y1, 7), (X2, Y2, 7), 'rope')
+    # panneau
+    X, Y = x + w - 6, y + d
+    bx(s, X - .5, Y - .5, 0, 1, 1, 12, 'wood')
+    s.poly([(X - 6, Y, 9), (X + 6, Y, 9), (X + 6, Y, 17), (X - 6, Y, 17)], 'woodH')
+    s.line((X - 4, Y, 13), (X + 4, Y, 13), 'woodS')
+    # tas de pierres + planches
+    bx(s, x + 6, y + 6, 0, 10, 4, 2, 'wood'); bx(s, x + 7, y + 6, 2, 9, 4, 2, 'wood')
+    for (dx, dy) in ((26, 8), (30, 11), (28, 13)):
+        sx, sy = pr(x + dx, y + dy, 2); s.d.ellipse([sx - 3, sy - 2, sx + 3, sy + 2], fill=s.c('stone')); s.px(sx - 1, sy - 1, 'stoneH')
+
+def portail(s, i0, j0):
+    x, y = i0 * T + 1, j0 * T + 1; w = d = 2 * T - 2; py = y + d / 2
+    bx(s, x - 2, y - 2, 0, w + 4, d + 4, 2, 'marble'); bx(s, x + 1, y + 1, 2, w - 2, d - 2, 2, 'marble')
+    s.line((x - 2, y + d + 2, 2), (x + w + 2, y + d + 2, 2), 'gold')
+    cx, zb = x + w / 2, 4
+    def arche(rr, zt):
+        pts = [(cx - rr, py, zb), (cx + rr, py, zb)]
+        pts += [(cx + rr * math.cos(t), py, zt + rr * math.sin(t)) for t in [k * math.pi / 20 for k in range(21)]]
+        return pts
+    # pilier arrière (gauche écran) d'abord, puis le voile lumineux, puis le pilier avant
+    bx(s, x + 1, py - 2, 4, 4, 4, 38, 'marble')
+    s.poly(arche(12, 26), 'portD'); s.poly(arche(10.5, 26), 'portB'); s.poly(arche(7, 25), 'portH'); s.poly(arche(3, 24), 'awnW')
+    random.seed(9)
+    for k in range(18):
+        t = k * .55; rr = 1.5 + k * .55
+        s.wpx(cx + rr * math.cos(t), py, 20 + rr * math.sin(t) * 1.3, 'awnW' if k % 3 else 'rune')
+    bx(s, x + w - 5, py - 2, 4, 4, 4, 38, 'marble')
+    for X in (x + 3, x + w - 3):
+        for z in (12, 20, 28, 36): s.wpx(X, py + 2, z, 'gold')
+    bx(s, x - 2, py - 4, 42, w + 4, 8, 4, 'marble'); s.line((x - 2, py + 4, 44), (x + w + 2, py + 4, 44), 'gold')
+    s.poly([(x - 2, py + 4, 46), (x + w + 2, py + 4, 46), (cx, py + 4, 55)], 'marble')
+    s.poly([(x + 3, py + 4, 47), (x + w - 3, py + 4, 47), (cx, py + 4, 53)], 'blue')
+    sx, sy = pr(cx, py + 4, 49.5); s.d.ellipse([sx - 1.5, sy - 1.5, sx + 1.5, sy + 1.5], fill=s.c('goldH'))
+    for (dx, dz) in ((-14, 30), (15, 22), (-10, 50), (13, 44), (0, 60)):
+        s.wpx(cx + dx, py + 5, dz, 'rune')
+
 def hero_mini(tier):
     im = Image.new('RGBA', (16, 26), (0, 0, 0, 0)); d = ImageDraw.Draw(im); c = lambda k: P[k] + (255,)
     tun = {1: 'awnW', 2: 'cloth', 3: 'cloth'}[tier]
@@ -441,15 +493,24 @@ if __name__ == '__main__':
         s = C(); f(s); outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b); im.save(f'{OUT}/{k}.png')
         key = 'forge' if k.startswith('forge') else k; i0, j0, ni, nj, _ = BATS[key]
         pos[k] = [b[0] - ox, b[1] - oy, im.width, im.height, depthkey((i0 + ni / 2) * T, (j0 + nj / 2) * T)]
-    for k, f, X, Y in (('d_colonne', d_colonne, 12 * T - 3, 12 * T - 3), ('d_colonne2', d_colonne, 12 * T - 3, 15 * T + 3), ('d_statue', d_statue, 15 * T + 3, 12 * T - 3), ('d_fontaine', d_fontaine, 13.5 * T, 13.5 * T)):
+    for k, f, X, Y in (('d_colonne', d_colonne, 16 * T - 3, 16 * T - 3), ('d_colonne2', d_colonne, 16 * T - 3, 19 * T + 3), ('d_statue', d_statue, 19 * T + 3, 16 * T - 3), ('d_fontaine', d_fontaine, 17.5 * T, 17.5 * T)):
         s = C(); f(s, X, Y); outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b)
         if not k.endswith('2'): im.save(f'{OUT}/{k}.png')
         pos[k] = [b[0] - ox, b[1] - oy, im.width, im.height, depthkey(X, Y)]
+    # terrains à bâtir + portail
+    plots = []
+    for n, (i0, j0) in enumerate(PLOTS):
+        s = C(); random.seed(40 + n); chantier(s, i0, j0); outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b)
+        if n == 0: im.save(f'{OUT}/chantier.png')
+        plots.append([b[0] - ox, b[1] - oy, im.width, im.height, depthkey((i0 + 1.5) * T, (j0 + 1.5) * T)])
+    pos['plots'] = plots
+    s = C(); portail(s, *PORTAIL[:2]); outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b); im.save(f'{OUT}/portail.png')
+    pos['portail'] = [b[0] - ox, b[1] - oy, im.width, im.height, depthkey((PORTAIL[0] + 1) * T, (PORTAIL[1] + 1) * T)]
     # végétation : une image par sorte et taille
     veg = []
     for (kind, sz, X, Y) in plants():
         name = f'v_{kind}_{int(sz * 10)}'
-        if not os.path.exists(f'{OUT}/{name}.png'):
+        if name not in VOFF:
             im, off = spr(lambda s, kind=kind, sz=sz: VEG[kind](s, sz)); im.save(f'{OUT}/{name}.png'); VOFF[name] = (off, im.size)
         (offx, offy), (w, h) = VOFF[name]
         sx, sy = pr(X, Y, 0); veg.append([name, round(sx + offx - ox), round(sy + offy - oy), w, h, depthkey(X, Y)])
@@ -457,7 +518,7 @@ if __name__ == '__main__':
     hs = Image.new('RGBA', (48, 26))
     for t in (1, 2, 3): hs.alpha_composite(hero_mini(t), (16 * (t - 1), 0))
     hs.save(OUT + '/heros.png')
-    HX, HY = 14 * T + 10, 14 * T + 2
+    HX, HY = 18 * T + 10, 18 * T + 2
     hx, hy = pr(HX, HY, 0); pos['heros'] = [round(hx - ox - 8), round(hy - oy - 25), 16, 26, depthkey(HX, HY)]
     json.dump(pos, open(OUT + '/positions.json', 'w'))
     print(len(veg), 'plantes', pos['ile'])

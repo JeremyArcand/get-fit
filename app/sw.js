@@ -1,4 +1,4 @@
-const CACHE = 'getfit-v12';
+const CACHE = 'getfit-v13';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
   'assets/scenes/village.png', 'assets/scenes/saga_base.png', 'assets/scenes/saga_nodes.json', 'assets/scenes/combat_base.png',
   'assets/sprites/hero_attack.png', 'assets/sprites/harpy_fly.png', 'assets/sprites/harpy_attack.png',
@@ -6,7 +6,7 @@ const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/icons/app-192
   ...['glaive', 'bouclier', 'casque', 'armure', 'amulette'].map(n => `assets/icons/ic_${n}.png`),
   ...['colonne', 'statue', 'fontaine'].map(n => `assets/deco/${n}.png`), 'assets/sprites/hero_sheet.png',
   'assets/sprites/ennemis/sheets.json',
-  ...['ile', 'temple', 'forge1', 'forge2', 'forge3', 'stade', 'agora', 'colisee', 'bibliotheque', 'heros', 'd_colonne', 'd_statue', 'd_fontaine', 'v_buisson_10', 'v_buisson_11', 'v_buisson_8', 'v_buisson_9', 'v_cypres_10', 'v_cypres_11', 'v_cypres_8', 'v_cypres_9', 'v_olivier_10', 'v_olivier_11', 'v_olivier_8', 'v_olivier_9', 'v_pin_10', 'v_pin_11', 'v_pin_8', 'v_pin_9', 'v_rocher_11', 'v_rocher_12', 'v_rocher_8', 'v_rocher_9', 'v_rochers_10', 'v_rochers_12', 'v_rochers_8'].map(n => `assets/ile/${n}.png`), 'assets/sprites/ennemis/mimic.png', 'assets/sprites/ennemis/mimic_ouvert.png',
+  ...['agora', 'bibliotheque', 'chantier', 'colisee', 'd_colonne', 'd_fontaine', 'd_statue', 'forge1', 'forge2', 'forge3', 'heros', 'ile', 'portail', 'stade', 'temple', 'v_buisson_10', 'v_buisson_11', 'v_buisson_8', 'v_buisson_9', 'v_cypres_10', 'v_cypres_11', 'v_cypres_8', 'v_cypres_9', 'v_olivier_10', 'v_olivier_11', 'v_olivier_8', 'v_olivier_9', 'v_pin_10', 'v_pin_11', 'v_pin_8', 'v_pin_9', 'v_rocher_10', 'v_rocher_11', 'v_rocher_12', 'v_rocher_8', 'v_rocher_9', 'v_rochers_10', 'v_rochers_12', 'v_rochers_8'].map(n => `assets/ile/${n}.png`), 'assets/sprites/ennemis/mimic.png', 'assets/sprites/ennemis/mimic_ouvert.png',
   ...['satyre', 'sanglier', 'lion', 'cyclope', 'talos', 'minotaure', 'meduse', 'cerbere'].flatMap(m => ['normal', 'veteran', 'corrompu', 'champion', 'shiny'].map(v => `assets/sprites/ennemis/${m}_${v}.png`))];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));
