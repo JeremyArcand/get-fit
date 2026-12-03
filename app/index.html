@@ -273,6 +273,73 @@ dialog.fiche::backdrop{background:#140d08b8;backdrop-filter:blur(3px)}
 @media (prefers-reduced-motion:reduce){dialog.fiche[open],.banniere .bnu,.banniere.obj .bimg{animation:none}}
 dialog.fiche h3{margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ===== interface du jeu en pixel art (assets/ui/gui, cadres affichés ×2) ===== */
+.ic,.mini i.ic{display:inline-block;flex:none;width:16px;height:16px;flex:none;background:url(assets/ui/gui/icones.png) no-repeat;background-size:480px 16px;image-rendering:pixelated;vertical-align:-3px}
+.ic.x2{width:32px;height:32px;background-size:960px 32px;vertical-align:middle}
+.gb,dialog.fiche button.btn,dialog.fiche .btnp,.rpanel .btn,.mapov .btn,.hv .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;margin:0;padding:0 6px;border:solid transparent;border-width:8px 8px 12px;border-radius:0;border-image:url(assets/ui/gui/b_argile.png) 4 4 6 4 fill/8px 8px 12px stretch;background:none;box-shadow:none;color:#fff;font:800 14px/1.1 Figtree,sans-serif;text-shadow:0 2px 0 #0006;image-rendering:pixelated;cursor:pointer;white-space:nowrap}
+dialog.fiche .btnp{display:flex;width:100%;margin-top:8px;font-size:15px}
+.gb:active,dialog.fiche button.btn:active,dialog.fiche .btnp:active,.rpanel .btn:active,.mapov .btn:active{translate:0 2px}
+dialog.fiche .btn.alt,dialog.fiche .btnp.alt,.gb.alt{border-image-source:url(assets/ui/gui/b_parchemin.png);color:#3a2616;text-shadow:none}
+.gb.or,dialog.fiche [data-fp].btn,dialog.fiche [data-deco].btn,dialog.fiche [data-act=plus]{border-image-source:url(assets/ui/gui/b_or.png);color:#3a2616;text-shadow:0 1px 0 #fff6}
+.gb.vert,dialog.fiche [data-defi].btn,dialog.fiche [data-act=equiper]{border-image-source:url(assets/ui/gui/b_vert.png)}
+.gb.bleu,dialog.fiche [data-tal].btn,dialog.fiche [data-act=fusion],.mapov [data-voir]{border-image-source:url(assets/ui/gui/b_bleu.png)}
+.gb:disabled,dialog.fiche button.btn:disabled,dialog.fiche .btnp:disabled,.rpanel .btn:disabled,.mapov .btn:disabled{border-image-source:url(assets/ui/gui/b_pierre.png)!important;color:#e8e2da!important;text-shadow:0 1px 0 #0004!important;opacity:1;cursor:default;translate:none}
+dialog.fiche{border:12px solid transparent;border-radius:0;border-image:url(assets/ui/gui/cadre.png) 6 fill/12px stretch;background:none;box-shadow:none;filter:drop-shadow(0 8px 0 #0008);image-rendering:pixelated;width:min(calc(100vw - 20px),410px)}
+dialog.fiche .banniere{border-bottom:4px solid #4a2e18;margin:-2px -2px 0}
+.fx{width:40px;height:40px;border:solid transparent;border-width:8px 8px 10px;border-radius:0;border-image:url(assets/ui/gui/b_rouge.png) 4 4 6 4 fill/8px 8px 10px stretch;background:none;box-shadow:none;image-rendering:pixelated;padding:0}
+.fx:active{translate:0 2px;box-shadow:none}
+.fin{color:#3a2616}
+.fin h3{color:#3a2616}
+.fin h3.rub,.rub{display:flex;align-items:center;gap:8px;margin:16px -4px 6px;padding:0 6px;min-height:28px;border:solid transparent;border-width:10px 10px;border-image:url(assets/ui/gui/ruban.png) 5 fill/10px stretch;color:#fff3d6;font:800 15px Cinzel,serif;text-shadow:0 2px 0 #0007;image-rendering:pixelated}
+.rub small{margin-left:auto;font:600 12px Figtree,sans-serif;opacity:.85}
+.fin .tal,.fin .defi,.hv .fente{margin-top:6px;padding:2px 4px;border:8px solid transparent;border-radius:0;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;background:none;image-rendering:pixelated}
+.fin .pill,.hv .pill,.tagb{display:inline-flex;align-items:center;gap:4px;padding:0 3px;border:6px solid transparent;border-radius:0;border-image:url(assets/ui/gui/tag.png) 3 fill/6px stretch;background:none;color:#ffe9b8;font:800 12px/1.2 Figtree,sans-serif;image-rendering:pixelated;white-space:nowrap}
+.fin .bar,.hv .bar{height:14px;margin:8px 0 4px;border:2px solid #1b1410;border-radius:0;background:#4a3626;box-shadow:inset 0 2px 0 #2b1f16}
+.fin .bar>i,.hv .bar>i{border-radius:0;background:repeating-linear-gradient(90deg,#f2c54a 0 8px,#d9a32c 8px 10px);box-shadow:inset 0 2px 0 #fff3}
+.fin .ghost{background:#fff}
+.lig{display:flex;align-items:center;gap:6px;font-size:14px;margin-top:6px}
+.sts{display:inline-flex;flex-wrap:wrap;gap:2px 10px;font:800 13px Figtree,sans-serif;color:#3a2616}.sts span{display:inline-flex;align-items:center;gap:3px}
+.slotI{position:relative;display:grid;place-items:center;flex:none;width:52px;height:52px;border:8px solid transparent;border-image:url(assets/ui/gui/slot.png) 4 fill/8px stretch;image-rendering:pixelated;outline:2px solid var(--rc,transparent);outline-offset:-2px}
+.slotI.r1{--rc:#4d9cf0}.slotI.r2{--rc:#b46cf0}.slotI.r3{--rc:#f0603c}.slotI.r4{--rc:#ffc93a}
+.slotI.r3,.slotI.r4{filter:drop-shadow(0 0 4px var(--rc))}
+.slotI .badge{position:absolute;right:-8px;bottom:-9px;padding:0 3px;background:#1b1410;color:#ffe9b8;font:800 10px/14px Figtree,sans-serif;border-radius:3px}
+.slotI .badge.h{top:-9px;bottom:auto;left:-8px;right:auto;color:#9fe08a}
+.fin .sleep i{border-radius:0;border:2px solid #1b1410;border-bottom:0}
+.fin .rangs i{width:16px;height:8px;border-radius:0;background:#d8c29a;border:1px solid #8a6a44}.fin .rangs i.on{background:#4d9cf0;border-color:#1d5fa8}
+/* onglet Héros */
+.adv[data-tab=heros] .advView{background:#d9be8c url(assets/ui/gui/fente.png) 0 0/0 0}
+.hv{max-width:420px;margin:0 auto}
+.vitrine{display:flex;gap:10px;align-items:flex-end;border:12px solid transparent;border-image:url(assets/ui/gui/cadre.png) 6 fill/12px stretch;image-rendering:pixelated;filter:drop-shadow(0 5px 0 #0005)}
+.vitrine .scene2{position:relative;flex:none;width:150px;height:200px;margin:-2px 0 -2px -2px;background:linear-gradient(#7cc4f2,#cfeaff 62%,#8fbf5c 62%,#6e9e44);border-right:4px solid #4a2e18;overflow:hidden}
+.vitrine .scene2::after{content:'';position:absolute;left:22px;right:22px;bottom:8px;height:14px;border-radius:50%;background:#0003}
+.vitrine .heroFig{position:absolute;left:3px;bottom:6px;z-index:1}
+.vinfo{flex:1;min-width:0;padding:4px 2px 6px}
+.vinfo .nomh{font:800 19px Cinzel,serif;color:#3a2616;line-height:1.15}
+.vinfo .stl{display:flex;align-items:center;gap:6px;margin-top:6px;font:600 13px Figtree,sans-serif;color:#5a4330}.vinfo .stl b{margin-left:auto;font:800 16px Figtree,sans-serif;color:#3a2616}
+.eqg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.eqg>*{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 2px 6px;border:8px solid transparent;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;background:none;color:#3a2616;font:700 11px/1.2 Figtree,sans-serif;text-align:center;image-rendering:pixelated;cursor:pointer;min-width:0}
+.eqg>div{cursor:default}.eqg>div .slotI{opacity:.55}.eqg .nm{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.invg{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:8px 6px;padding:8px;border:8px solid transparent;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;image-rendering:pixelated}
+.invg button{display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
+.hv .vide{padding:10px;font-size:13px;color:#5a4330}
+.chip{display:inline-flex;align-items:center;gap:5px}
+/* carte : bouton image + carte d'ensemble par-dessus la route */
+.rvue{position:absolute;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:3;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+.rvue img{display:block;width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0006);transition:filter .12s}
+.rvue span{position:absolute;left:50%;top:100%;translate:-50% 2px;padding:1px 7px;background:#1b1410;color:#fff;font:800 12px Figtree,sans-serif;border:2px solid #fff;opacity:0;transition:opacity .12s;pointer-events:none}
+.rvue:hover img,.rvue:focus-visible img{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.rvue:hover span,.rvue:focus-visible span{opacity:1}
+.rvue:focus{outline:none}
+.mapov{position:absolute;inset:0;z-index:5;background:#1b1410;animation:ovIn .2s ease-out}
+@keyframes ovIn{from{opacity:0;transform:scale(1.04)}}
+.mapov .map{position:absolute;inset:calc(52px + env(safe-area-inset-top)) 0 calc(66px + env(safe-area-inset-bottom)) 0;height:auto;border:0;border-radius:0}
+.mapov .fx{position:absolute;top:calc(60px + env(safe-area-inset-top));right:10px;z-index:3}
+.mapov .zoomer{bottom:calc(76px + env(safe-area-inset-bottom))}
+.bulle{position:absolute;z-index:4;translate:-50% -100%;min-width:190px;padding:2px 4px;border:12px solid transparent;border-image:url(assets/ui/gui/cadre.png) 6 fill/12px stretch;image-rendering:pixelated;filter:drop-shadow(0 4px 0 #0007);color:#3a2616;font:13px/1.3 Figtree,sans-serif;text-align:center}
+.bulle b{display:block;font:800 15px Cinzel,serif}
+.bulle .row{justify-content:center;gap:6px;margin-top:6px}
+.bulle[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -398,6 +465,10 @@ const SOUS={tendances:'Ta progression réelle',activites:'Tes dernières séance
 function bar(v,max,cls,ghost){const p=Math.min(100,v/max*100);return`<div class="bar ${cls||''}"><i style="width:${p}%"></i>${ghost!=null?`<span class="ghost" style="left:${Math.min(100,ghost)}%" title="Niveau record"></span>`:''}</div>`}
 function weekStats(c){const D=S.days,n=D.length,from=n-1-((n-1)%7);const wk=D.slice(from);return{seances:wk.filter(d=>d.acts.length).length,xp:wk.reduce((s,d)=>s+d.xp,0),up:['F','St','A'].filter(k=>c[k].up>=from).length}}
 /* --- écrans du Suivi --- */
+const ICN=['or','energie','xp','atk','def','pv','marteau','fusion','sac','equiper','retirer','livre','trophee','parchemin','cadenas','sablier','lune','haltere','pas','coffre','carte','plus','aller','rejouer','combat','colonne','check','info','niveau','fermer'];
+const ic=(n,x2)=>`<i class="ic${x2?' x2':''}" style="background-position:-${ICN.indexOf(n)*(x2?32:16)}px 0" aria-hidden="true"></i>`;
+const stIc=t=>`<span class="sts">${[['atk','atk'],['def','def'],['pv','pv']].filter(([k])=>t[k]).map(([k,i])=>`<span>${ic(i)}+${t[k]}</span>`).join('')}</span>`;
+const slotO=(o,extra='')=>`<span class="slotI r${o.r}">${icO(o,32)}${o.p?`<span class="badge h">+${o.p}</span>`:''}${extra}</span>`;
 const ui=(n,px)=>`<img class="px" src="assets/ui/${n}.png" alt="" width="${px}" height="${px}">`;
 const pied=(ic,t)=>`<div class="pied">${ui(ic,16)}<span>${t}</span></div>`;
 const blocs=(k,n,col,vide='#e1cfb6',h=12,gap=3)=>`<div class="blocs" style="gap:${gap}px">${Array.from({length:n},(_,i)=>`<i style="height:${h}px;background:${i<k?col:vide}"></i>`).join('')}</div>`;
@@ -520,7 +591,7 @@ function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=s
  ${S.source==='garmin'?'':`<div class="vase"><b>Simuler demain</b><p class="t13" style="margin:2px 0 8px">Pour tester le prototype, choisis ta journée et ta nuit.</p><label class="t12" for="simA">Activité</label><select id="simA"><option value="muscu">Musculation 60 min (montre)</option><option value="course">Course 30 min (montre)</option><option value="hockey">Hockey 60 min (saisie)</option><option value="repos">Repos</option></select><label class="t12" for="simS" style="display:block;margin-top:8px">Nuit suivante</label><select id="simS"><option value="86">Bonne nuit (8 h)</option><option value="72" selected>Nuit normale</option><option value="52">Party (5 h)</option></select><button class="btnp" id="simGo" style="margin-top:12px">${ui('chrono',20)}Avancer d'un jour</button><button class="lien" id="sim14" style="margin-top:6px">Sauter 14 jours de repos</button></div>`}</div>`}
 function ficheAjout(){const man=S.days.slice(-7).reduce((s,d)=>s+d.acts.filter(a=>a.src==='manuel').length,0);
  fiche(`<h3>Sport sans montre</h3><label class="t12" for="mS">Sport</label><select id="mS">${Object.keys(MET).filter(k=>k!=='muscu'&&k!=='course').map(k=>`<option value="${k}">${NOM[k]} · ${nb(MET[k])} METs</option>`).join('')}</select><label class="t12" for="mM" style="display:block;margin-top:8px">Durée (minutes)</label><input id="mM" type="number" inputmode="numeric" min="10" max="240" value="60"><div class="err" id="mErr"></div><button class="btnp" id="mGo" ${man>=2?'disabled':''}>${ui('chrono',20)}Ajouter aujourd'hui</button><div class="t12" style="margin-top:8px">${man}/2 saisies cette semaine · vaut 75 % d'une séance mesurée</div>`,'Ajouter un sport sans montre')}
-function bCard(nom,role,b,line,warn){const gh=b.rec>b.l?((b.rec-1)/9*100):null;return`<div class="card"><div class="row sp"><h3>${nom}</h3><span class="pill">Niv. ${b.l}${b.rec>b.l?` · record ${b.rec}`:''}</span></div><div class="mute">${role}</div>${bar(b.l-1,9,'',gh)}<div style="font-size:14px;margin-top:6px">${line}</div>${warn?`<div class="err" style="margin-top:4px">${warn}</div>`:''}${b.rec>b.l?`<div class="mute">En reconstruction : progression ×2 jusqu'au record.</div>`:''}</div>`}
+function bCard(nom,role,b,line,warn){const gh=b.rec>b.l?((b.rec-1)/9*100):null;return`<div class="card"><div class="row sp"><h3>${nom}</h3><span class="pill">${ic('niveau')}Niv. ${b.l}${b.rec>b.l?` · record ${b.rec}`:''}</span></div><div class="mute">${role}</div>${bar(b.l-1,9,'',gh)}<div class="lig">${line}</div>${warn?`<div class="err" style="margin-top:4px">${warn}</div>`:''}${b.rec>b.l?`<div class="mute">En reconstruction : progression ×2 jusqu'au record.</div>`:''}</div>`}
 function idleWarn(c,b,what){const idle=c.n-1-b.last;return idle>=7?`${idle} jours sans ${what}. ${idle<14?`Baisse dans ${14-idle} jours.`:'Le bâtiment a baissé.'}`:''}
 function semCompletes(){let k=0;for(let i=6;i<S.days.length;i+=7)if(S.days.slice(i-6,i+1).filter(d=>d.acts.length).length>=4)k++;return k}
 const muscu28=()=>S.days.slice(-28).filter(d=>d.acts.some(a=>a.t==='muscu')).length;
@@ -593,29 +664,29 @@ const TAL=[
 const NOMB={forge:'Forge',stade:'Stade',agora:'Agora'};
 const tal=id=>(S.tal||{})[id]||0;
 const ptsTal=c=>Math.max(0,c.hero-1-Object.values(S.tal||{}).reduce((a,b)=>a+b,0));
-function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrAvg-c.rhr0,k=semCompletes(),btn=(attr,t,ok)=>`<button class="btn mini" ${attr} ${ok?'':'disabled'}>${t}</button>`;
+function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrAvg-c.rhr0,k=semCompletes(),btn=(attr,t,ok)=>`<button class="btn" ${attr} ${ok?'':'disabled'}>${t}</button>`,or=`<span class="t12" style="margin-left:auto">${ic('or')} ${nb(S.gold)}</span>`;
  return({forge:()=>{const max=Math.min(10,c.forge),L=[...S.inv].sort((a,b)=>porte(b)-porte(a)||b.r-a.r||b.p-a.p);
-  return bCard('Forge','Force · régularité de la musculation',c.F,`${muscu28()} séances de muscu sur 28 jours`,idleWarn(c,c.F,'muscu'))
-  +`<h3 style="margin-top:12px">Améliorer l'équipement</h3><div class="t12">Maximum +${max} : le niveau de la Forge. Tu as ${nb(S.gold)} or.</div>`
-  +(L.length?L.map(o=>`<div class="tal">${icO(o,28)}<div style="flex:1"><b>${nomObj(o)}</b>${porte(o)?' <span class="pill g">porté</span>':''}<div class="t12">${txtStats(stats(o))}</div></div>${o.p>=max?'<span class="t12">max</span>':btn(`data-fp="${o.id}"`,`+1 · ${nb(coutPlus(o))} or`,S.gold>=coutPlus(o))}</div>`).join(''):'<div class="mute" style="margin-top:6px">Aucun objet. Gagne un combat après une vraie séance.</div>')},
- stade:()=>bCard('Stade','Endurance · FC au repos et cardio',c.St,`FC au repos ${dec(c.today.rhrAvg)} bpm (${signe(dr,1)} depuis le départ)`,idleWarn(c,c.St,'cardio'))+`<div class="t13" style="margin-top:8px">Énergie max : <b>${c.cap}</b>. Chaque niveau du Stade ajoute 20 énergie.</div>`,
- agora:()=>bCard('Agora','Discipline · semaines complètes',c.A,`${k} sem. complète${k>=2?'s':''} · objectif : 4 séances par semaine`,idleWarn(c,c.A,'séance'))
-  +`<h3 style="margin-top:12px">Marché</h3><div class="t12">Décorations pour ton île. Tu as ${nb(S.gold)} or.</div>`+DECO.map(d=>`<div class="tal"><img class="px" src="assets/deco/${d[0]}.png" alt="" height="36"><div style="flex:1"><b>${esc(d[1])}</b></div>${S.deco.includes(d[0])?'<span class="pill g">Sur l\'île</span>':btn(`data-deco="${d[0]}"`,`${nb(d[2])} or`,S.gold>=d[2])}</div>`).join(''),
- temple:()=>`<div class="card"><div class="row sp"><h3>Temple</h3><span class="pill">${c.today.etat}</span></div><div class="mute">Récupération · score de sommeil, 14 dernières nuits</div><div class="sleep">${last.map(d=>`<i style="height:${d.sleep*.46}px;background:${d.sleep>=80?'var(--good)':d.sleep<60?'var(--bad)':'var(--clay2)'}" title="Score ${d.sleep}"></i>`).join('')}</div>
-  <div class="t13" style="margin-top:8px">${c.today.etat==='Reposé'?'Bien dormi : l\'XP des séances d\'aujourd\'hui compte ×1,25.':c.today.etat==='Fatigué'?'Nuit difficile : −10 énergie aujourd\'hui. Une bonne nuit efface tout.':'Nuit correcte : aucun effet aujourd\'hui. 80 ou plus au score de sommeil donne Reposé.'}</div></div>`,
+  return bCard('Forge','Force · régularité de la musculation',c.F,`${ic('haltere')}${muscu28()} séances de muscu sur 28 jours`,idleWarn(c,c.F,'muscu'))
+  +`<h3 class="rub">${ic('marteau')}Améliorer l'équipement<small>max +${max}</small></h3><div class="lig t12">Le maximum suit le niveau de la Forge.${or}</div>`
+  +(L.length?L.map(o=>`<div class="tal row">${slotO(o)}<div style="flex:1;min-width:0"><b>${nomObj(o)}</b>${porte(o)?` <span class="pill">${ic('check')}porté</span>`:''}<div>${stIc(stats(o))}</div></div>${o.p>=max?'<span class="pill">max</span>':btn(`data-fp="${o.id}"`,`${ic('marteau')}+1 · ${ic('or')}${nb(coutPlus(o))}`,S.gold>=coutPlus(o))}</div>`).join(''):`<div class="tal lig">${ic('coffre')}Aucun objet. Gagne un combat après une vraie séance.</div>`)},
+ stade:()=>bCard('Stade','Endurance · FC au repos et cardio',c.St,`${ic('pv')}FC au repos ${dec(c.today.rhrAvg)} bpm (${signe(dr,1)} depuis le départ)`,idleWarn(c,c.St,'cardio'))+`<div class="tal lig">${ic('energie',1)}<span>Énergie max : <b>${c.cap}</b>. Chaque niveau du Stade ajoute 20 énergie.</span></div>`,
+ agora:()=>bCard('Agora','Discipline · semaines complètes',c.A,`${ic('check')}${k} sem. complète${k>=2?'s':''} · objectif : 4 séances par semaine`,idleWarn(c,c.A,'séance'))
+  +`<h3 class="rub">${ic('colonne')}Marché<small>décorations</small></h3><div class="lig t12">Embellis ton île.${or}</div>`+DECO.map(d=>`<div class="tal row"><img class="px" src="assets/deco/${d[0]}.png" alt="" height="40"><div style="flex:1"><b>${esc(d[1])}</b></div>${S.deco.includes(d[0])?`<span class="pill">${ic('check')}Sur l'île</span>`:btn(`data-deco="${d[0]}"`,`${ic('or')}${nb(d[2])}`,S.gold>=d[2])}</div>`).join(''),
+ temple:()=>`<div class="card"><div class="row sp"><h3>Temple</h3><span class="pill">${ic('lune')}${c.today.etat}</span></div><div class="mute">Récupération · score de sommeil, 14 dernières nuits</div><div class="sleep">${last.map(d=>`<i style="height:${d.sleep*.46}px;background:${d.sleep>=80?'#5aa84a':d.sleep<60?'#ce3c34':'#e8b838'}" title="Score ${d.sleep}"></i>`).join('')}</div>
+  <div class="tal lig">${ic(c.today.etat==='Reposé'?'xp':c.today.etat==='Fatigué'?'energie':'info',1)}<span>${c.today.etat==='Reposé'?'Bien dormi : l\'XP des séances d\'aujourd\'hui compte ×1,25.':c.today.etat==='Fatigué'?'Nuit difficile : −10 énergie aujourd\'hui. Une bonne nuit efface tout.':'Nuit correcte : aucun effet aujourd\'hui. 80 ou plus au score de sommeil donne Reposé.'}</span></div></div>`,
  colisee:()=>{const D=defisSemaine(c),reste=8-(c.n-semI(c)*7);
-  return`<div class="row sp"><h3>Colisée</h3><span class="pill">${D.filter(x=>x.fait).length}/3</span></div><div class="mute">Défis de la semaine, mesurés avec ta montre. Nouveaux défis dans ${reste} jour${reste>1?'s':''}.</div>`
-  +D.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px">${x.t}</b><span class="t12">${nb(x.v)} / ${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:6px"><span class="t12">+${x.or} or</span>${x.pris?'<span class="pill g">Réclamé</span>':btn(`data-defi="${x.id}"`,'Réclamer',x.fait)}</div></div>`).join('')
-  +`<div class="t12" style="margin-top:6px">Les 3 défis réclamés : un objet en prime.</div>`},
+  return`<div class="row sp"><h3>Colisée</h3><span class="pill">${ic('trophee')}${D.filter(x=>x.fait).length}/3</span></div><div class="lig t12">${ic('sablier')}Défis mesurés avec ta montre. Nouveaux défis dans ${reste} jour${reste>1?'s':''}.</div>`
+  +D.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px;display:flex;gap:6px;align-items:center">${ic('parchemin')}${x.t}</b><span class="t12">${nb(x.v)}/${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:4px"><span class="lig" style="margin:0">${ic('or')}<b>+${x.or}</b></span>${x.pris?`<span class="pill">${ic('check')}Réclamé</span>`:btn(`data-defi="${x.id}"`,`${ic('trophee')}Réclamer`,x.fait)}</div></div>`).join('')
+  +`<div class="tal lig">${ic('coffre',1)}<span>Les 3 défis réclamés : un objet en prime.</span></div>`},
  bibliotheque:()=>{const p=ptsTal(c);
-  return`<div class="row sp"><h3>Bibliothèque</h3><span class="pill ${p?'s':''}">${p} point${p>1?'s':''}</span></div><div class="mute">Un point de talent par niveau du héros. Chaque rang demande le bâtiment lié au niveau 2, 4 puis 6.</div>`
+  return`<div class="row sp"><h3>Bibliothèque</h3><span class="pill">${ic('xp')}${p} point${p>1?'s':''}</span></div><div class="lig t12">${ic('info')}Un point par niveau du héros. Chaque rang demande le bâtiment lié au niveau 2, 4 puis 6.</div>`
   +TAL.map(t=>{const r=tal(t.id),need=2*(r+1),ok=r<3&&p>0&&c[t.b]>=need;
-   return`<div class="tal"><div style="flex:1"><b>${t.nom}</b><div class="t12">${r?t.d(r):t.d(1)+' au rang 1'}</div><div class="rangs">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div>${r<3&&c[t.b]<need?`<div class="t12">Rang ${r+1} : ${NOMB[t.b]} niv. ${need}</div>`:''}</div>${r>=3?'<span class="t12">max</span>':btn(`data-tal="${t.id}"`,'Apprendre',ok)}</div>`}).join('')
+   return`<div class="tal row">${ic('livre',1)}<div style="flex:1;min-width:0"><b>${t.nom}</b><div class="t12">${r?t.d(r):t.d(1)+' au rang 1'}</div><div class="rangs">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div>${r<3&&c[t.b]<need?`<div class="t12">${ic('cadenas')} Rang ${r+1} : ${NOMB[t.b]} niv. ${need}</div>`:''}</div>${r>=3?'<span class="pill">max</span>':btn(`data-tal="${t.id}"`,`${ic('plus')}Apprendre`,ok)}</div>`}).join('')
   +(Object.keys(S.tal||{}).length?'<button class="lien" data-tal="reset">Réinitialiser les talents (gratuit)</button>':'')}}[id])()}
 function ficheBat(id){const d=fiche(contenuBat(id),BATS.find(x=>x[0]===id)[1],banBat(id));d.dataset.bat=id;return d}
 function majFiche(b){const d=b.closest('dialog[data-bat]');render();if(d){const f=d.querySelector('.fin'),y=f.scrollTop;f.innerHTML=contenuBat(d.dataset.bat);f.scrollTop=y}}
 function fiche(html,nom,ban){const d=document.createElement('dialog');d.className='fiche';d.setAttribute('aria-label',nom);
- d.innerHTML=`<button class="fx" data-ferme aria-label="Fermer">✕</button>${ban||''}<div class="fin">${html}</div>`;
+ d.innerHTML=`<button class="fx" data-ferme aria-label="Fermer">${ic('fermer')}</button>${ban||''}<div class="fin">${html}</div>`;
  d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();d.querySelector('.fin').scrollTop=0;return d}
 function ficheTerrain(){const[,,w,h]=ISO.chantier||[0,0,PLOTS[0][2],PLOTS[0][3]];
  fiche(`<h3>Terrain à bâtir</h3><div class="mute">Ce terrain est réservé à un futur bâtiment de ton village.</div><div class="tal"><div style="flex:1"><b>Bientôt</b><div class="t12">De nouveaux bâtiments arriveront ici au fil des mises à jour.</div></div></div>`,'Terrain à bâtir',
@@ -648,19 +719,22 @@ const butinDispo=c=>createur()?99:Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.
 const icObj=(s,px)=>`<img class="px" src="assets/icons/ic_${SLOTS[s][1]}.png" alt="" width="${px}" height="${px}">`;
 const icO=(o,px,cl='')=>`<span class="ico ${cl}" style="width:${px}px;height:${px}px;background-size:${5*px}px auto;background-position:-${o.r*px}px -${Math.max(0,ICO_L.indexOf(o.s+'.'+modId(o)))*px}px"></span>`;
 const nomObj=o=>`${esc(o.n)}${o.p?` +${o.p}`:''}`,rar=o=>`<span class="rr r${o.r}">${RAR[o.r][0]}</span>`;
-function vHeros(c){const t=totaux(),f=c.hero>=15?2:c.hero>=5?1:0,gr={};
+function vHeros(c){const t=totaux(),gr={};
  for(const o of S.inv.filter(o=>!porte(o))){const k=[o.n,o.r,o.p].join('|');(gr[k]??=[]).push(o)}
- const L=Object.values(gr).sort((a,b)=>b[0].r-a[0].r||b[0].p-a[0].p||a[0].n.localeCompare(b[0].n));
- return`<div class="card row"><div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div><div style="flex:1"><h3>${rang(c)}</h3><div class="mute">Niveau ${c.hero}</div><div class="stat" style="margin-top:8px;font-size:14px">Attaque <b style="display:inline;font-size:16px">+${t.atk}</b><br>Défense <b style="display:inline;font-size:16px">+${t.def}</b><br>PV <b style="display:inline;font-size:16px">+${t.pv}</b></div><div class="mute" style="margin-top:6px">Équipement : +${dec(bonusEq()*100)} % de victoire</div></div></div>
- <h2>Équipement porté</h2><div class="eq">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}">${icO(o,32)}${nomObj(o)}${rar(o)}</button>`:`<div>${icObj(k,32)}${v[0]}<span class="mute" style="font-size:11px">vide</span></div>`}).join('')}</div>
- <h2>Inventaire</h2><div class="card">${L.length?L.map(g=>`<button class="it" data-obj="${g[0].id}">${icO(g[0],32)}<span style="flex:1"><b>${nomObj(g[0])}</b>${g.length>1?` ×${g.length}`:''}<br><span class="mute">${txtStats(stats(g[0]))}</span></span>${rar(g[0])}</button>`).join(''):'<div class="mute">Aucun objet à ranger. Gagne un combat après une vraie séance.</div>'}</div>
- <div class="mute" style="margin-top:14px">Améliorer : à la Forge. Décorations : au marché de l'Agora.</div>`}
+ const L=Object.values(gr).sort((a,b)=>b[0].r-a[0].r||b[0].p-a[0].p||a[0].n.localeCompare(b[0].n)),nbO=L.reduce((s,g)=>s+g.length,0);
+ return`<div class="hv"><div class="vitrine"><div class="scene2"><div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div></div>
+ <div class="vinfo"><div class="nomh">${rang(c)}</div><span class="tagb">${ic('niveau')}Niveau ${c.hero}</span>
+ <div class="stl">${ic('atk',1)}Attaque<b>+${t.atk}</b></div><div class="stl">${ic('def',1)}Défense<b>+${t.def}</b></div><div class="stl">${ic('pv',1)}PV<b>+${t.pv}</b></div>
+ <div class="lig t12">${ic('xp')}+${dec(bonusEq()*100)} % de victoire</div></div></div>
+ <h3 class="rub">${ic('def')}Équipement porté</h3><div class="eqg">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}" aria-label="${esc(o.n)}, ${RAR[o.r][0]}">${slotO(o)}<span class="nm">${nomObj(o)}</span>${rar(o)}</button>`:`<div><span class="slotI">${icObj(k,32)}</span><span class="nm">${v[0]}</span><span class="t11">vide</span></div>`}).join('')}</div>
+ <h3 class="rub">${ic('coffre')}Inventaire<small>${nbO} objet${nbO>1?'s':''}</small></h3>${L.length?`<div class="invg">${L.map(g=>`<button data-obj="${g[0].id}" title="${esc(nomObj(g[0]))} · ${RAR[g[0].r][0]}" aria-label="${esc(nomObj(g[0]))}, ${RAR[g[0].r][0]}${g.length>1?`, ${g.length} exemplaires`:''}">${slotO(g[0],g.length>1?`<span class="badge">×${g.length}</span>`:'')}</button>`).join('')}</div>`:`<div class="fente lig vide">${ic('coffre',1)}<span>Aucun objet à ranger. Gagne un combat après une vraie séance.</span></div>`}
+ <div class="lig t12" style="margin-top:12px">${ic('marteau')}Améliorer : à la Forge · ${ic('colonne')}Décorations : à l'Agora</div></div>`}
 function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(10,c.forge),sem=semblables(o),cp=coutPlus(o),cf=coutFusion(o),b=(a,t,ok,alt)=>`<button class="btnp ${alt?'alt':''}" data-act="${a}" data-id="${id}" ${ok?'':'disabled'}>${t}</button>`;
- const av=o.p>=max?`<div class="t12" style="margin-top:8px">Amélioration au maximum : ${max>=10?'+10':`Forge niv. ${c.forge}, donc +${max}. Ta musculation fait monter la Forge.`}</div>`:b('plus',`Améliorer à +${o.p+1} · ${nb(cp)} or`,S.gold>=cp,1);
- fiche(`<div class="tit">${icO(o,32)}<div><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}</div></div><div class="t13" style="margin-top:6px">${txtStats(stats(o))}${deuxMains(o)?' · à deux mains (pas de bouclier)':''} · tu as ${nb(S.gold)} or</div>
- ${eq?b('retirer','Retirer',1,1):b('equiper','Équiper',1)}${av}
- ${o.r<4?b('fusion',`Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${nb(cf)} or`,sem.length>=3&&S.gold>=cf,1)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
- ${eq?'':b('vendre',`Vendre · +${nb(prixVente(o))} or`,1,1)}`,o.n,banObj(o))}
+ const av=o.p>=max?`<div class="tal lig t12">${ic('cadenas')}<span>Amélioration au maximum : ${max>=10?'+10':`Forge niv. ${c.forge}, donc +${max}. Ta musculation fait monter la Forge.`}</span></div>`:b('plus',`${ic('marteau')}Améliorer à +${o.p+1} · ${ic('or')}${nb(cp)}`,S.gold>=cp);
+ fiche(`<div class="tal row">${slotO(o)}<div style="flex:1;min-width:0"><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}<div>${stIc(stats(o))}</div></div></div>${deuxMains(o)?`<div class="lig t12">${ic('info')}À deux mains : pas de bouclier.</div>`:''}<div class="lig t12">${ic('or')}Tu as ${nb(S.gold)} or</div>
+ ${eq?b('retirer',`${ic('retirer')}Retirer`,1,1):b('equiper',`${ic('equiper')}Équiper`,1)}${av}
+ ${o.r<4?b('fusion',`${ic('fusion')}Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${ic('or')}${nb(cf)}`,sem.length>=3&&S.gold>=cf)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
+ ${eq?'':b('vendre',`${ic('sac')}Vendre · +${ic('or')}${nb(prixVente(o))}`,1,1)}`,o.n,banObj(o))}
 function agir(b){const o=objet(+b.dataset.id),a=b.dataset.act,c=compute(),oter=x=>S.inv=S.inv.filter(y=>y!==x);let m,garde;if(!o)return;
  if(a==='equiper'){S.eq[o.s]=o.id;m=`Équipé : ${o.n}`;const w=objet(S.eq.arme);if(o.s==='arme'&&deuxMains(o)&&S.eq.bouclier){delete S.eq.bouclier;m+=' · bouclier rangé (arc à deux mains)'}else if(o.s==='bouclier'&&w&&deuxMains(w)){delete S.eq.arme;m+=' · arc rangé'}}
  else if(a==='retirer'){delete S.eq[o.s];m=`Retiré : ${o.n}`}
@@ -806,18 +880,36 @@ const verrouDe=c=>{for(let n=1;n<=SAGA.nodes.length;n++)if(etatEtape(c,n)==='ver
 const cleE=n=>{const e=ennemiDe(n);return e.m==='harpie'?'harpie':e.nom};
 function vEtapeR(c,n){const z=zoneDe(n),e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n);
  const msg=!open?`Verrouillé : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:e==='fait'?'Déjà vaincu. Tu peux rejouer.':`${butinDispo(c)} butin possible · 20 énergie`;
- return`<div style="flex:1;min-width:0"><b style="font:800 15px Cinzel,serif">Étape ${n}${SAGA.nodes[n-1].boss||donjon(n)?' · Boss':''}</b><div class="t12">${msg}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:2px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}</div>
- ${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}${coffreIci(c,n)?`<button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>Coffre</button>`:''}`}
+ return`<div style="flex:1;min-width:0"><b style="font:800 15px Cinzel,serif">Étape ${n}${SAGA.nodes[n-1].boss||donjon(n)?' · Boss':''}</b><div class="t12">${!open?ic('cadenas')+' ':ok?ic('energie')+' ':''}${msg}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:2px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}</div>
+ ${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${ic(e==='fait'?'rejouer':'combat')}${e==='fait'?'Rejouer':'Combattre'}</button>`:''}${coffreIci(c,n)?`<button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>${ic('coffre')}Coffre</button>`:''}`}
 function montrerRoute(c){const v=$('advView');if(!SAGA||!SHEETS)return;
  const opts={actuelle:Math.min(SAGA.nodes.length,faites()+1),faites:faites(),verrou:verrouDe(c),heros:Poupee.planche('dos',eqVis()),
   stats:n=>{const m=statsMonstre(n,ennemiDe(n));return{force:m.force,conseil:m.conseil}},cle:cleE,noms:{},nomE:n=>titreE(ennemiDe(n))};
- if(!ROUTE){const h=document.createElement('div');h.className='routeBox';h.innerHTML='<div class="rzone" id="rzone"></div><button class="rvue" data-vue="ensemble">Vue de la carte<small id="ravance"></small></button><div class="rpanel" id="rpanel"></div>';
+ if(!ROUTE){const h=document.createElement('div');h.className='routeBox';h.innerHTML='<div class="rzone" id="rzone"></div><button class="rvue" data-carteov aria-label="Voir la carte"><img src="assets/ui/gui/carte_btn.png" alt=""><span>Map</span></button><div class="rpanel" id="rpanel"></div>';
   ROUTE={h,r:RouteAventure(h,{base:'',basHeros:84,...opts,monstres:[],
    surEtape:n=>{mapSel=n;const p=document.getElementById('rpanel');if(p)p.innerHTML=vEtapeR(compute(),n)},
    surZone:z=>{const e=document.getElementById('rzone');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.innerHTML=`${z.nom}<small>Étapes ${z.de}–${z.a}</small>`;e.style.opacity=1},250)}})};
   }
  else ROUTE.r.maj(opts);
- v.append(ROUTE.h);ROUTE.h.querySelector('#ravance').textContent=`${faites()} / ${SAGA.nodes.length} étapes`;const n=mapSel||opts.actuelle;ROUTE.h.querySelector('#rpanel').innerHTML=vEtapeR(c,n);if(ROUTE.r.selection!==n)ROUTE.r.allerA(n)}
+ v.append(ROUTE.h);const n=mapSel||opts.actuelle;ROUTE.h.querySelector('#rpanel').innerHTML=vEtapeR(c,n);if(ROUTE.r.selection!==n)ROUTE.r.allerA(n)}
+function carteIn(c,sel){const toi=SAGA.nodes[ouToi(c)-1],xAt=y=>SAGA.nodes.reduce((a,o)=>Math.abs(o.y-y)<Math.abs(a.y-y)?o:a).x;
+ return`<div class="map" id="map" tabindex="0" role="region" aria-label="Carte d'aventure"><div class="mapin" id="mapin" style="--z:${mapZ}">
+ ${SAGA.regions.filter(r=>!ZONES.find(z=>z.id===r.id).req(c)).map(r=>`<div class="veil" style="--y:${r.y0};--h:${r.y1-r.y0}"></div>`).join('')}
+ <canvas id="sagaC" width="${SAGA.width}" height="${SAGA.height}"></canvas>
+ ${SAGA.regions.map(r=>{const z=ZONES.find(z=>z.id===r.id),y=(r.y0+r.y1)/2,ok=z.req(c);return`<div class="rib ${ok?'free':''}" style="--y:${y};${xAt(y)>SAGA.width/2?'left':'right'}:6px"><b>${z.nom}</b>${ok?'':`Requis : ${z.txt}<br>Actuel : ${z.now(c)}`}</div>`}).join('')}
+ ${SAGA.nodes.map(o=>`<button class="nd" data-n="${o.n}" aria-pressed="${o.n===sel}" aria-label="Étape ${o.n}${o.boss?', boss':''}, ${zoneDe(o.n).nom}, ${{fait:'terminée',actuelle:'actuelle',libre:'à venir',verrou:'verrouillée'}[etatEtape(c,o.n)]}" style="--x:${Math.round(o.x)};--y:${o.y}"></button>`).join('')}
+ ${SAGA.nodes.filter(o=>coffreIci(c,o.n)).map(o=>`<button class="coffre" data-coffre="${o.n}" aria-label="Coffre près de l'étape ${o.n}" style="--x:${Math.round(o.x+(o.x>SAGA.width/2?-18:18))};--y:${o.y}"></button>`).join('')}
+ <div class="toi" style="--x:${Math.round(toi.x)};--y:${toi.y-(toi.boss?16:14)}">Toi</div></div></div>
+ <div class="zoomer"><button id="zPlus" aria-label="Zoom avant">+</button><button id="zMoins" aria-label="Zoom arrière">−</button></div>`}
+function ouvrirCarte(){if(!ROUTE||ROUTE.h.querySelector('.mapov'))return;const c=compute(),o=document.createElement('div');o.className='mapov';
+ o.innerHTML=`${carteIn(c,0)}<button class="fx" data-fermeov aria-label="Fermer la carte">${ic('fermer')}</button><div class="bulle" id="bulle" hidden></div>`;
+ ROUTE.h.append(o);initMap(c);o.querySelector('#map').addEventListener('scroll',()=>{o.querySelector('#bulle').hidden=true},{passive:true})}
+function bulleEtape(b){const ov=b.closest('.mapov'),bu=ov.querySelector('#bulle'),c=compute(),n=+(b.dataset.n||b.dataset.coffre),z=zoneDe(n),e=etatEtape(c,n),ok=jouable(c,n),r=b.getBoundingClientRect(),R0=ov.getBoundingClientRect();
+ ov.querySelectorAll('.nd,.coffre').forEach(x=>x.setAttribute('aria-pressed',x===b));
+ bu.innerHTML=b.dataset.coffre?`<b>${ic('coffre')} Coffre</b><span class="t12">Près de l'étape ${n} · 20 énergie</span><div class="row"><button class="btn" data-mimic="${n}" ${ok&&c.energy>=20?'':'disabled'}>${ic('coffre')}Ouvrir</button></div>`
+  :`<b>Étape ${n}${SAGA.nodes[n-1].boss||donjon(n)?' · Boss':''}</b><span class="t12">${z.nom}${!z.req(c)?` · ${ic('cadenas')} ${z.txt}`:''}</span>
+  <div class="row"><button class="btn" data-voir="${n}">${ic('aller')}Y aller</button>${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${ic(e==='fait'?'rejouer':'combat')}${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</div>${ok&&c.energy<20?'<div class="t12">Il faut 20 énergie.</div>':''}`;
+ bu.hidden=false;const x=Math.max(110,Math.min(R0.width-110,r.left+r.width/2-R0.left));bu.style.left=x+'px';bu.style.top=Math.max(150,r.top-R0.top-4)+'px'}
 function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS&&vueCarte==='route')return'';const retour=SAGA&&SHEETS?`<button class="btn" data-vue="route" style="width:100%;margin-bottom:10px">Retour à la route</button>`:'';
  return`${retour}<div class="card"><p class="mute" style="margin:0">${faites()} / ${SAGA?.nodes.length||20} étapes terminées. Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
@@ -826,7 +918,7 @@ function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()
 function render(){if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
- if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
+ if(av){$('chips').innerHTML=`<span class="chip" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" aria-label="${c.energy} énergie">${ic('energie')}${c.energy}</span>`;
   if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route';v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(rt)montrerRoute(c);else initMap(c)}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
@@ -877,11 +969,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const t=document.getElementById('mS').value,d=S.days[S.days.length-1];d.acts.push({t,mins:Math.round(m),src:'manuel'});save();b.closest('dialog').close();render();toast(`${NOM[t]} ajouté`);return}
  if(b.id==='zPlus')return zoom(1);
  if(b.id==='zMoins')return zoom(-1);
+ if(b.dataset.carteov!==undefined)return ouvrirCarte();
+ if(b.dataset.fermeov!==undefined){b.closest('.mapov')?.remove();return}
+ if((b.dataset.n||b.dataset.coffre)&&b.closest('.mapov'))return bulleEtape(b);
  if(b.dataset.vue){vueCarte=b.dataset.vue;if(vueCarte==='ensemble')mapSel=null;render();$('advView').scrollTop=0;return}
- if(b.dataset.voir){vueCarte='route';mapSel=+b.dataset.voir;render();return}
+ if(b.dataset.voir){vueCarte='route';mapSel=+b.dataset.voir;document.querySelector('.mapov')?.remove();render();return}
  if(b.dataset.n){mapSel=+b.dataset.n;document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('etape').innerHTML=vEtape(compute(),mapSel);return}
  if(b.dataset.coffre){document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',false));document.getElementById('etape').innerHTML=vCoffre(compute(),+b.dataset.coffre);return}
- if(b.dataset.q||b.dataset.mimic){const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
+ if(b.dataset.q||b.dataset.mimic){document.querySelector('.mapov')?.remove();const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
   const e=mim?{nom:SHEETS.planches.mimic_ouvert?'mimic_ouvert':'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150);
   const q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);save();
   combat(e,n,win=>{const c2=compute();if(!win){save();return mim?'Le mimic garde son trésor… reviens plus fort.':'Le héros battra en retraite et reviendra plus fort.'}
