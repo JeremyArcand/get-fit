@@ -65,8 +65,10 @@ function RouteAventure(hote, opts) {
  fetch(opts.base + 'assets/route/route.json').then(r => r.json()).then(j => { ART.meta = j; construireDecor(); });
  fetch(opts.base + 'assets/sprites/ennemis/sheets.json').then(r => r.json()).then(j => {
   SH.meta = j.planches; SH.meta.harpie = { cadre: [336, 336], images: [4] };
-  for (const m of new Set(opts.monstres.slice(1))) { const i = new Image(); i.src = opts.base + (m === 'harpie' ? 'assets/sprites/harpy_fly.png' : `assets/sprites/ennemis/${m}_normal.png`); SH.img[m] = i; }
  });
+ const cleM = n => opts.cle ? opts.cle(n) : (opts.monstres[n] === 'harpie' ? 'harpie' : opts.monstres[n] + '_normal');
+ const imgM = k => { if (!SH.img[k]) { const i = new Image(); i.src = opts.base + (k === 'harpie' ? 'assets/sprites/harpy_fly.png' : `assets/sprites/ennemis/${k}.png`); SH.img[k] = i; } return SH.img[k]; };
+ const nomM = n => opts.nomE ? opts.nomE(n) : (opts.noms[opts.monstres[n]] || '');
 
  /* décor déterministe */
  let OBJ = [];
@@ -250,7 +252,7 @@ function RouteAventure(hote, opts) {
   if (fait) { const h = 24 * s; g.globalAlpha = 1 - fo * .8; g.fillStyle = '#5a3a22'; g.fillRect(Math.round(cx), Math.round(yg - h), Math.max(1, Math.round(s)), Math.round(h));
    g.fillStyle = '#3fae4a'; g.beginPath(); g.moveTo(cx + s, yg - h); g.lineTo(cx + 11 * s, yg - h + 3.5 * s); g.lineTo(cx + s, yg - h + 7 * s); g.fill();
    g.fillStyle = '#e8b838'; g.beginPath(); g.arc(cx + 4.5 * s, yg - h + 3.5 * s, 1.5 * s, 0, 7); g.fill(); g.globalAlpha = 1; ecran.push({ n, x: cx, y: yg - h / 2, r: 8 * s }); return; }
-  const mo = opts.monstres[n], sh = SH.meta && SH.meta[mo === 'harpie' ? 'harpie' : mo + '_normal'], im = SH.img[mo];
+  const ck = cleM(n), mo = ck === 'harpie' ? 'harpie' : ck, sh = SH.meta && SH.meta[ck], im = sh && imgM(ck);
   g.globalAlpha = (1 - fo * .8) * (verrou ? .45 : 1);
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(cx, yg, 15 * s * (boss ? 1.4 : 1), 4 * s, 0, 0, 7); g.fill();
   if (n === sel && s > .2) { g.strokeStyle = n === opts.actuelle ? '#ffcf3a' : '#ffffff'; g.lineWidth = Math.max(1, s * .9); g.beginPath(); g.ellipse(cx, yg, 18 * s * (boss ? 1.4 : 1), 5.5 * s, 0, 0, 7); g.stroke(); }
@@ -291,6 +293,7 @@ function RouteAventure(hote, opts) {
 
  /* ---------- boucle ---------- */
  function boucle(now) {
+  if (!hote.isConnected || document.hidden) { derniere = now; setTimeout(() => requestAnimationFrame(boucle), 300); return; }
   const dt = Math.min(.05, (now - derniere) / 1000); derniere = now; temps += dt;
   if (!drag) {
    if (cible != null) { const dx = cible - cam; vel = dx * Math.min(1, dt * 7); if (Math.abs(dx) < .3) { cam = cible; cible = null; vel = 0; } }
@@ -300,7 +303,7 @@ function RouteAventure(hote, opts) {
   dessiner();
   const zi = zoneIdx(cam + 90); if (zi !== zoneAff) { zoneAff = zi; surZone(ZONES[zi]); }
   etiquette();
-  if (!document.hidden) requestAnimationFrame(boucle); else setTimeout(() => requestAnimationFrame(boucle), 300);
+  if (!document.hidden && hote.isConnected) requestAnimationFrame(boucle); else setTimeout(() => requestAnimationFrame(boucle), 300);
  }
  requestAnimationFrame(boucle);
 
@@ -310,7 +313,7 @@ function RouteAventure(hote, opts) {
   const o = ecran.find(e => e.n === sel);
   if (!o || sel <= opts.faites) { etq.style.opacity = 0; return; }
   const st = opts.stats(sel); etq.style.opacity = cl((o.s - .12) / .12, 0, 1); etq.style.left = o.x * 2 + 'px'; etq.style.top = (o.top ?? o.y - o.r) * 2 - 6 + 'px';
-  const html = `<b>Étape ${sel}${sel % 5 === 0 ? ' · Boss' : ''}</b>${opts.noms[opts.monstres[sel]] || ''}${st ? `<br>Force <i>${st.force}</i> · niv. conseillé <i>${st.conseil}</i>` : ''}`;
+  const html = `<b>Étape ${sel}${sel % 5 === 0 ? ' · Boss' : ''}</b>${nomM(sel)}${st ? `<br>Force <i>${st.force}</i> · niv. conseillé <i>${st.conseil}</i>` : ''}`;
   if (etq._h !== html) { etq.innerHTML = html; etq._h = html; }
  }
 
@@ -318,7 +321,7 @@ function RouteAventure(hote, opts) {
  const vue = sd => Math.max(0, sd - 62);
  const proche = c => { let b = 1, bd = 1e9; for (let n = 1; n <= NB; n++) { const v = Math.abs(vue(sd(n)) - c); if (v < bd) { bd = v; b = n; } } return b; };
  function allerA(n, choisir) { n = cl(n, 1, NB); cible = vue(sd(n)); if (choisir !== false) { sel = n; opts.surEtape(n); } }
- hote.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; drag = { y: e.clientY, x: e.clientX, c: cam, t: performance.now(), m: 0, hist: [] }; cible = null; vel = 0; hote.setPointerCapture(e.pointerId); });
+ hote.addEventListener('pointerdown', e => { if (e.target.closest('button,.rpanel')) return; drag = { y: e.clientY, x: e.clientX, c: cam, t: performance.now(), m: 0, hist: [] }; cible = null; vel = 0; hote.setPointerCapture(e.pointerId); });
  hote.addEventListener('pointermove', e => { if (!drag) return; const dy = drag.y - e.clientY; if (Math.abs(dy) > 5) drag.m = 1; const nc = cl(drag.c + dy * .9, 0, FIN - 200); marche += Math.abs(nc - cam); cam = nc; drag.hist.push([performance.now(), cam]); if (drag.hist.length > 6) drag.hist.shift(); });
  hote.addEventListener('pointerup', e => {
   if (!drag) return; const d = drag; drag = null;

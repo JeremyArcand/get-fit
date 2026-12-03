@@ -179,6 +179,13 @@ body.aventure .app{display:none}
 .crg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.crl input,.crl select{font:600 15px Figtree;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .btn.mini{padding:6px 10px;font-size:13px;min-height:36px}
 .advView{position:absolute;inset:0;overflow:auto;padding:84px 14px 90px;background:var(--bg)}
+.advView.plein{padding:0;overflow:hidden;background:#000}
+.routeBox{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
+.route-etq{position:absolute;translate:-50% -100%;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:8px;padding:3px 9px;font:12px/1.35 Figtree,sans-serif;white-space:nowrap;text-align:center;pointer-events:none;transition:opacity .2s;box-shadow:0 3px 10px #0006}
+.route-etq b{display:block;font:800 13px Cinzel,serif}.route-etq i{font-style:normal;color:#ffcf3a;font-weight:800}
+.rzone{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;translate:-50% 0;color:#fff;font:800 17px Cinzel,serif;text-shadow:0 2px 0 #0008,0 0 12px #0006;pointer-events:none;transition:opacity .4s;white-space:nowrap;z-index:2}
+.rzone small{display:block;text-align:center;font:600 11px Figtree,sans-serif;opacity:.85}
+.rpanel{position:absolute;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px;align-items:center;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;border-radius:14px;padding:10px 12px;box-shadow:3px 3px 0 #1b1410}
 .adv:not([data-tab=village]) .world,.adv:not([data-tab=village]) .heroCard,.adv[data-tab=village] .advView{display:none}
 .hud{position:absolute;left:0;right:0;top:0;padding:14px 12px 10px;display:flex;justify-content:space-between;align-items:center}
 .adv:not([data-tab=village]) .hud{background:var(--bg);border-bottom:2px solid var(--line)}
@@ -290,6 +297,7 @@ dialog.fiche h3{margin-bottom:10px}
 </div>
 <div class="toast" id="toast"></div>
 <script src="poupee.js"></script>
+<script src="route.js"></script>
 <script>
 {
 const MET={autre:5,muscu:5,course:9,hockey:8,soccer:7,basket:6.5,natation:7,escalade:7.5,ski:6,velo:7,volley:4,tennis:7.3,boxe:9};
@@ -748,24 +756,24 @@ function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W0,H0]=m.cadre,z=[2,1.
   stop(){el.classList.remove('elan');a.classList.remove('secousse');jouer(0)}}}
 /* Combat au tour par tour. fin(win) renvoie le texte de récompense. */
 function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
- let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false;
+ let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false,vite=1;
  d.className='duel';d.setAttribute('aria-label','Combat');
  d.innerHTML=`<div class="pvs"><div class="pv"><div class="nm"><b>Toi · niv. ${c.hero}</b><span id="hpT"></span></div><div class="jauge"><i id="hpB"></i></div></div><div class="pv mon"><div class="nm"><b>${e.m==='mimic'?'Mimic':titreE(e)}</b><span id="mpT"></span></div><div class="jauge"><i id="mpB"></i></div></div></div>
  <div class="arena" data-ph="guet"><div class="hero"></div>${harpie?'<div class="harpy"></div>':''}</div>
  <div style="min-height:40px;margin-top:6px;font-size:14px" aria-live="polite" id="duelTxt">${e.m==='mimic'?"Le coffre s'ouvre… c'est un mimic !":titreE(e)+' se dresse devant toi.'}</div>
- <div class="actions" id="acts"><button class="atk" data-a="atk">Attaquer<small>dégâts normaux</small></button><button data-a="garde">Garde<small>−60 % reçus, +PV</small></button><button data-a="fort">Coup puissant<small id="rch">×1,8</small></button></div>
+ <div class="actions" id="acts"><button data-a="vite" style="grid-column:1/-1">Accélérer<small id="vitT">vitesse normale</small></button></div>
  <button class="lien" id="fuir">Fuir le combat</button>`;
  d.style.setProperty('--k',Math.min(1,(innerWidth-20)/390));document.body.append(d);
- const a=d.querySelector('.arena'),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,en=harpie?null:ennemi(a,e.nom,reduit),T=ms=>new Promise(r=>setTimeout(r,reduit?Math.min(ms,120):ms)),txt=t=>d.querySelector('#duelTxt').innerHTML=t;
+ const a=d.querySelector('.arena'),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,en=harpie?null:ennemi(a,e.nom,reduit),T=ms=>new Promise(r=>setTimeout(r,(reduit?Math.min(ms,120):ms)/vite)),txt=t=>d.querySelector('#duelTxt').innerHTML=t;
  const maj=()=>{d.querySelector('#hpB').style.width=Math.max(0,hp/H.pv*100)+'%';d.querySelector('#mpB').style.width=Math.max(0,mp/M.pv*100)+'%';d.querySelector('#hpT').textContent=`${Math.max(0,hp)}/${H.pv}`;d.querySelector('#mpT').textContent=`${Math.max(0,mp)}/${M.pv}`;
-  d.querySelectorAll('#acts button').forEach(x=>x.disabled=occupe||fini);const f=d.querySelector('[data-a=fort]');if(recharge>0){f.disabled=true;d.querySelector('#rch').textContent=`dans ${recharge} tour${recharge>1?'s':''}`}else d.querySelector('#rch').textContent='×1,8'};
+ };
  const bulle=(v,x,y,cl)=>{const el=document.createElement('span');el.className='degat '+(cl||'');el.textContent=v;el.style.left=x+'px';el.style.top=y+'px';a.append(el);setTimeout(()=>el.remove(),950)};
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
  const finir=async win=>{fini=true;maj();await T(400);if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';const t=fin(win);txt(`<b>${win?'Victoire !':'Défaite…'}</b> ${t}`);
   d.querySelector('#acts').innerHTML='<button class="atk" style="grid-column:1/-1" data-a="ok">Continuer</button>';d.querySelector('#fuir').remove()};
  const annonce=()=>{charge=tour%3===2;a.classList.toggle('charge',charge);if(charge)txt(`${e.m==='mimic'?'Le mimic':titreE(e)} prépare une attaque puissante… <b>Garde-toi !</b>`)};
- async function agir(k){if(occupe||fini)return;if(k==='ok')return d.close();occupe=true;maj();tour++;let garde=false;
-  if(k==='garde'){garde=true;a.dataset.ph='garde';const soin=Math.round(H.pv*.06);hp=Math.min(H.pv,hp+soin);bulle('+'+soin,90,150,'soin');txt('Tu lèves ton bouclier.');maj();await T(500)}
+ async function agir(k){if(k==='ok')return d.close();if(k==='vite'){vite=vite===1?2.5:1;d.querySelector('#vitT').textContent=vite>1?'vitesse ×2,5':'vitesse normale';return}if(occupe||fini)return;occupe=true;maj();tour++;let garde=false;
+  if(k==='garde'){garde=true;a.dataset.ph='garde';const soin=Math.round(H.pv*.06);hp=Math.min(H.pv,hp+soin);bulle('+'+soin,90,150,'soin');txt('Le monstre se prépare : tu lèves ton bouclier.');maj();await T(500)}
   else{const fort=k==='fort';if(fort)recharge=3;const r=coup(H.atk,M.def,fort?1.8:1);a.dataset.ph='attaque';await T(450);if(harpie)a.dataset.ph='touche';else en.coup();
    mp-=r.v;bulle((r.crit?'CRIT ':'')+r.v,harpie?260:270,90,r.crit?'crit':'');txt(fort?`Coup puissant ! −${r.v} PV`:`Tu frappes : −${r.v} PV`);maj();await T(550);a.dataset.ph='guet';if(mp<=0)return finir(true)}
   await T(350);
@@ -780,21 +788,40 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  d.addEventListener('cancel',ev=>{if(!fini)ev.preventDefault()});
  d.addEventListener('close',()=>{d.remove();mapSel=null;render()});
  d.showModal();maj();annonce();
+ /* combat automatique : garde contre l'attaque annoncée, coup puissant dès qu'il est prêt, sinon attaque */
+ (async()=>{await T(900);while(!fini&&d.isConnected){await agir(charge?'garde':recharge===0?'fort':'atk');await T(300)}})();
  Poupee.charger().then(()=>{const u=Poupee.url('profil',eqVis());if(u)d.querySelector('.hero').style.backgroundImage=`url(${u})`});
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */
 function duel(win,txt,e){combat(e,Math.min(SAGA?.nodes.length||20,faites()+1),()=>txt)}
-function vCarte(c){const k=butinDispo(c);
+let ROUTE=null;
+const verrouDe=c=>{for(let n=1;n<=SAGA.nodes.length;n++)if(etatEtape(c,n)==='verrou')return n-1;return SAGA.nodes.length};
+const cleE=n=>{const e=ennemiDe(n);return e.m==='harpie'?'harpie':e.nom};
+function vEtapeR(c,n){const z=zoneDe(n),e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n);
+ const msg=!open?`Verrouillé : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:e==='fait'?'Déjà vaincu. Tu peux rejouer.':`${butinDispo(c)} butin possible · 20 énergie`;
+ return`<div style="flex:1;min-width:0"><b style="font:800 15px Cinzel,serif">Étape ${n}${SAGA.nodes[n-1].boss||donjon(n)?' · Boss':''}</b><div class="t12">${msg}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:2px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}</div>
+ ${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}${coffreIci(c,n)?`<button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>Coffre</button>`:''}`}
+function montrerRoute(c){const v=$('advView');if(!SAGA||!SHEETS)return;
+ const opts={actuelle:Math.min(SAGA.nodes.length,faites()+1),faites:faites(),verrou:verrouDe(c),heros:Poupee.planche('dos',eqVis()),
+  stats:n=>{const m=statsMonstre(n,ennemiDe(n));return{force:m.force,conseil:m.conseil}},cle:cleE,noms:{},nomE:n=>titreE(ennemiDe(n))};
+ if(!ROUTE){const h=document.createElement('div');h.className='routeBox';h.innerHTML='<div class="rzone" id="rzone"></div><div class="rpanel" id="rpanel"></div>';
+  ROUTE={h,r:RouteAventure(h,{base:'',basHeros:84,...opts,monstres:[],
+   surEtape:n=>{mapSel=n;const p=document.getElementById('rpanel');if(p)p.innerHTML=vEtapeR(compute(),n)},
+   surZone:z=>{const e=document.getElementById('rzone');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.innerHTML=`${z.nom}<small>Étapes ${z.de}–${z.a}</small>`;e.style.opacity=1},250)}})};
+  }
+ else ROUTE.r.maj(opts);
+ v.append(ROUTE.h);const n=mapSel||opts.actuelle;ROUTE.h.querySelector('#rpanel').innerHTML=vEtapeR(c,n);if(ROUTE.r.selection!==n)ROUTE.r.allerA(n)}
+function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS)return'';
  return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
 const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[modId(o),o.r]}return e};
-function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees);const eq=eqVis();document.querySelectorAll('[data-poupee]').forEach(el=>{const u=Poupee.url(el.dataset.poupee,eq);if(u)el.style.backgroundImage=`url(${u})`})}
+function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees);const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});document.querySelectorAll('[data-poupee]').forEach(el=>{const u=Poupee.url(el.dataset.poupee,eq);if(u)el.style.backgroundImage=`url(${u})`})}
 function render(){if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
   if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
-  $('advView').innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte')initMap(c);majPoupees()}
+  const v=$('advView');v.classList.toggle('plein',t==='carte'&&!!SAGA&&!!SHEETS);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(SAGA&&SHEETS)montrerRoute(c);else initMap(c)}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
   $('ttl').textContent=TABS.suivi.find(x=>x[0]===t)[1];$('niv').textContent='NIV '+c.hero;
