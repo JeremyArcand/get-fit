@@ -1,11 +1,11 @@
-const CACHE = 'getfit-v5';
+const CACHE = 'getfit-v6';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
   'assets/scenes/village.png', 'assets/scenes/saga_base.png', 'assets/scenes/saga_nodes.json', 'assets/scenes/combat_base.png',
   'assets/sprites/hero_attack.png', 'assets/sprites/harpy_fly.png', 'assets/sprites/harpy_attack.png',
   ...['coeur', 'lune', 'pas', 'haltere', 'flamme', 'batterie', 'chrono', 'forge', 'stade', 'agora', 'temple', 'nuage1', 'nuage2', 'nuage3', 'portail_sheet'].map(n => `assets/ui/${n}.png`),
   ...['glaive', 'bouclier', 'casque', 'armure', 'amulette'].map(n => `assets/icons/ic_${n}.png`),
   ...['colonne', 'statue', 'fontaine'].map(n => `assets/deco/${n}.png`), 'assets/sprites/hero_sheet.png',
-  'assets/sprites/ennemis/sheets.json', 'assets/sprites/ennemis/mimic.png',
+  'assets/sprites/ennemis/sheets.json', 'assets/sprites/ennemis/mimic.png', 'assets/sprites/ennemis/mimic_ouvert.png',
   ...['satyre', 'sanglier', 'lion', 'cyclope', 'talos', 'minotaure', 'meduse', 'cerbere'].flatMap(m => ['normal', 'veteran', 'corrompu', 'champion', 'shiny'].map(v => `assets/sprites/ennemis/${m}_${v}.png`))];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())));

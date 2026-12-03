@@ -549,7 +549,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.n){mapSel=+b.dataset.n;document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('etape').innerHTML=vEtape(compute(),mapSel);return}
  if(b.dataset.coffre){document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',false));document.getElementById('etape').innerHTML=vCoffre(compute(),+b.dataset.coffre);return}
  if(b.dataset.q||b.dataset.mimic){const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
-  const e=mim?{nom:'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150);
+  const e=mim?{nom:SHEETS.planches.mimic_ouvert?'mimic_ouvert':'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150);
   const q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);
   if(mim){if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c)+'-'+n);save();duel(true,`Mimic vaincu ! Le coffre était plein : +${gold} or`,e)}
    else{save();duel(false,'Le mimic garde son trésor… reviens plus fort.',e)}return}

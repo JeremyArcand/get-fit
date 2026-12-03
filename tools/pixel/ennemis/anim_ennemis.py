@@ -146,6 +146,13 @@ def mimic_frames():
     hit = [tint(o, (255, 255, 255), .85), tint(shift(o, 4, 0), (224, 69, 47), .35), shift(f, 2, 0)]
     return {'repos': idle, 'attaque': atk, 'coup': hit}
 
+def mimic_open_frames():
+    f, o = pad(R.mimic(False).im), pad(R.mimic(True).im)
+    idle = [breathe(o, d) for d in (0, 1, 2, 1)]
+    atk = [shift(o, 3, 0), breathe(o, 3), fx(shift(o, -8, 0), lambda d, q: star(d, q[0] + 2, (q[1] + q[3]) // 2, 8)), shift(o, -3, 0), o]
+    hit = [tint(o, (255, 255, 255), .85), tint(shift(o, 4, 0), (224, 69, 47), .35), shift(o, 2, 0)]
+    return {'repos': idle, 'attaque': atk, 'coup': hit}
+
 def sheet(fr):
     fw, fh = fr['repos'][0].size; n = max(len(v) for v in fr.values())
     s = Image.new('RGBA', (fw * n, fh * 3), (0, 0, 0, 0))
@@ -164,6 +171,7 @@ if __name__ == '__main__':
     for name, fn in jobs:
         fr = frames(fn().im, name.split('_')[0]); s, fw, fh = sheet(fr); s.save(f'out/anim/{name}.png'); meta[name] = {'cadre': [fw, fh], 'images': [len(fr[k]) for k in ('repos', 'attaque', 'coup')]}
     fr = mimic_frames(); s, fw, fh = sheet(fr); s.save('out/anim/mimic.png'); meta['mimic'] = {'cadre': [fw, fh], 'images': [len(fr[k]) for k in ('repos', 'attaque', 'coup')]}
+    fr = mimic_open_frames(); s, fw, fh = sheet(fr); s.save('out/anim/mimic_ouvert.png'); meta['mimic_ouvert'] = {'cadre': [fw, fh], 'images': [len(fr[k]) for k in ('repos', 'attaque', 'coup')]}
     json.dump({'lignes': ['repos', 'attaque', 'coup'], 'planches': meta}, open('out/anim/sheets.json', 'w'), indent=1)
     # aperçu
     prev = [Image.open(f'out/anim/{k}_normal.png') for k, *_ in ENN] + [Image.open('out/anim/mimic.png')]
