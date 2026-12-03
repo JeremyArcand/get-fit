@@ -286,7 +286,7 @@ function RouteAventure(hote, opts) {
   if (!HERO.complete) return; const bouge = Math.abs(vel) > .08 || drag?.m || cible != null, f = bouge ? Math.floor(marche / 6) % 4 : 0, bob = bouge ? 0 : Math.round(Math.sin(temps * 2.5) * .5);
   const k = H > 380 ? 2 : 1.5, x = Math.round(W / 2 - 12 * k), y = Math.round(H - 36 * k - (opts.basHeros ?? 34));
   g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(W / 2, y + 35 * k, 9 * k, 2.5 * k, 0, 0, 7); g.fill();
-  g.drawImage(HERO, f * 24, 36 * (opts.rang || 1), 24, 36, x, y + bob, 24 * k, 36 * k);
+  g.drawImage(HERO, f * 24, 36 * (opts.rang ?? 1), 24, 36, x, y + bob, 24 * k, 36 * k);
  }
 
  /* ---------- boucle ---------- */

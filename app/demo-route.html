@@ -24,7 +24,7 @@ let R;
 function statsM(n){const z=R.zones.find(z=>n>=z.de&&n<=z.a),L=z.lvl+(n-z.de),boss=n%5===0,m=boss?1.4:1;
  const pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);return{force:Math.round(pv/4+atk*2+def*2),conseil:L+(boss?2:1)}}
 const q=new URLSearchParams(location.search),act=+(q.get('e')||4);
-R=RouteAventure(document.getElementById('route'),{base:'',actuelle:act,faites:act-1,verrou:act+2,monstres:MONSTRE,noms:NOMM,stats:statsM,rang:1,
+R=RouteAventure(document.getElementById('route'),{base:'',actuelle:act,faites:act-1,verrou:act+2,monstres:MONSTRE,noms:NOMM,stats:statsM,rang:0,
  surEtape:n=>{document.getElementById('go').style.opacity=n<act||n>act+2?.35:1},
  surZone:z=>{const e=document.getElementById('zone');e.style.opacity=0;setTimeout(()=>{e.innerHTML=`${z.nom}<small>Étapes ${z.de}–${z.a}</small>`;e.style.opacity=1},250)}});
 document.getElementById('hau').onclick=()=>R.suivante();document.getElementById('bas').onclick=()=>R.precedente();
