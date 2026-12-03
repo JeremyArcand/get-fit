@@ -324,6 +324,7 @@ dialog.fiche .banniere{border-bottom:4px solid #4a2e18;margin:-2px -2px 0}
 .invg button{display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
 .hv .vide{padding:10px;font-size:13px;color:#5a4330}
 .chip{display:inline-flex;align-items:center;gap:5px}
+.chip.test{background:#ce3c34;color:#fff;border-color:#1b1410;font-weight:800}
 /* carte : bouton image + carte d'ensemble par-dessus la route */
 .rvue{position:absolute;right:8px;top:calc(56px + env(safe-area-inset-top));z-index:3;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
 .rvue img{display:block;width:64px;height:64px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0006);transition:filter .12s}
@@ -535,7 +536,7 @@ let syncEnCours=false;
 async function appelGx(G,chemin){const r=await fetch(G.url.replace(/\/$/,'')+chemin,{headers:{Authorization:'Bearer '+G.token}});
  if(r.status===401)throw new Error('Mot de passe refusé par le Worker');if(!r.ok)throw new Error(`Worker : erreur ${r.status}`);return r.json()}
 function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)man[d.date]=m}
- const par=Object.fromEntries(L.map(d=>[d.date,d])),auj=jourISO(),deb=S.days[0]?.date||L[0]?.date||auj,jours=[];
+ const par=Object.fromEntries(L.map(d=>[d.date,d])),auj=jourISO(),deb=S.days.find(d=>!d.vide)?.date||L[0]?.date||auj,jours=[];
  for(let k=deb;k<=auj;k=plusJour(k,1)){const x=par[k]||{};
   jours.push({date:k,acts:[...(x.acts||[]).map(a=>({t:MET[a.t]?a.t:'autre',mins:a.mins||0,src:'garmin',hrAvg:a.hrAvg??null,kcal:a.kcal??null,g:a.g||''})).filter(a=>a.mins>0),...(man[k]||[])],
    sleep:x.sleep??null,sleepMin:x.sleepMin??null,steps:x.steps||0,rhrG:x.rhr??null,bb:x.bb??null})}
@@ -560,7 +561,7 @@ function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.la
   <div class="t13" style="margin-top:4px">Garmin Venu 3 · ${S.days.length} jours · ${h?`synchro à ${h}`:'pas encore synchronisée'}</div>${G?.err?`<div class="t12 ko">${esc(G.err)}</div>`:''}
   <button class="btnp" id="gxSync" style="margin-top:10px">${ui('chrono',20)}Synchroniser maintenant</button><button class="lien" id="gxDemo">Passer au mode créateur</button></div>`;
  const garde=!!localStorage.getItem('getfit-reel');
- return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Mode créateur</span></div><div class="t13" style="margin-top:4px">Garmin Venu 3 · ${garde?'ta vraie partie est gardée de côté':'pas encore connectée'}</div>
+ return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Mode créateur</span></div><div class="t13" style="margin-top:4px">${garde?'Tu joues le <b>profil de test</b> (niveau et or fictifs). Ta vraie partie avec la Garmin est gardée de côté : touche le bouton pour la reprendre.':'Garmin Venu 3 · pas encore connectée'}</div>
   <button class="btnp" id="${garde?'gxReel':'gxCo'}" style="margin-top:10px">${ui('batterie',20)}${garde?'Reprendre mes vraies données':'Connecter ma montre'}</button></div>`}
 function ficheGx(){fiche(`<h3>Connecter ma montre</h3><div class="mute">Ton héros repart de zéro avec tes vraies données Garmin. Le mode créateur est gardé de côté, tu pourras y revenir.</div>
  <label class="t12" for="gxU" style="display:block;margin-top:10px">Adresse du Worker</label><input id="gxU" type="url" value="${esc(gx()?.url||GX_URL)}" autocomplete="off">
@@ -915,10 +916,10 @@ function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS&&vueCarte==='route')ret
  ${vMap(c)}`}
 const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[modId(o),o.r]}return e};
 function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()=>{});const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});document.querySelectorAll('[data-poupee]').forEach(el=>{let u='';try{u=Poupee.url(el.dataset.poupee,eq)}catch(e){}if(u){el.style.backgroundImage=`url(${u})`;el.classList.add('ok')}})}
-function render(){if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
+function render(){if(!S.days.length)S.days.push({date:jourISO(),acts:[],sleep:null,steps:0,rhrG:null,vide:1});if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
- if(av){$('chips').innerHTML=`<span class="chip" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" aria-label="${c.energy} énergie">${ic('energie')}${c.energy}</span>`;
+ if(av){$('chips').innerHTML=`<span class="chip" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" aria-label="${c.energy} énergie">${ic('energie')}${c.energy}</span>${createur()?'<span class="chip test" title="Profil de test : tes vraies données sont dans Profil">TEST</span>':''}`;
   if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route';v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(rt)montrerRoute(c);else initMap(c)}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
