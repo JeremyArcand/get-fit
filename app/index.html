@@ -904,7 +904,7 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
  const finir=async win=>{fini=true;maj();await T(400);if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';Son.sfx(win?'victoire':fuite?'fuite':'defaite');const t=fin(win);txt(`<b>${win?'Victoire !':fuite?'Tu prends la fuite.':'Défaite…'}</b> ${t}`);
   d.querySelector('#acts').innerHTML='<button class="atk" style="grid-column:1/-1" data-a="ok">Continuer</button>';d.querySelector('#fuir').remove()};
- const annonce=()=>{charge=tour%3===2;a.classList.toggle('charge',charge);if(charge)txt(`${e.m==='mimic'?'Le mimic':titreE(e)} prépare une attaque puissante… <b>Garde-toi !</b>`)};
+ const annonce=()=>{charge=tour%3===2;a.classList.toggle('charge',charge);if(charge)txt(`${e.m==='mimic'?'Le mimic':titreE(e)} prépare une attaque puissante…`)};
  async function agir(k){if(k==='ok')return d.close();if(k==='vite'){vite=vite===1?2.5:1;d.querySelector('#vitT').textContent=vite>1?'vitesse ×2,5':'vitesse normale';return}if(occupe||fini)return;occupe=true;maj();tour++;let garde=false;
   if(k==='garde'){garde=true;a.dataset.ph='garde';Son.sfx('garde');const soin=Math.round(H.pv*.06);hp=Math.min(H.pv,hp+soin);bulle('+'+soin,90,150,'soin');txt('Le monstre se prépare : tu lèves ton bouclier.');maj();await T(500)}
   else{const fort=k==='fort';if(fort)recharge=3;const r=coup(H.atk,M.def,fort?1.8:1);a.dataset.ph='attaque';await T(450);Son.sfx(r.crit?'crit':fort?'fort':'coup');if(harpie)a.dataset.ph='touche';else en.coup();
@@ -921,8 +921,8 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  d.addEventListener('cancel',ev=>{if(!fini)ev.preventDefault()});
  d.addEventListener('close',()=>{d.remove();mapSel=null;render()});
  d.showModal();maj();annonce();Son.musique(M.boss?'boss':'combat');
- /* combat automatique : garde contre l'attaque annoncée, coup puissant dès qu'il est prêt, sinon attaque */
- (async()=>{await T(900);while(!fini&&d.isConnected){if(fuite){finir(false);break}await agir(charge?'garde':recharge===0?'fort':'atk');await T(300)}})();
+ /* combat automatique : coup puissant dès qu'il est prêt, sinon attaque */
+ (async()=>{await T(900);while(!fini&&d.isConnected){if(fuite){finir(false);break}await agir(recharge===0?'fort':'atk');await T(300)}})();
  Poupee.charger().then(()=>{const u=Poupee.url('profil',eqVis());if(u)d.querySelector('.hero').style.backgroundImage=`url(${u})`});
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */
