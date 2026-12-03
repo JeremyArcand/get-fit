@@ -231,7 +231,12 @@ const ZONES=[
 {id:'crete',nom:'Labyrinthe de Crète',de:'de Crète',lvl:13,req:s=>s.agora>=6,txt:'Agora 6',now:s=>s.agora},
 {id:'olympe',nom:'Mont Olympe',de:"de l'Olympe",lvl:10,req:s=>s.stade>=5,txt:'Stade 5',now:s=>s.stade},
 {id:'enfers',nom:'Les Enfers',de:'des Enfers',lvl:18,req:s=>s.forge>=8&&s.stade>=8&&s.agora>=8,txt:'Tous les bâtiments 8',now:s=>`Forge ${s.forge}, Stade ${s.stade}, Agora ${s.agora}`}];
-let SAGA=null,sagaErr=false,mapZ=2,mapSel=null;
+let SAGA=null,sagaErr=false,mapZ=2,mapSel=null,SHEETS=null;
+// Ennemis par étape (1 = harpie d'origine). Les donjons de fin de chapitre (dernière étape du Volcan, de la Crète, de l'Olympe et des Enfers) ont leur boss en version Champion.
+const MONSTRE=[,'harpie','satyre','satyre','satyre','sanglier','lion','lion','lion','lion','cyclope','cyclope','talos','talos','talos','minotaure','minotaure','minotaure','meduse','meduse','cerbere'];
+const CHEF={volcan:'talos',crete:'minotaure',olympe:'meduse',enfers:'cerbere'};
+const NOM_E={harpie:'Une harpie',satyre:'Un satyre',sanglier:'Le sanglier d\'Érymanthe',lion:'Un lion de Némée',cyclope:'Le cyclope',talos:'Talos',minotaure:'Le Minotaure',meduse:'Méduse',cerbere:'Cerbère',mimic:'Un mimic'};
+const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:'doré'};
 const RAR=[['Commun',70],['Rare',22],['Ultra-rare',6],['Mythique',1.8],['Légendaire',.2]];
 const SLOTS={arme:['Glaive','glaive',{atk:5}],bouclier:['Bouclier','bouclier',{def:5}],casque:['Casque','casque',{def:3,pv:10}],armure:['Armure','armure',{def:3,pv:20}],amulette:['Amulette','amulette',{atk:2,pv:10}]};
 const MULT=[1,1.6,2.5,4,6],PRIX=[8,25,80,250,800];
