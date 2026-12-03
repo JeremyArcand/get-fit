@@ -480,12 +480,12 @@ const majZoom=()=>{document.getElementById('zPlus').disabled=mapZ>=6;document.ge
 function initMap(c){const m=document.getElementById('map');if(!m)return;drawSaga(document.getElementById('sagaC').getContext('2d'),c);const t=SAGA.nodes[ouToi(c)-1];m.scrollTop=t.y*mapZ-m.clientHeight/2;m.scrollLeft=t.x*mapZ-m.clientWidth/2;majZoom()}
 function zoom(d){const m=document.getElementById('map'),z=Math.max(2,Math.min(6,mapZ+d)),x=(m.scrollLeft+m.clientWidth/2)/mapZ,y=(m.scrollTop+m.clientHeight/2)/mapZ;mapZ=z;document.getElementById('mapin').style.setProperty('--z',z);m.scrollLeft=x*z-m.clientWidth/2;m.scrollTop=y*z-m.clientHeight/2;majZoom()}
 // Ennemi générique : planche de sheets.json en background-image, zoom entier ×3 si la place le permet, sinon ×2.
-function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W,H]=m.cadre,z=W*3<=360&&H*3<=250?3:2,cols=Math.max(...m.images),FR=[170,110,120],el=document.createElement('div');
+function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W0,H0]=m.cadre,z=[2,1.5,1].find(k=>(W0-60)*k<=170&&(H0-10)*k<=200)||1,W=Math.round(W0*z),H=Math.round(H0*z),cols=Math.max(...m.images),FR=[170,110,120],el=document.createElement('div');
  el.className='ennemi';el.dataset.z=z;
- el.style.cssText=`left:${390+12*z-W*z}px;top:${284-H*z}px;width:${W*z}px;height:${H*z}px;background-image:url(assets/sprites/ennemis/${nom}.png);background-size:${cols*W*z}px ${3*H*z}px;--elan:${-20*z}px`;
+ el.style.cssText=`left:${Math.round(382-(W0-30)*z)}px;top:${286-H}px;width:${W}px;height:${H}px;background-image:url(assets/sprites/ennemis/${nom}.png);background-size:${cols*W}px ${3*H}px;image-rendering:pixelated;--elan:${Math.round(-20*z)}px`;
  a.append(el);let h=[];
- const jouer=(l,apres)=>{h.forEach(clearTimeout);h=[];const n=m.images[l];el.onanimationend=null;el.style.animation='none';el.style.backgroundPosition=`0 ${-l*H*z}px`;el.dataset.ligne=l;if(fixe)return;
-  el.style.setProperty('--fin',`${-(n-1)*W*z}px`);void el.offsetWidth;el.style.animation=`eFr ${n*FR[l]}ms steps(${n},jump-none) ${l?'forwards':'infinite'}`;
+ const jouer=(l,apres)=>{h.forEach(clearTimeout);h=[];const n=m.images[l];el.onanimationend=null;el.style.animation='none';el.style.backgroundPosition=`0 ${-l*H}px`;el.dataset.ligne=l;if(fixe)return;
+  el.style.setProperty('--fin',`${-(n-1)*W}px`);void el.offsetWidth;el.style.animation=`eFr ${n*FR[l]}ms steps(${n},jump-none) ${l?'forwards':'infinite'}`;
   if(l)el.onanimationend=()=>{el.onanimationend=null;apres?apres():jouer(0)}};
  jouer(0);
  return{el,jouer,
