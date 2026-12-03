@@ -756,7 +756,7 @@ function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W0,H0]=m.cadre,z=[2,1.
   stop(){el.classList.remove('elan');a.classList.remove('secousse');jouer(0)}}}
 /* Combat au tour par tour. fin(win) renvoie le texte de récompense. */
 function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
- let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false,vite=1;
+ let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false,vite=1,fuite=false;
  d.className='duel';d.setAttribute('aria-label','Combat');
  d.innerHTML=`<div class="pvs"><div class="pv"><div class="nm"><b>Toi · niv. ${c.hero}</b><span id="hpT"></span></div><div class="jauge"><i id="hpB"></i></div></div><div class="pv mon"><div class="nm"><b>${e.m==='mimic'?'Mimic':titreE(e)}</b><span id="mpT"></span></div><div class="jauge"><i id="mpB"></i></div></div></div>
  <div class="arena" data-ph="guet"><div class="hero"></div>${harpie?'<div class="harpy"></div>':''}</div>
@@ -769,7 +769,7 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  };
  const bulle=(v,x,y,cl)=>{const el=document.createElement('span');el.className='degat '+(cl||'');el.textContent=v;el.style.left=x+'px';el.style.top=y+'px';a.append(el);setTimeout(()=>el.remove(),950)};
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
- const finir=async win=>{fini=true;maj();await T(400);if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';const t=fin(win);txt(`<b>${win?'Victoire !':'Défaite…'}</b> ${t}`);
+ const finir=async win=>{fini=true;maj();await T(400);if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';const t=fin(win);txt(`<b>${win?'Victoire !':fuite?'Tu prends la fuite.':'Défaite…'}</b> ${t}`);
   d.querySelector('#acts').innerHTML='<button class="atk" style="grid-column:1/-1" data-a="ok">Continuer</button>';d.querySelector('#fuir').remove()};
  const annonce=()=>{charge=tour%3===2;a.classList.toggle('charge',charge);if(charge)txt(`${e.m==='mimic'?'Le mimic':titreE(e)} prépare une attaque puissante… <b>Garde-toi !</b>`)};
  async function agir(k){if(k==='ok')return d.close();if(k==='vite'){vite=vite===1?2.5:1;d.querySelector('#vitT').textContent=vite>1?'vitesse ×2,5':'vitesse normale';return}if(occupe||fini)return;occupe=true;maj();tour++;let garde=false;
@@ -784,12 +784,12 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
   if(hp<=0)return finir(false);
   if(recharge>0)recharge--;charge=false;annonce();occupe=false;maj()}
  d.querySelector('#acts').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)agir(b.dataset.a)});
- d.querySelector('#fuir').onclick=()=>{if(!fini&&!occupe)finir(false)};
+ d.querySelector('#fuir').onclick=ev=>{if(fini||fuite)return;fuite=true;ev.target.textContent='Fuite à la fin du tour…';ev.target.disabled=true;if(!occupe)finir(false)};
  d.addEventListener('cancel',ev=>{if(!fini)ev.preventDefault()});
  d.addEventListener('close',()=>{d.remove();mapSel=null;render()});
  d.showModal();maj();annonce();
  /* combat automatique : garde contre l'attaque annoncée, coup puissant dès qu'il est prêt, sinon attaque */
- (async()=>{await T(900);while(!fini&&d.isConnected){await agir(charge?'garde':recharge===0?'fort':'atk');await T(300)}})();
+ (async()=>{await T(900);while(!fini&&d.isConnected){if(fuite){finir(false);break}await agir(charge?'garde':recharge===0?'fort':'atk');await T(300)}})();
  Poupee.charger().then(()=>{const u=Poupee.url('profil',eqVis());if(u)d.querySelector('.hero').style.backgroundImage=`url(${u})`});
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */
