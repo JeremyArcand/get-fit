@@ -423,7 +423,7 @@ function zoomIle(nz,fx,fy){const p=$('pan'),box=$('ileBox'),m=$('monde');if(!p)r
  p.scrollLeft=wx*nz-fx;p.scrollTop=wy*nz-fy;panXY=[p.scrollLeft,p.scrollTop];majZv()}
 function initIle(){const p=$('pan');if(!p)return;majZv();
  if(panXY){p.scrollLeft=panXY[0];p.scrollTop=panXY[1]}else{p.scrollLeft=ILE_PX*zIle-p.clientWidth/2;p.scrollTop=Math.max(0,ILE_PY*zIle-(p.clientHeight-170)/2-40)}
- const x0=p.scrollLeft,y0=p.scrollTop;p.addEventListener('scroll',()=>{panXY=[p.scrollLeft,p.scrollTop];if(!S.vuIle&&Math.abs(p.scrollLeft-x0)+Math.abs(p.scrollTop-y0)>60){S.vuIle=1;save();const h=$('hint');if(h)h.style.opacity=0}},{passive:true});
+ const x0=p.scrollLeft,y0=p.scrollTop;p.addEventListener('scroll',()=>{panXY=[p.scrollLeft,p.scrollTop];if(!busy&&!S.vuIle&&Math.abs(p.scrollLeft-x0)+Math.abs(p.scrollTop-y0)>60){S.vuIle=1;save();const h=$('hint');if(h)h.style.opacity=0}},{passive:true});
  p.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=p.getBoundingClientRect();zoomIle(zIle*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)},{passive:false});
  let pin=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
  p.addEventListener('touchstart',e=>{if(e.touches.length===2)pin={d:dist(e.touches),z:zIle}},{passive:true});
@@ -519,19 +519,25 @@ let busy=false;
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),deuxImages=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
 function nuages(out,ms){document.querySelectorAll('#clouds img').forEach(c=>{c.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1), opacity ${ms}ms`;c.style.transform=out?`translate(${c.dataset.dx*320}px, ${c.dataset.dy*260}px) scale(1.6)`:'none';c.style.opacity=out?'0':'1'})}
 const mode=m=>{S.mode=m;mapSel=null;save();render();window.scrollTo(0,0)};
+/* zoom de l'île centré sur la place (transition des nuages) */
+function zoomCentre(z){const p=$('pan'),box=$('ileBox'),m=$('monde');if(!p)return;zIle=z;
+ box.style.width=ILE_W*z+'px';box.style.height=ILE_H*z+'px';m.style.transform=`scale(${z})`;
+ document.querySelectorAll('#etiq .plaque').forEach(e=>{e.style.left=e.dataset.x*z+'px';e.style.top=e.dataset.y*z+'px'});
+ p.scrollLeft=ILE_PX*z-p.clientWidth/2;p.scrollTop=Math.max(0,ILE_PY*z-(p.clientHeight-170)/2-40);majZv()}
+function animZoom(z0,z1,ms,ease){return new Promise(ok=>{const t0=performance.now(),f=now=>{const t=Math.min(1,(now-t0)/ms);zoomCentre(z0+(z1-z0)*ease(t));if(t<1)requestAnimationFrame(f);else{const p=$('pan');if(p)panXY=[p.scrollLeft,p.scrollTop];ok()}};requestAnimationFrame(f)})}
 async function versAventure(){const cl=$('clouds'),w=$('world'),hc=$('heroCard');S.tabA='village';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){w.style.transform=hc.style.transform='none';return mode('aventure')}
  busy=true;nuages(true,0);cl.style.transition='opacity .3s';cl.style.opacity='1';deuxImages(()=>nuages(false,450));
  await wait(480);
- w.style.transition='none';w.style.transform='scale(.28)';hc.style.transition='none';hc.style.transform='translateY(140%)';mode('aventure');
- deuxImages(()=>{nuages(true,1600);w.style.transition='transform 2.2s cubic-bezier(.22,.7,.18,1)';w.style.transform='scale(1)'});
+ w.style.transition='none';w.style.transform='none';hc.style.transition='none';hc.style.transform='translateY(140%)';zIle=.25;panXY=null;mode('aventure');zoomCentre(.25);
+ deuxImages(()=>{nuages(true,1600);animZoom(.25,1.5,2200,t=>1-(1-t)**3)});
  await wait(1900);
  hc.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';hc.style.transform='none';
  await wait(500);cl.style.opacity='0';busy=false}
 async function versSuivi(){const cl=$('clouds'),w=$('world'),hc=$('heroCard');
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return mode('suivi');
  busy=true;hc.style.transition='transform .3s ease-in';hc.style.transform='translateY(140%)';cl.style.transition='none';cl.style.opacity='1';nuages(true,0);
- deuxImages(()=>{nuages(false,900);w.style.transition='transform 1s ease-in';w.style.transform='scale(.28)'});
+ deuxImages(()=>{nuages(false,900);animZoom(zIle,.25,950,t=>t*t)});
  await wait(950);
  mode('suivi');cl.style.transition='opacity .35s';cl.style.opacity='0';
  await wait(360);busy=false}
