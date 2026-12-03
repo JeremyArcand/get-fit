@@ -100,6 +100,17 @@ dialog.duel::backdrop{background:#000a}
 [data-ph=griffe] .harpy{transform:translate(-110px,44px)}
 [data-ph=recul] .hero{transform:translateX(-16px);filter:brightness(1.8)}
 [data-ph=retraite] .hero{transform:translateX(-220px);transition-duration:.8s}
+/* ennemi générique : planche sheets.json, ligne 0 repos, 1 attaque, 2 coup reçu ; il regarde vers la gauche */
+.ennemi{position:absolute;background-repeat:no-repeat;transition:transform .2s ease-in,opacity .6s .3s}
+.ennemi.elan{transform:translateX(var(--elan));transition-duration:.25s}
+[data-ph=victoire] .ennemi{opacity:0}
+@keyframes eFr{to{background-position-x:var(--fin)}}
+.arena.secousse{animation:secousse .24s steps(4)}
+@keyframes secousse{25%{translate:4px 1px}50%{translate:-4px -1px}75%{translate:3px 0}}
+.coffre{position:absolute;left:calc(var(--x)*var(--z)*1px);top:calc(var(--y)*var(--z)*1px);translate:-50% -72%;width:calc(30px*var(--z));height:calc(17.5px*var(--z));padding:0;border:0;background:url(assets/sprites/ennemis/mimic.png) 0 0/calc(150px*var(--z)) calc(52.5px*var(--z)) no-repeat;image-rendering:pixelated;cursor:pointer;animation:coffre 1.2s steps(4,jump-none) infinite}
+.coffre[aria-pressed=true]{outline:3px solid #fff;outline-offset:2px}
+@keyframes coffre{to{background-position-x:calc(-90px*var(--z))}}
+@media (prefers-reduced-motion:reduce){.coffre{animation:none}}
 /* --- suivi : docs/guide-style-suivi.md --- */
 body.suivi{color-scheme:light}
 body.suivi .app{padding-left:16px;padding-right:16px}
