@@ -169,7 +169,9 @@ body.aventure .app{display:none}
 .bat:active img{filter:brightness(1.12)}
 .plaque{position:absolute;translate:-50% -100%;z-index:2000;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:4px;padding:1px 7px;font:12px/1.3 Figtree,sans-serif;white-space:nowrap;text-align:center;pointer-events:none}
 .plaque b{display:block;font:800 12px Cinzel,serif}
-.hfig{width:16px;height:26px;background:url(assets/ile/heros.png) 0 0/48px 26px;pointer-events:none}
+.hfig{width:24px;height:32px;background:url(assets/ile/heros.png) no-repeat 0 0/0 0;pointer-events:none;animation:respireI 1.6s infinite;filter:drop-shadow(0 1px 0 #0003)}
+.hfig[style*=data]{background-size:48px 32px}
+@keyframes respireI{0%,49.9%{background-position-x:0}50%,100%{background-position-x:-24px}}
 .hint{position:absolute;left:50%;top:76px;translate:-50% 0;background:#1b1410cc;color:#fff;border-radius:999px;padding:4px 12px;font:600 12px Figtree,sans-serif;pointer-events:none;transition:opacity .6s;z-index:1}
 @media (prefers-reduced-motion:reduce){.sol,.ile .ciel{animation:none}}
 .defi{}
@@ -185,6 +187,8 @@ body.aventure .app{display:none}
 .route-etq b{display:block;font:800 13px Cinzel,serif}.route-etq i{font-style:normal;color:#ffcf3a;font-weight:800}
 .rzone{position:absolute;top:calc(64px + env(safe-area-inset-top));left:50%;translate:-50% 0;color:#fff;font:800 17px Cinzel,serif;text-shadow:0 2px 0 #0008,0 0 12px #0006;pointer-events:none;transition:opacity .4s;white-space:nowrap;z-index:2}
 .rzone small{display:block;text-align:center;font:600 11px Figtree,sans-serif;opacity:.85}
+.rvue{position:absolute;right:10px;bottom:calc(150px + env(safe-area-inset-bottom));z-index:2;padding:7px 12px;border:2px solid #1b1410;border-radius:12px;background:#fffaf2;color:#1b1410;font:800 13px Figtree,sans-serif;box-shadow:2px 2px 0 #1b1410;cursor:pointer;text-align:center}
+.rvue small{display:block;font:600 11px Figtree,sans-serif;color:#6b5a48}
 .rpanel{position:absolute;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px;align-items:center;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;border-radius:14px;padding:10px 12px;box-shadow:3px 3px 0 #1b1410}
 .adv:not([data-tab=village]) .world,.adv:not([data-tab=village]) .heroCard,.adv[data-tab=village] .advView{display:none}
 .hud{position:absolute;left:0;right:0;top:0;padding:14px 12px 10px;display:flex;justify-content:space-between;align-items:center}
@@ -537,7 +541,7 @@ function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forg
  ${BATS.map(([id,nom])=>`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button>`).join('')}
  ${PLOTS.map(([x,y,w,h,d],i)=>`<button class="bat" data-terrain="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="Terrain à bâtir"><img src="assets/ile/chantier.png" alt="" width="${w}" height="${h}"></button>`).join('')}
  <button class="bat portail" data-portail style="${at('portail')}" aria-label="Portail vers la carte d'aventure"><img src="assets/ile/portail.png" alt="" width="${ISO.portail[2]}" height="${ISO.portail[3]}"></button>
- <div class="hfig" role="img" aria-label="Ton héros" style="${at('heros')};background-position-x:${-16*f}px"></div>
+ <div class="hfig" data-poupee="face" role="img" aria-label="Ton héros" style="${(([x,y,w,h,d])=>`left:${x+w/2-12}px;top:${y+h-32}px;z-index:${d}`)(ISO.heros)}"></div>
  </div></div>
  <div class="etiq" id="etiq">${[...BATS,['portail','Portail']].map(([id,nom])=>{const[x,y,w]=ISO[img(id)],X=150+x+w/2,Y=130+y+2;return`<span class="plaque${id==='portail'?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${nom}</b>${plaqueBat(id,c)}</span>`}).join('')}</div>
  </div></div>
@@ -724,7 +728,7 @@ function drawSaga(g,c){
   if(e==='verrou'){const lx=x+r-2,ly=y-r-2;R(lx+1,ly,5,1,'#2a1a10');R(lx+1,ly,1,3,'#2a1a10');R(lx+5,ly,1,3,'#2a1a10');R(lx,ly+3,7,6,'#ffcf3a');R(lx+3,ly+5,1,2,'#2a1a10')}}}
 function vEtape(c,n){const z=zoneDe(n),o=SAGA.nodes[n-1],e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n),p=Math.round(proba(c,z)*100);
  const msg=!open?`Verrou : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:(()=>{const e=ennemiDe(n),m=statsMonstre(n,e),h=forceDe(statsHeros(c));return`${titreE(e)}${donjon(n)?' · donjon':''}<br>Force <b>${m.force}</b> · niveau conseillé <b>${m.conseil}</b> · ta force ${h}`})();
- return`<div class="row sp"><h3>Étape ${n}${o.boss||donjon(n)?' · Boss':''}</h3><span class="pill ${e==='fait'?'g':e==='actuelle'?'s':''}">${{fait:'Terminée',actuelle:'Actuelle',libre:'À venir',verrou:'Verrouillée'}[e]}</span></div><div class="row sp" style="margin-top:6px"><div><b>${z.nom}</b><div class="mute">${msg}</div></div>${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
+ return`<div class="row sp"><h3>Étape ${n}${o.boss||donjon(n)?' · Boss':''}</h3><span class="pill ${e==='fait'?'g':e==='actuelle'?'s':''}">${{fait:'Terminée',actuelle:'Actuelle',libre:'À venir',verrou:'Verrouillée'}[e]}</span></div><div class="row sp" style="margin-top:6px"><div><b>${z.nom}</b><div class="mute">${msg}</div></div><span class="row" style="gap:6px">${SHEETS?`<button class="btn alt" data-voir="${n}">Y aller</button>`:''}${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</span></div>${ok&&c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vCoffre(c,n){return`<div class="row sp"><h3>Coffre</h3><span class="pill s">Près de l'étape ${n}</span></div><div class="row sp" style="margin-top:6px"><div><b>${zoneDe(n).nom}</b><div class="mute">Qui sait ce qu'il contient ? Ouvrir coûte 20 énergie.</div></div><button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>Ouvrir</button></div>${c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vMap(c){if(!SAGA)return`<div class="card">${sagaErr?"La carte n'a pas pu se charger. Vérifie ta connexion (ou lance l'app avec un serveur local), puis recharge la page.":'Chargement de la carte…'}</div>`;
  const toi=SAGA.nodes[ouToi(c)-1],sel=mapSel||Math.min(SAGA.nodes.length,faites()+1),xAt=y=>SAGA.nodes.reduce((a,o)=>Math.abs(o.y-y)<Math.abs(a.y-y)?o:a).x;
@@ -794,7 +798,7 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */
 function duel(win,txt,e){combat(e,Math.min(SAGA?.nodes.length||20,faites()+1),()=>txt)}
-let ROUTE=null;
+let ROUTE=null,vueCarte='route';
 const verrouDe=c=>{for(let n=1;n<=SAGA.nodes.length;n++)if(etatEtape(c,n)==='verrou')return n-1;return SAGA.nodes.length};
 const cleE=n=>{const e=ennemiDe(n);return e.m==='harpie'?'harpie':e.nom};
 function vEtapeR(c,n){const z=zoneDe(n),e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n);
@@ -804,15 +808,15 @@ function vEtapeR(c,n){const z=zoneDe(n),e=etatEtape(c,n),open=z.req(c),ok=jouabl
 function montrerRoute(c){const v=$('advView');if(!SAGA||!SHEETS)return;
  const opts={actuelle:Math.min(SAGA.nodes.length,faites()+1),faites:faites(),verrou:verrouDe(c),heros:Poupee.planche('dos',eqVis()),
   stats:n=>{const m=statsMonstre(n,ennemiDe(n));return{force:m.force,conseil:m.conseil}},cle:cleE,noms:{},nomE:n=>titreE(ennemiDe(n))};
- if(!ROUTE){const h=document.createElement('div');h.className='routeBox';h.innerHTML='<div class="rzone" id="rzone"></div><div class="rpanel" id="rpanel"></div>';
+ if(!ROUTE){const h=document.createElement('div');h.className='routeBox';h.innerHTML='<div class="rzone" id="rzone"></div><button class="rvue" data-vue="ensemble">Vue de la carte<small id="ravance"></small></button><div class="rpanel" id="rpanel"></div>';
   ROUTE={h,r:RouteAventure(h,{base:'',basHeros:84,...opts,monstres:[],
    surEtape:n=>{mapSel=n;const p=document.getElementById('rpanel');if(p)p.innerHTML=vEtapeR(compute(),n)},
    surZone:z=>{const e=document.getElementById('rzone');if(!e)return;e.style.opacity=0;setTimeout(()=>{e.innerHTML=`${z.nom}<small>Étapes ${z.de}–${z.a}</small>`;e.style.opacity=1},250)}})};
   }
  else ROUTE.r.maj(opts);
- v.append(ROUTE.h);const n=mapSel||opts.actuelle;ROUTE.h.querySelector('#rpanel').innerHTML=vEtapeR(c,n);if(ROUTE.r.selection!==n)ROUTE.r.allerA(n)}
-function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS)return'';
- return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
+ v.append(ROUTE.h);ROUTE.h.querySelector('#ravance').textContent=`${faites()} / ${SAGA.nodes.length} étapes`;const n=mapSel||opts.actuelle;ROUTE.h.querySelector('#rpanel').innerHTML=vEtapeR(c,n);if(ROUTE.r.selection!==n)ROUTE.r.allerA(n)}
+function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS&&vueCarte==='route')return'';const retour=SAGA&&SHEETS?`<button class="btn" data-vue="route" style="width:100%;margin-bottom:10px">Retour à la route</button>`:'';
+ return`${retour}<div class="card"><p class="mute" style="margin:0">${faites()} / ${SAGA?.nodes.length||20} étapes terminées. Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
 const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[modId(o),o.r]}return e};
 function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees);const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});document.querySelectorAll('[data-poupee]').forEach(el=>{const u=Poupee.url(el.dataset.poupee,eq);if(u)el.style.backgroundImage=`url(${u})`})}
@@ -821,7 +825,7 @@ function render(){if(createur())S.gold=Math.max(S.gold||0,999999);const c=comput
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
   if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
-  const v=$('advView');v.classList.toggle('plein',t==='carte'&&!!SAGA&&!!SHEETS);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(SAGA&&SHEETS)montrerRoute(c);else initMap(c)}majPoupees()}
+  const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route';v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(rt)montrerRoute(c);else initMap(c)}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
   $('ttl').textContent=TABS.suivi.find(x=>x[0]===t)[1];$('niv').textContent='NIV '+c.hero;
@@ -870,6 +874,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const t=document.getElementById('mS').value,d=S.days[S.days.length-1];d.acts.push({t,mins:Math.round(m),src:'manuel'});save();b.closest('dialog').close();render();toast(`${NOM[t]} ajouté`);return}
  if(b.id==='zPlus')return zoom(1);
  if(b.id==='zMoins')return zoom(-1);
+ if(b.dataset.vue){vueCarte=b.dataset.vue;if(vueCarte==='ensemble')mapSel=null;render();$('advView').scrollTop=0;return}
+ if(b.dataset.voir){vueCarte='route';mapSel=+b.dataset.voir;render();return}
  if(b.dataset.n){mapSel=+b.dataset.n;document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('etape').innerHTML=vEtape(compute(),mapSel);return}
  if(b.dataset.coffre){document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',false));document.getElementById('etape').innerHTML=vCoffre(compute(),+b.dataset.coffre);return}
  if(b.dataset.q||b.dataset.mimic){const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
