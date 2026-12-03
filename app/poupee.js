@@ -7,7 +7,7 @@ const Poupee = (() => {
   return pret ??= fetch(base + 'assets/heros/heros.json').then(r => r.json()).then(j => {
    meta = j;
    return Promise.all(['dos', 'face', 'profil'].map(v => new Promise(ok => { const i = new Image(); i.onload = i.onerror = () => ok(); i.src = base + `assets/heros/${v}.png`; img[v] = i })));
-  }).then(() => meta);
+  }).then(() => meta).catch(e => { pret = null; meta = null; throw e; });
  }
  function cles(vue, eq) {
   const V = meta[vue], L = [];
@@ -22,7 +22,7 @@ const Poupee = (() => {
   return L;
  }
  function planche(vue, eq) {
-  if (!meta) return null;
+  if (!meta || !img[vue] || !img[vue].naturalWidth) return null;
   const cle = vue + JSON.stringify(eq); if (cache.has(cle)) return cache.get(cle);
   const V = meta[vue], c = document.createElement('canvas'); c.width = V.w * V.n; c.height = V.h;
   const g = c.getContext('2d');

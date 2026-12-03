@@ -1,4 +1,4 @@
-const CACHE = 'getfit-v22';
+const CACHE = 'getfit-v23';
 const FILES = ['./', 'index.html', 'poupee.js', 'route.js', 'assets/route/route.png', 'assets/route/route.json', ...['dos', 'face', 'profil', 'icones'].map(n => `assets/heros/${n}.png`), 'assets/heros/heros.json', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
   'assets/scenes/village.png', 'assets/scenes/saga_base.png', 'assets/scenes/saga_nodes.json', 'assets/scenes/combat_base.png',
   'assets/sprites/hero_attack.png', 'assets/sprites/harpy_fly.png', 'assets/sprites/harpy_attack.png',
