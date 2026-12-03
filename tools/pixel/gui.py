@@ -252,11 +252,27 @@ def ic_fermer(f):
     for i in range(10): f.r(3 + i, 3 + i, 4 + i, 4 + i, BLANC); f.r(11 - i, 3 + i, 12 - i, 4 + i, BLANC)
 
 
+def haut_parleur(f):
+    f.r(2, 6, 4, 10, S2); f.r(2, 6, 2, 10, S3)
+    for i in range(5): f.r(5 + i, 6 - i, 5 + i, 10 + i, S1 if i > 2 else S2)
+def ic_son(f):
+    haut_parleur(f)
+    for a in range(-40, 41, 10):
+        for rr, c in ((3.5, B2), (6.5, B1)):
+            f.p(9.5 + rr * math.cos(math.radians(a)), 8 + rr * math.sin(math.radians(a)), c)
+def ic_muet(f):
+    haut_parleur(f)
+    for i in range(5): f.p(11 + i, 6 + i, R1); f.p(15 - i, 6 + i, R1); f.p(11 + i, 5 + i, R2); f.p(15 - i, 5 + i, R2)
+def ic_note(f):
+    f.ell(5, 12, 2.5, 2, lambda d, x, y: B1 if x > 4 else B2); f.ell(12, 10, 2.5, 2, lambda d, x, y: B1 if x > 11 else B2)
+    f.r(7, 3, 7, 12, B0); f.r(14, 1, 14, 10, B0); f.r(7, 2, 14, 3, B0); f.r(7, 2, 14, 2, B1)
+
+
 ICONES = [('or', ic_or), ('energie', ic_energie), ('xp', ic_xp), ('atk', ic_atk), ('def', ic_def), ('pv', ic_pv), ('marteau', ic_marteau),
           ('fusion', ic_fusion), ('sac', ic_sac), ('equiper', ic_equiper), ('retirer', ic_retirer), ('livre', ic_livre), ('trophee', ic_trophee),
           ('parchemin', ic_parchemin), ('cadenas', ic_cadenas), ('sablier', ic_sablier), ('lune', ic_lune), ('haltere', ic_haltere), ('pas', ic_pas),
           ('coffre', ic_coffre), ('carte', ic_carte), ('plus', ic_plus), ('aller', ic_aller), ('rejouer', ic_rejouer), ('combat', ic_combat),
-          ('colonne', ic_colonne), ('check', ic_check), ('info', ic_info), ('niveau', ic_niveau), ('fermer', ic_fermer)]
+          ('colonne', ic_colonne), ('check', ic_check), ('info', ic_info), ('niveau', ic_niveau), ('fermer', ic_fermer), ('son', ic_son), ('muet', ic_muet), ('note', ic_note)]
 sheet = Image.new('RGBA', (16 * len(ICONES), 16))
 for i, (n, fn) in enumerate(ICONES):
     f = Px(16, 16); fn(f); sheet.alpha_composite(f.img(contour=n not in ('fermer',)), (i * 16, 0))
