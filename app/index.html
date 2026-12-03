@@ -164,6 +164,7 @@ body.aventure .app{display:none}
 .defi:first-of-type{border-top:0}
 .tal{display:flex;gap:10px;align-items:center}
 .rangs{display:flex;gap:3px;margin-top:3px}.rangs i{width:14px;height:6px;border-radius:2px;background:#e1cfb6}.rangs i.on{background:#c4623a}
+.crg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.crl input,.crl select{font:600 15px Figtree;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .btn.mini{padding:6px 10px;font-size:13px;min-height:36px}
 .advView{position:absolute;inset:0;overflow:auto;padding:84px 14px 90px;background:var(--bg)}
 .adv:not([data-tab=village]) .world,.adv:not([data-tab=village]) .heroCard,.adv[data-tab=village] .advView{display:none}
@@ -299,7 +300,7 @@ const DECO=[['colonne','Colonnes doriques',150,['left:27.7%;bottom:55.3%','left:
 const rnd=s=>{let x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x)};
 const gauss=(s,m,d)=>m+d*((rnd(s)+rnd(s+.5)+rnd(s+.7)-1.5)*1.4);
 let S=load()||fresh();
-S.mode??='suivi';S.tabS??='jour';S.tabA??='village';
+S.mode??='suivi';S.tabS??='jour';S.tabA??='village';if(S.source!=='garmin')S.source='createur';
 S.seq??=0;S.eq??={};S.deco??=[];
 /* anciennes sauvegardes : objets {n, r:'Rare'} → {id, s:emplacement, n, r:0-4, p:amélioration} */
 S.inv=S.inv.map(o=>o.id?o:{id:++S.seq,s:{Glaive:'arme',Lance:'arme',Bouclier:'bouclier',Casque:'casque',Cnémides:'armure',Amulette:'amulette'}[o.n.split(' ')[0]]||'amulette',n:o.n.replace(" de d'"," d'"),r:Math.max(0,RAR.findIndex(x=>x[0]===o.r)),p:0});
@@ -338,7 +339,12 @@ function compute(){
   if(i%7===6&&D.slice(i-6,i+1).filter(x=>x.acts.length).length>=4)compl++;
   stepB(A,i,1+Math.min(9,Math.floor(Math.sqrt(compl*2))),d.acts.length>0)}
  const today=D[n-1];
- return{hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l+10*tal('phidippides'),forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68}}
+ const R={hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l+10*tal('phidippides'),forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68};
+ if(createur()){const k=S.cr||{};if(k.hero){R.hero=k.hero;R.xp=0;R.need=cost(k.hero)}
+  for(const[b,o]of[['forge',F],['stade',St],['agora',A]])if(k[b]){R[b]=o.l=k[b];o.rec=Math.max(o.rec,k[b]);o.last=n-1}
+  R.cap=100+20*St.l+10*tal('phidippides');R.energy=R.cap}
+ return R}
+const createur=()=>S.source!=='garmin';
 const dateOf=i=>{if(S.days[i]?.date)return new Date(S.days[i].date+'T12:00:00');const t=new Date();t.setHours(12);t.setDate(t.getDate()-(HIST-1)+i);return t};
 const fmt=d=>d.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -438,11 +444,11 @@ async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||
 function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
  if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
   <div class="t13" style="margin-top:4px">Garmin Venu 3 · ${S.days.length} jours · ${h?`synchro à ${h}`:'pas encore synchronisée'}</div>${G?.err?`<div class="t12 ko">${esc(G.err)}</div>`:''}
-  <button class="btnp" id="gxSync" style="margin-top:10px">${ui('chrono',20)}Synchroniser maintenant</button><button class="lien" id="gxDemo">Revenir à la démo</button></div>`;
+  <button class="btnp" id="gxSync" style="margin-top:10px">${ui('chrono',20)}Synchroniser maintenant</button><button class="lien" id="gxDemo">Passer au mode créateur</button></div>`;
  const garde=!!localStorage.getItem('getfit-reel');
- return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Données fictives</span></div><div class="t13" style="margin-top:4px">Garmin Venu 3 · ${garde?'ta vraie partie est gardée de côté':'pas encore connectée'}</div>
+ return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Mode créateur</span></div><div class="t13" style="margin-top:4px">Garmin Venu 3 · ${garde?'ta vraie partie est gardée de côté':'pas encore connectée'}</div>
   <button class="btnp" id="${garde?'gxReel':'gxCo'}" style="margin-top:10px">${ui('batterie',20)}${garde?'Reprendre mes vraies données':'Connecter ma montre'}</button></div>`}
-function ficheGx(){fiche(`<h3>Connecter ma montre</h3><div class="mute">Ton héros repart de zéro avec tes vraies données Garmin. Ta partie de démo est gardée de côté, tu pourras y revenir.</div>
+function ficheGx(){fiche(`<h3>Connecter ma montre</h3><div class="mute">Ton héros repart de zéro avec tes vraies données Garmin. Le mode créateur est gardé de côté, tu pourras y revenir.</div>
  <label class="t12" for="gxU" style="display:block;margin-top:10px">Adresse du Worker</label><input id="gxU" type="url" value="${esc(gx()?.url||GX_URL)}" autocomplete="off">
  <label class="t12" for="gxT" style="display:block;margin-top:8px">Mot de passe (APP_TOKEN)</label><input id="gxT" type="password" autocomplete="current-password">
  <div class="err" id="gxE"></div><button class="btnp" id="gxGo" style="margin-top:10px">Connecter</button>`,'Connecter ma montre')}
@@ -452,12 +458,20 @@ async function connecterGx(b){const url=document.getElementById('gxU').value.tri
  setGx({url,token});if(S.source!=='garmin')localStorage.setItem('getfit-demo',JSON.stringify(S));
  const ancien=S;S={days:[],quests:[],inv:[],gold:0,seq:0,eq:{},deco:[],source:'garmin',mode:ancien.mode,tabS:ancien.tabS,tabA:'village'};
  b.closest('dialog').close();toast('Connexion…');await syncGarmin(true,true)}
-function versDemo(){localStorage.setItem('getfit-reel',JSON.stringify(S));const d=localStorage.getItem('getfit-demo');S=d?JSON.parse(d):fresh();S.source='demo';S.mode??='suivi';S.tabS='profil';S.tabA??='village';S.seq??=0;S.eq??={};S.deco??=[];save();render();toast('Partie de démo')}
+function versDemo(){localStorage.setItem('getfit-reel',JSON.stringify(S));const d=localStorage.getItem('getfit-demo');S=d?JSON.parse(d):fresh();S.source='createur';S.mode??='suivi';S.tabS='profil';S.tabA??='village';S.seq??=0;S.eq??={};S.deco??=[];save();render();toast('Mode créateur')}
 function versReel(){const r=localStorage.getItem('getfit-reel');if(!r)return ficheGx();localStorage.setItem('getfit-demo',JSON.stringify(S));S=JSON.parse(r);localStorage.removeItem('getfit-reel');save();render();syncGarmin(false,true)}
+function vCreateur(c){if(!createur())return'';const k=S.cr||{},num=(id,lab,min,max,v)=>`<label class="crl"><span>${lab}</span><input type="number" inputmode="numeric" data-cr="${id}" min="${min}" max="${max}" value="${v??''}" placeholder="auto"></label>`;
+ const ens=['harpie',...Object.keys(SHEETS?.planches||{})];
+ return`<div class="vase cr"><div class="row sp"><div class="tit">${ui('forge',24)}<b>Mode créateur</b></div><span class="past o">Test</span></div>
+ <div class="t12" style="margin:2px 0 8px">Tout est débloqué, or et énergie infinis. Laisse une case vide pour revenir au calcul normal.</div>
+ <div class="crg">${num('hero','Niveau du héros',1,60,k.hero)}${num('forge','Forge',1,10,k.forge)}${num('stade','Stade',1,10,k.stade)}${num('agora','Agora',1,10,k.agora)}</div>
+ <label class="crl" style="margin-top:8px"><span>Ennemi forcé sur la carte</span><select data-cr="ennemi"><option value="">Selon l'étape</option>${ens.map(e=>`<option value="${e}" ${k.ennemi===e?'selected':''}>${e.replace('_',' · ')}</option>`).join('')}</select></label>
+ <div class="row" style="gap:8px;margin-top:10px"><button class="btn mini" data-crduel="1">Combat : victoire</button><button class="btn mini" data-crduel="0">Combat : défaite</button></div>
+ <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn mini" id="crObjets">+5 objets</button><button class="btn mini" id="crCarte">Toute la carte faite</button><button class="btn mini" id="crRaz">Remettre à zéro</button></div></div>`}
 function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=semCompletes();
  const bat=(ic,nom,b,txt,quoi)=>{const w=idleWarn(c,b,quoi);return`<div class="lig">${ui(ic,32)}<div style="flex:1"><div class="row sp"><b>${nom}</b><span style="font:12px Silkscreen,monospace">NIV ${b.l}${b.rec>b.l?` · RECORD ${b.rec}`:''}</span></div>${blocs(b.l-1,9,'#c4623a','#eadbc4',8,2)}<div class="t12" style="margin-top:3px">${txt}</div>${w?`<div class="t12 ko">${w}</div>`:''}</div></div>`};
  return`<div class="sv"><div class="vase row" style="gap:12px"><img class="px" src="assets/icons/app-192.png" alt="Ton héros" width="64" height="64" style="border:2px solid #1b1410;border-radius:12px"><div style="flex:1"><div style="font:800 18px Cinzel,serif">Jérémy</div><div class="t13">${rang(c)} · niveau ${c.hero} · ${nb(c.xp)} / ${nb(c.need)} XP</div>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}<div class="t12" style="margin-top:4px">Bonus de repos : ${nb(Math.round(c.bank))} XP en réserve</div></div></div>
- ${vMontre()}
+ ${vMontre()}${vCreateur(c)}
  <div class="vase liste"><div style="padding-top:6px"><b>Ton village</b> <span class="t12">· le miroir de ta forme</span></div>${bat('forge','Forge',c.F,`Régularité muscu : ${mus} séances / 28 jours`,'muscu')}${bat('stade','Stade',c.St,`FC au repos ${Math.round(c.today.rhrAvg)} bpm, ${signe(dr)} depuis le départ`,'cardio')}${bat('agora','Agora',c.A,`${k} semaine${k>=2?'s':''} complète${k>=2?'s':''}`,'séance')}</div>
  <div class="vase liste"><div class="lig opt"><span>Objectif de séances</span><b>4 / semaine</b></div><div class="lig opt"><span>Objectif de pas</span><b>10 000 / jour</b></div><button class="lig opt" id="export"><span>Exporter mes données</span><b>›</b></button></div>
  ${S.source==='garmin'?'':`<div class="vase"><b>Simuler demain</b><p class="t13" style="margin:2px 0 8px">Pour tester le prototype, choisis ta journée et ta nuit.</p><label class="t12" for="simA">Activité</label><select id="simA"><option value="muscu">Musculation 60 min (montre)</option><option value="course">Course 30 min (montre)</option><option value="hockey">Hockey 60 min (saisie)</option><option value="repos">Repos</option></select><label class="t12" for="simS" style="display:block;margin-top:8px">Nuit suivante</label><select id="simS"><option value="86">Bonne nuit (8 h)</option><option value="72" selected>Nuit normale</option><option value="52">Party (5 h)</option></select><button class="btnp" id="simGo" style="margin-top:12px">${ui('chrono',20)}Avancer d'un jour</button><button class="lien" id="sim14" style="margin-top:6px">Sauter 14 jours de repos</button></div>`}</div>`}
@@ -587,7 +601,7 @@ const bonusEq=()=>{const t=totaux();return(t.atk+t.def+t.pv/5)*.002};
 const coutPlus=o=>Math.round(25*(o.p+1)*(o.r+1)*(1-.1*tal('forgeron'))),coutFusion=o=>50*2**o.r,prixVente=o=>PRIX[o.r]+5*o.p;
 const semblables=o=>S.inv.filter(x=>x.n===o.n&&x.r===o.r&&!porte(x)).sort((a,b)=>a.p-b.p);
 /* Butin seulement après une vraie séance : une récompense par séance des 7 derniers jours. */
-const butinDispo=c=>Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.acts.length,0)-S.quests.filter(q=>q.loot&&q.day>=c.n-7).length);
+const butinDispo=c=>createur()?99:Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.acts.length,0)-S.quests.filter(q=>q.loot&&q.day>=c.n-7).length);
 const icObj=(s,px)=>`<img class="px" src="assets/icons/ic_${SLOTS[s][1]}.png" alt="" width="${px}" height="${px}">`;
 const nomObj=o=>`${esc(o.n)}${o.p?` +${o.p}`:''}`,rar=o=>`<span class="rr r${o.r}">${RAR[o.r][0]}</span>`;
 function vHeros(c){const t=totaux(),f=c.hero>=15?2:c.hero>=5?1:0,gr={};
@@ -640,12 +654,12 @@ async function versSuivi(){const cl=$('clouds'),w=$('world'),hc=$('heroCard');
 const zoneDe=n=>{const y=SAGA.nodes[n-1].y,r=SAGA.regions.find(r=>y>=r.y0&&y<r.y1);return ZONES.find(z=>z.id===r.id)};
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
-const jouable=(c,n)=>n<=faites()+1&&zoneDe(n).req(c);
-const etatEtape=(c,n)=>n<=faites()?'fait':!zoneDe(n).req(c)?'verrou':n===faites()+1?'actuelle':'libre';
+const jouable=(c,n)=>createur()||n<=faites()+1&&zoneDe(n).req(c);
+const etatEtape=(c,n)=>n<=faites()?'fait':!createur()&&!zoneDe(n).req(c)?'verrou':n===faites()+1?'actuelle':'libre';
 const derniere=n=>{const z=zoneDe(n).id;return!SAGA.nodes.some(o=>o.n>n&&zoneDe(o.n).id===z)};
 const donjon=n=>!!CHEF[zoneDe(n).id]&&derniere(n);
 const passages=n=>S.quests.filter(q=>q.n===n&&q.win&&!q.mimic).length;
-function ennemiDe(n,shiny){const h={nom:'harpie',m:'harpie',v:''};if(n===1||!SHEETS)return h;
+function ennemiDe(n,shiny){const h={nom:'harpie',m:'harpie',v:''};const fx=createur()&&S.cr?.ennemi;if(fx&&fx!=='harpie'&&SHEETS?.planches[fx]){const[m,v]=fx.split('_');return{nom:fx,m,v:v==='ouvert'?'':v||''}}if(fx==='harpie')return h;if(n===1||!SHEETS)return h;
  const d=donjon(n),m=d?CHEF[zoneDe(n).id]:MONSTRE[n],p=passages(n),v=shiny?'shiny':d?'champion':p>=2?'corrompu':p===1?'veteran':'normal';
  return SHEETS.planches[m+'_'+v]?{nom:m+'_'+v,m,v}:h}
 const titreE=e=>NOM_E[e.m]+(VERS_E[e.v]?` ${VERS_E[e.v]}`:'');
@@ -715,7 +729,7 @@ function duel(win,txt,e){
 function vCarte(c){const k=butinDispo(c);
  return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
-function render(){const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Prototype avec données Garmin fictives (6 semaines d\'historique). Connecte ta montre dans Profil.';
+function render(){if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
@@ -755,6 +769,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const ups=[['forge','Forge'],['stade','Stade'],['agora','Agora']].filter(([k])=>c[k]>before[k]).map(([,n])=>n);
   toast(c.hero>before.hero?`Niveau ${c.hero} atteint !`:ups.length?`${ups.join(', ')} monte d'un niveau`:`+${c.today.xp} XP`);return}
  if(b.id==='sim14'){const before=compute();for(let k=0;k<14;k++)advance('repos',74);save();const c=render();toast(`14 jours de repos : Forge ${before.forge}→${c.forge}, Stade ${before.stade}→${c.stade}`);return}
+ if(b.dataset.crduel){const n=Math.min(SAGA?.nodes.length||20,faites()+1),e=ennemiDe(n,false),w=b.dataset.crduel==='1';return duel(w,w?'Victoire de test':'Défaite de test',e)}
+ if(b.id==='crObjets'){const c=compute();for(let i=0;i<5;i++)tirerObjet(c,'de test');save();render();return toast('5 objets ajoutés à l\'inventaire')}
+ if(b.id==='crCarte'){S.saga=SAGA?.nodes.length||20;save();render();return toast('Toute la carte est faite')}
+ if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}
  if(b.id==='gxCo')return ficheGx();
  if(b.id==='gxGo')return connecterGx(b);
  if(b.id==='gxSync')return syncGarmin(true,true);
@@ -778,6 +796,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
    S.saga=Math.max(faites(),n);save();duel(true,txt,e)}
   else{save();duel(false,'Retraite… le héros reviendra plus fort.',e)}return}});
 document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElementById('mErr').textContent=''});
+document.addEventListener('change',ev=>{const k=ev.target.dataset?.cr;if(!k||!createur())return;S.cr??={};const v=ev.target.value;
+ if(k==='ennemi')S.cr.ennemi=v||null;else{const n=parseInt(v);S.cr[k]=n?Math.max(+ev.target.min,Math.min(+ev.target.max,n)):null}save();render();toast('Réglage appliqué')});
 render();
 const syncAuto=()=>{const G=gx();if(S.source==='garmin'&&G&&(!G.last||Date.now()-G.last>6e5))syncGarmin(false)};
 syncAuto();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAuto()});

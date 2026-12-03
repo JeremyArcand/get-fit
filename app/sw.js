@@ -1,4 +1,4 @@
-const CACHE = 'getfit-v16';
+const CACHE = 'getfit-v17';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
   'assets/scenes/village.png', 'assets/scenes/saga_base.png', 'assets/scenes/saga_nodes.json', 'assets/scenes/combat_base.png',
   'assets/sprites/hero_attack.png', 'assets/sprites/harpy_fly.png', 'assets/sprites/harpy_attack.png',
