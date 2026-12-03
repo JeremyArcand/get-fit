@@ -155,9 +155,9 @@ body.aventure .app{display:none}
 .hfig{width:16px;height:26px;background:url(assets/ile/heros.png) 0 0/48px 26px;pointer-events:none}
 .hint{position:absolute;left:50%;top:76px;translate:-50% 0;background:#1b1410cc;color:#fff;border-radius:999px;padding:4px 12px;font:600 12px Figtree,sans-serif;pointer-events:none;transition:opacity .6s;z-index:1}
 @media (prefers-reduced-motion:reduce){.sol,.ile .ciel{animation:none}}
-.defi{padding:10px 0;border-top:1px solid #1b141022}
+.defi{}
 .defi:first-of-type{border-top:0}
-.tal{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #1b141022}
+.tal{display:flex;gap:10px;align-items:center}
 .rangs{display:flex;gap:3px;margin-top:3px}.rangs i{width:14px;height:6px;border-radius:2px;background:#e1cfb6}.rangs i.on{background:#c4623a}
 .btn.mini{padding:6px 10px;font-size:13px;min-height:36px}
 .advView{position:absolute;inset:0;overflow:auto;padding:84px 14px 90px;background:var(--bg)}
@@ -210,8 +210,31 @@ body.suivi nav{border-top:2px solid #1b1410;background:#fffaf2}
 body.suivi nav button{color:#6b5a48;min-height:64px}
 body.suivi nav button[aria-current=true]{color:#c4623a}
 nav img.px{margin:0 auto 4px}
-dialog.fiche{color-scheme:light;width:min(calc(100vw - 32px),400px);color:#1b1410;margin:auto}
-dialog.fiche::backdrop{background:#000a}
+dialog.fiche{color-scheme:light;width:min(calc(100vw - 28px),400px);max-height:min(86dvh,720px);color:#1b1410;margin:auto;padding:0;border:3px solid #1b1410;border-radius:22px;background:#fffaf2;box-shadow:0 6px 0 #1b1410,0 26px 60px #0008;overflow:hidden}
+dialog.fiche[open]{display:flex;flex-direction:column;animation:pop .24s cubic-bezier(.2,1.35,.4,1)}
+@keyframes pop{from{transform:translateY(16px) scale(.92);opacity:0}}
+dialog.fiche::backdrop{background:#140d08b8;backdrop-filter:blur(3px)}
+.fx{position:absolute;top:10px;right:10px;z-index:3;width:38px;height:38px;display:grid;place-items:center;padding:0;border:2px solid #1b1410;border-radius:50%;background:#fffaf2;color:#1b1410;font:800 20px/1 Figtree,sans-serif;box-shadow:2px 2px 0 #1b1410;cursor:pointer}
+.fx:active{translate:2px 2px;box-shadow:none}
+.fx:focus-visible{outline:3px solid #c4623a;outline-offset:2px}
+.banniere{position:relative;flex:none;height:156px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;border-bottom:3px solid #1b1410;background:linear-gradient(#78c2f0,#d4eeff 80%)}
+.banniere::before{content:'';position:absolute;left:50%;bottom:-44px;width:300px;height:84px;translate:-50% 0;border-radius:50%;background:#7aac4c;box-shadow:inset 0 5px 0 #a3cc66,0 -2px 0 #4e7a32}
+.banniere .bimg{position:relative;z-index:1;image-rendering:pixelated;margin-bottom:10px;filter:drop-shadow(0 3px 0 #0002)}
+.banniere .bnu{position:absolute;width:120px;opacity:.9;image-rendering:pixelated;animation:derive2 18s linear infinite}
+@keyframes derive2{from{transform:translateX(-60px)}to{transform:translateX(60px)}}
+.banniere.obj{align-items:center;background:radial-gradient(circle at 50% 55%,var(--hal) 0 30%,var(--fond) 72%)}
+.banniere.obj::before{display:none}
+.banniere.obj .bimg{margin:0;width:80px;height:80px;animation:flot 3s ease-in-out infinite}
+@keyframes flot{50%{translate:0 -5px}}
+.ruban{position:absolute;left:14px;bottom:10px;z-index:2;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:6px;padding:2px 9px;font:800 15px Cinzel,serif}
+.fin{padding:16px 18px 18px;overflow:auto;overscroll-behavior:contain}
+.fin>h3:first-child,.fin>.card:first-child h3,.fin>.row:first-child h3{padding-right:0}
+.fin .card .row.sp h3,.fin>.row.sp h3{font-size:19px}
+.fin h3{font-family:Cinzel,serif}
+.fin .tal,.fin .defi{background:#f6ecdc;border:2px solid #e6d3b6;border-radius:14px;padding:9px 11px;margin-top:8px}
+.fin .defi:first-of-type{border-top:2px solid #e6d3b6}
+.fin .tal b,.fin .defi b{font-size:14px}
+@media (prefers-reduced-motion:reduce){dialog.fiche[open],.banniere .bnu,.banniere.obj .bimg{animation:none}}
 dialog.fiche h3{margin-bottom:10px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -384,9 +407,8 @@ function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=s
  <div class="vase liste"><div style="padding-top:6px"><b>Ton village</b> <span class="t12">· le miroir de ta forme</span></div>${bat('forge','Forge',c.F,`Régularité muscu : ${mus} séances / 28 jours`,'muscu')}${bat('stade','Stade',c.St,`FC au repos ${Math.round(c.today.rhrAvg)} bpm, ${signe(dr)} depuis le départ`,'cardio')}${bat('agora','Agora',c.A,`${k} semaine${k>=2?'s':''} complète${k>=2?'s':''}`,'séance')}</div>
  <div class="vase liste"><div class="lig opt"><span>Objectif de séances</span><b>4 / semaine</b></div><div class="lig opt"><span>Objectif de pas</span><b>10 000 / jour</b></div><button class="lig opt" id="export"><span>Exporter mes données</span><b>›</b></button></div>
  <div class="vase"><b>Simuler demain</b><p class="t13" style="margin:2px 0 8px">Pour tester le prototype, choisis ta journée et ta nuit.</p><label class="t12" for="simA">Activité</label><select id="simA"><option value="muscu">Musculation 60 min (montre)</option><option value="course">Course 30 min (montre)</option><option value="hockey">Hockey 60 min (saisie)</option><option value="repos">Repos</option></select><label class="t12" for="simS" style="display:block;margin-top:8px">Nuit suivante</label><select id="simS"><option value="86">Bonne nuit (8 h)</option><option value="72" selected>Nuit normale</option><option value="52">Party (5 h)</option></select><button class="btnp" id="simGo" style="margin-top:12px">${ui('chrono',20)}Avancer d'un jour</button><button class="lien" id="sim14" style="margin-top:6px">Sauter 14 jours de repos</button></div></div>`}
-function ficheAjout(){const man=S.days.slice(-7).reduce((s,d)=>s+d.acts.filter(a=>a.src==='manuel').length,0),d=document.createElement('dialog');d.className='fiche vase';d.setAttribute('aria-label','Ajouter un sport sans montre');
- d.innerHTML=`<h3>Sport sans montre</h3><label class="t12" for="mS">Sport</label><select id="mS">${Object.keys(MET).filter(k=>k!=='muscu'&&k!=='course').map(k=>`<option value="${k}">${NOM[k]} · ${nb(MET[k])} METs</option>`).join('')}</select><label class="t12" for="mM" style="display:block;margin-top:8px">Durée (minutes)</label><input id="mM" type="number" inputmode="numeric" min="10" max="240" value="60"><div class="err" id="mErr"></div><button class="btnp" id="mGo" ${man>=2?'disabled':''}>${ui('chrono',20)}Ajouter aujourd'hui</button><div class="t12" style="margin-top:8px">${man}/2 saisies cette semaine · vaut 75 % d'une séance mesurée</div><button class="lien" id="mFerme">Annuler</button>`;
- d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal()}
+function ficheAjout(){const man=S.days.slice(-7).reduce((s,d)=>s+d.acts.filter(a=>a.src==='manuel').length,0);
+ fiche(`<h3>Sport sans montre</h3><label class="t12" for="mS">Sport</label><select id="mS">${Object.keys(MET).filter(k=>k!=='muscu'&&k!=='course').map(k=>`<option value="${k}">${NOM[k]} · ${nb(MET[k])} METs</option>`).join('')}</select><label class="t12" for="mM" style="display:block;margin-top:8px">Durée (minutes)</label><input id="mM" type="number" inputmode="numeric" min="10" max="240" value="60"><div class="err" id="mErr"></div><button class="btnp" id="mGo" ${man>=2?'disabled':''}>${ui('chrono',20)}Ajouter aujourd'hui</button><div class="t12" style="margin-top:8px">${man}/2 saisies cette semaine · vaut 75 % d'une séance mesurée</div>`,'Ajouter un sport sans montre')}
 function bCard(nom,role,b,line,warn){const gh=b.rec>b.l?((b.rec-1)/9*100):null;return`<div class="card"><div class="row sp"><h3>${nom}</h3><span class="pill">Niv. ${b.l}${b.rec>b.l?` · record ${b.rec}`:''}</span></div><div class="mute">${role}</div>${bar(b.l-1,9,'',gh)}<div style="font-size:14px;margin-top:6px">${line}</div>${warn?`<div class="err" style="margin-top:4px">${warn}</div>`:''}${b.rec>b.l?`<div class="mute">En reconstruction : progression ×2 jusqu'au record.</div>`:''}</div>`}
 function idleWarn(c,b,what){const idle=c.n-1-b.last;return idle>=7?`${idle} jours sans ${what}. ${idle<14?`Baisse dans ${14-idle} jours.`:'Le bâtiment a baissé.'}`:''}
 function semCompletes(){let k=0;for(let i=6;i<S.days.length;i+=7)if(S.days.slice(i-6,i+1).filter(d=>d.acts.length).length>=4)k++;return k}
@@ -475,10 +497,17 @@ function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrA
   return`<div class="row sp"><h3>Bibliothèque</h3><span class="pill ${p?'s':''}">${p} point${p>1?'s':''}</span></div><div class="mute">Un point de talent par niveau du héros. Chaque rang demande le bâtiment lié au niveau 2, 4 puis 6.</div>`
   +TAL.map(t=>{const r=tal(t.id),need=2*(r+1),ok=r<3&&p>0&&c[t.b]>=need;
    return`<div class="tal"><div style="flex:1"><b>${t.nom}</b><div class="t12">${r?t.d(r):t.d(1)+' au rang 1'}</div><div class="rangs">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div>${r<3&&c[t.b]<need?`<div class="t12">Rang ${r+1} : ${NOMB[t.b]} niv. ${need}</div>`:''}</div>${r>=3?'<span class="t12">max</span>':btn(`data-tal="${t.id}"`,'Apprendre',ok)}</div>`}).join('')
-  +(Object.keys(S.tal||{}).length?'<button class="lien" data-tal="reset">Réinitialiser les talents (gratuit)</button>':'')}}[id])()+'<button class="lien" id="mFerme">Fermer</button>'}
-function ficheBat(id){const d=fiche(contenuBat(id),BATS.find(x=>x[0]===id)[1]);d.dataset.bat=id;return d}
-function majFiche(b){const d=b.closest('dialog[data-bat]');render();if(d){const y=d.scrollTop;d.innerHTML=contenuBat(d.dataset.bat);d.scrollTop=y}}
-function fiche(html,nom){const d=document.createElement('dialog');d.className='fiche vase';d.setAttribute('aria-label',nom);d.innerHTML=html;d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d}
+  +(Object.keys(S.tal||{}).length?'<button class="lien" data-tal="reset">Réinitialiser les talents (gratuit)</button>':'')}}[id])()}
+function ficheBat(id){const d=fiche(contenuBat(id),BATS.find(x=>x[0]===id)[1],banBat(id));d.dataset.bat=id;return d}
+function majFiche(b){const d=b.closest('dialog[data-bat]');render();if(d){const f=d.querySelector('.fin'),y=f.scrollTop;f.innerHTML=contenuBat(d.dataset.bat);f.scrollTop=y}}
+function fiche(html,nom,ban){const d=document.createElement('dialog');d.className='fiche';d.setAttribute('aria-label',nom);
+ d.innerHTML=`<button class="fx" data-ferme aria-label="Fermer">✕</button>${ban||''}<div class="fin">${html}</div>`;
+ d.addEventListener('click',e=>{if(e.target===d)d.close()});d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();d.querySelector('.fin').scrollTop=0;return d}
+const imgBat=(id,c)=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id;
+function banBat(id){const c=compute(),k=imgBat(id,c),[,,w,h]=ISO[k],z=Math.max(1,Math.min(2.5,Math.floor(126/h*2)/2)),nom=BATS.find(x=>x[0]===id)[1];
+ return`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bnu" src="assets/ui/nuage2.png" alt="" style="right:60px;top:26px;width:90px;animation-delay:-9s"><img class="bimg" src="assets/ile/${k}.png" alt="" width="${Math.round(w*z)}" height="${Math.round(h*z)}"></div>`}
+const FONDS=[['#f4ead8','#d9c7a6'],['#d8ecff','#7fb0e0'],['#efdcff','#a77bd6'],['#ffe3d2','#e0805c'],['#fff3c4','#e3b23c']];
+const banObj=o=>`<div class="banniere obj" style="--hal:${FONDS[o.r][0]};--fond:${FONDS[o.r][1]}"><img class="bimg" src="assets/icons/ic_${SLOTS[o.s][1]}.png" alt=""></div>`;
 function vHeroCard(c){return`<img class="px" src="assets/icons/app-192.png" alt="Ton héros" width="56" height="56" style="border:2px solid #1b1410;border-radius:12px"><span style="flex:1;display:block"><span style="display:block;font:800 17px Cinzel,serif">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
 /* --- économie --- */
 const orPas=d=>Math.round(Math.min(d.steps,12000)/1000*3);
@@ -506,7 +535,7 @@ function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(1
  fiche(`<div class="tit">${icObj(o.s,32)}<div><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}</div></div><div class="t13" style="margin-top:6px">${txtStats(stats(o))} · tu as ${nb(S.gold)} or</div>
  ${eq?b('retirer','Retirer',1,1):b('equiper','Équiper',1)}${av}
  ${o.r<4?b('fusion',`Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${nb(cf)} or`,sem.length>=3&&S.gold>=cf,1)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
- ${eq?'':b('vendre',`Vendre · +${nb(prixVente(o))} or`,1,1)}<button class="lien" id="mFerme">Fermer</button>`,o.n)}
+ ${eq?'':b('vendre',`Vendre · +${nb(prixVente(o))} or`,1,1)}`,o.n,banObj(o))}
 function agir(b){const o=objet(+b.dataset.id),a=b.dataset.act,c=compute(),oter=x=>S.inv=S.inv.filter(y=>y!==x);let m,garde;if(!o)return;
  if(a==='equiper'){S.eq[o.s]=o.id;m=`Équipé : ${o.n}`}
  else if(a==='retirer'){delete S.eq[o.s];m=`Retiré : ${o.n}`}
@@ -650,7 +679,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.filtre){filtre=b.dataset.filtre;tout=false;render();return}
  if(b.id==='histo'){tout=!tout;render();return}
  if(b.id==='ajout')return ficheAjout();
- if(b.id==='mFerme')return b.closest('dialog').close();
+ if(b.id==='mFerme'||b.hasAttribute('data-ferme'))return b.closest('dialog').close();
  if(b.id==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));l.download='getfit-donnees.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
  if(b.dataset.tab){S[S.mode==='aventure'?'tabA':'tabS']=b.dataset.tab;mapSel=null;save();render();window.scrollTo(0,0);$('advView').scrollTop=0;return}
  if(b.id==='simGo'){const before=compute(),a=document.getElementById('simA').value;advance(a,+document.getElementById('simS').value);save();const c=render();
