@@ -313,7 +313,7 @@ function genDay(i,choice){
  if(t){const mins=t==='muscu'?Math.round(gauss(i,58,7)):t==='course'?Math.round(gauss(i,30,4)):60;acts.push({t,mins,src:t==='hockey'?'manuel':'garmin'})}
  return{acts,sleep:Math.round(Math.min(98,Math.max(35,gauss(i*7,76,7)-(dow>=5&&rnd(i*11)<.25?18:0)))),steps:Math.round(gauss(i*5,9500,1500))}}
 function load(){try{return JSON.parse(localStorage.getItem('getfit-proto'))}catch(e){return null}}
-function save(){try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}}
+function save(){S.t=Date.now();try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}if(typeof pousserJeu==='function')pousserJeu()}
 const cost=n=>Math.round(300*n**.75);
 const tgt=s=>TH.filter(t=>s>=t).length;
 function Bld(){return{l:1,rec:1,cd:0,last:-99}}
@@ -419,11 +419,21 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
  for(let k=deb;k<=auj;k=plusJour(k,1)){const x=par[k]||{};
   jours.push({date:k,acts:[...(x.acts||[]).map(a=>({t:MET[a.t]?a.t:'autre',mins:a.mins||0,src:'garmin',hrAvg:a.hrAvg??null,kcal:a.kcal??null,g:a.g||''})).filter(a=>a.mins>0),...(man[k]||[])],
    sleep:x.sleep??null,sleepMin:x.sleepMin??null,steps:x.steps||0,rhrG:x.rhr??null,bb:x.bb??null})}
- S.days=jours;
- /* or des pas : versé une fois par journée terminée */
- for(const d of S.days)if(d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
+ S.days=jours}
+/* or des pas : versé une fois par journée terminée */
+function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
+/* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
+const JEU=['quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle'];
+function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
+ for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
+function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
+ for(const d of S.days)if(d.date)d.acts=d.acts.filter(a=>a.src!=='manuel').concat(man[d.date]||[])}
+let minuteurJeu=null;
+function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||syncEnCours)return;clearTimeout(minuteurJeu);
+ minuteurJeu=setTimeout(async()=>{try{const r=await fetch(G.url.replace(/\/$/,'')+'/save',{method:'PUT',headers:{Authorization:'Bearer '+G.token,'Content-Type':'application/json'},body:JSON.stringify(etatJeu())});
+  const j=await r.json();if(j.plusRecente)syncGarmin(false)}catch(e){}},1500)}
 async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
- try{if(force)await appelGx(G,'/sync?days=3');const L=await appelGx(G,'/days');fusion(L);G.last=Date.now();G.err=null;setGx(G);save();render();if(bruit)toast('Données Garmin à jour')}
+ try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0))appliquerJeu(J);payerPas();G.last=Date.now();G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
  catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='profil')render()}finally{syncEnCours=false}}
 function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
  if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>

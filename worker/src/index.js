@@ -84,7 +84,7 @@ async function sync(env, nbJours = 3) {
   return jours;
 }
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization', 'Access-Control-Allow-Methods': 'GET, OPTIONS' };
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'Authorization, Content-Type', 'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS' };
 const json = (o, status = 200) => Response.json(o, { status, headers: CORS });
 
 export default {
@@ -112,8 +112,21 @@ export default {
         const j = await sync(env, n);
         return json({ ok: true, jours: Object.keys(j).length, seances: Object.values(j).reduce((s, d) => s + d.acts.length, 0) });
       }
+      // Partie de jeu (or, objets, talents, étapes…) : la même sur tous tes appareils
+      if (url.pathname === '/save') {
+        if (req.method === 'PUT') {
+          const txt = await req.text();
+          if (txt.length > 300_000) return json({ erreur: 'Sauvegarde trop grosse' }, 413);
+          const o = JSON.parse(txt);
+          const old = await env.DATA.get('save', 'json');
+          if (old && (old.t || 0) > (o.t || 0)) return json({ ok: false, plusRecente: true, t: old.t });
+          await env.DATA.put('save', JSON.stringify(o));
+          return json({ ok: true, t: o.t });
+        }
+        return json((await env.DATA.get('save', 'json')) || {});
+      }
       if (url.pathname === '/status') return json((await env.DATA.get('garmin:status', 'json')) || { ok: null, info: 'Aucune synchro encore' });
-      return json({ app: 'Get Fit Worker', routes: ['/days', '/sync?days=42', '/status'] });
+      return json({ app: 'Get Fit Worker', routes: ['/days', '/sync?days=42', '/status', '/save'] });
     } catch (e) {
       await env.DATA.put('garmin:status', JSON.stringify({ ok: false, at: new Date().toISOString(), erreur: e.message }));
       return json({ ok: false, erreur: e.message }, 502);
