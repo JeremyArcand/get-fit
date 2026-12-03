@@ -27,7 +27,7 @@ P.update({
 T = 16
 G = 15                    # grille 15×15
 OX, OY = G * T + 24, 40   # origine écran de la tuile (0,0)
-W, H = 2 * G * T + 48, G * T + 260
+W, H = 2 * G * T + 48, int(2 * G * T * .6) + 360
 
 class C:
     def __init__(s, w=W, h=H):
@@ -40,7 +40,8 @@ class C:
         if 0 <= x < s.im.width and 0 <= y < s.im.height: s.im.putpixel((int(x), int(y)), s.c(k))
     def wpx(s, X, Y, Z, k): x, y = pr(X, Y, Z); s.px(round(x), round(y), k)
 
-def pr(X, Y, Z=0): return (OX + (X - Y), OY + (X + Y) / 2 - Z)
+YR, ZS = .6, .85   # caméra plus haute : losanges moins écrasés, hauteurs un peu réduites
+def pr(X, Y, Z=0): return (OX + (X - Y), OY + (X + Y) * YR - Z * ZS)
 
 def box(s, x, y, z, w, d, h, top, left, right):
     s.poly([(x + w, y, z), (x + w, y + d, z), (x + w, y + d, z + h), (x + w, y, z + h)], right)
@@ -134,23 +135,33 @@ def face_band(s, pts_fn, z0, z1, k):
 
 def island():
     s = C()
+    # cône rocheux : couches empilées, de la pointe vers le haut
+    ccx = ccy = CEN * T + T / 2; NL = 64; Dm = 250
+    def Rr(a): return (7.0 + .5 * math.sin(a * 3 + 1) + .35 * math.sin(a * 5)) * T * .97
+    for k in range(NL, -1, -1):
+        t = k / NL; z = -9 - Dm * t; sc = max(.015, (1 - t) ** .75 * (1 - .25 * t))
+        pts = []; mid = []; dark = []
+        for n in range(96):
+            a = n * 2 * math.pi / 96
+            r = Rr(a) * sc * (1 + .07 * math.sin(a * 7 + k * .9) + .05 * math.sin(a * 13 - k * 1.7))
+            p = pr(ccx + r * math.cos(a), ccy + r * math.sin(a), z); pts.append(p)
+            aa = ((a + math.pi) % (2 * math.pi)) - math.pi
+            if -1.0 <= aa <= 1.25: mid.append(p)
+            if -2.6 <= aa <= .1: dark.append(p)
+        band = (k // 7) % 3
+        L = (('rockH', 'rock', 'rockS'), ('rock', 'rockS', 'rockD'), ('rockH', 'rock', 'rockS'))[band]
+        s.spoly(pts, L[0])
+        if len(mid) > 2: s.spoly(mid + [pr(ccx, ccy, z)], L[1])
+        if len(dark) > 2: s.spoly(dark + [pr(ccx, ccy, z)], L[2])
+    for _ in range(300):
+        x, y = random.randrange(W), random.randrange(H)
+        if s.im.getpixel((x, y))[3] and s.im.getpixel((x, y))[:3] in (P['rock'], P['rockS'], P['rockH']): s.px(x, y, random.choice(('rockD', 'rockS', 'rockH')))
     order = sorted(MASK, key=lambda t: (t[0] + t[1], t[0]))
     for (i, j) in order:
-        x, y = i * T, j * T; D = depth(i, j)
-        right_open = (i + 1, j) not in MASK; left_open = (i, j + 1) not in MASK
-        # colonne : faces gauche (+Y) et droite (+X) avec strates
-        bands = [(0, -3, 'grassS', 'grassS'), (-3, -9, 'dirt', 'dirtS')]
-        z = -9; n = 0
-        while z > -D:
-            z2 = max(-D, z - 10 - (n % 3) * 3)
-            bands.append((z, z2, ('rock', 'rockS', 'rockH')[n % 3], ('rockS', 'rockD', 'rockS')[n % 3])); z = z2; n += 1
-        for (za, zb, kl, kr) in bands:
-            if right_open or True:
-                s.poly([(x + T, y, zb), (x + T, y + T, zb), (x + T, y + T, za), (x + T, y, za)], kr)
+        x, y = i * T, j * T
+        for (za, zb, kl, kr) in ((0, -3, 'grassS', 'grassS'), (-3, -9, 'dirt', 'dirtS'), (-9, -12, 'dirtS', 'rockD')):
+            s.poly([(x + T, y, zb), (x + T, y + T, zb), (x + T, y + T, za), (x + T, y, za)], kr)
             s.poly([(x, y + T, zb), (x + T, y + T, zb), (x + T, y + T, za), (x, y + T, za)], kl)
-        # pointe sous la colonne
-        tip = pr(x + T / 2, y + T / 2, -D - 6 - 4 * random.random())
-        s.spoly([pr(x, y + T, -D), pr(x + T, y + T, -D), tip], 'rockS'); s.spoly([pr(x + T, y, -D), pr(x + T, y + T, -D), tip], 'rockD')
         # dessus
         if (i, j) in WATER: k = 'water'
         elif (i, j) in SAND: k = 'sand'
@@ -170,10 +181,20 @@ def island():
         x, y = i * T, j * T
         for (di, dj, a, b) in ((0, -1, (x, y), (x + T, y)), (-1, 0, (x, y), (x, y + T))):
             if (i + di, j + dj) not in SAND and (i + di, j + dj) in MASK: s.line(a + (0,), b + (0,), 'sandS')
+    for n in range(30):
+        a = -math.pi * .2 + n * math.pi * .9 / 29; r = (7.0 + .5 * math.sin(a * 3 + 1) + .35 * math.sin(a * 5)) * T * .96
+        X, Y = CEN * T + T / 2 + r * math.cos(a), CEN * T + T / 2 + r * math.sin(a)
+        L = 6 + (n * 7) % 13
+        for k in range(L): s.wpx(X + math.sin(k / 3) * 1.5, Y, -14 - k, 'woodS')
+    for (a, z) in ((.5, -70), (1.3, -120), (.1, -60), (.9, -190), (1.6, -60)):
+        t = (-z - 9) / 250; r = (1 - t) ** .75 * (1 - .25 * t) * 7 * T * .95
+        X, Y = CEN * T + T / 2 + r * math.cos(a), CEN * T + T / 2 + r * math.sin(a)
+        sx, sy = pr(X, Y, z); sx, sy = round(sx), round(sy)
+        s.spoly([(sx - 3, sy), (sx, sy - 8), (sx + 3, sy)], 'water'); s.px(sx, sy - 6, 'waterH'); s.spoly([(sx + 2, sy), (sx + 4, sy - 5), (sx + 6, sy)], 'water')
     # cascade depuis l'étang
     x, y = 13 * T + T, 11 * T
-    for zz in range(0, -170, -1):
-        a = max(0, 1 - (-zz) / 170)
+    for zz in range(-2, -240, -1):
+        a = max(0, 1 - (-zz) / 240) ** .7
         for t in range(0, T - 4):
             X, Y = x, y + 2 + t
             px, py = pr(X, Y, zz)

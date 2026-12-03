@@ -136,10 +136,10 @@ body.aventure .app{display:none}
 .pan{position:absolute;inset:0;overflow:auto;scrollbar-width:none;cursor:grab;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .pan::-webkit-scrollbar{display:none}
 .pan.drag{cursor:grabbing}
-.ile{position:relative;width:938px;height:1116px}
+.ile{position:relative;width:938px;height:1150px}
 .ile .ciel{position:absolute;image-rendering:pixelated;opacity:.85;pointer-events:none;animation:derive linear infinite}
 @keyframes derive{from{transform:translateX(-420px)}to{transform:translateX(1000px)}}
-.sol{position:absolute;left:130px;top:120px;width:678px;height:696px;background:url(assets/ile/ile.png) 0 0/678px 696px;image-rendering:pixelated;animation:flotte 6s ease-in-out infinite}
+.sol{position:absolute;left:130px;top:120px;width:678px;height:830px;background:url(assets/ile/ile.png) 0 0/678px 830px;image-rendering:pixelated;animation:flotte 6s ease-in-out infinite}
 @keyframes flotte{50%{transform:translateY(-7px)}}
 .sol>*{position:absolute}
 .sol img,.sol .hfig{image-rendering:pixelated;display:block;-webkit-user-drag:none}
@@ -390,7 +390,7 @@ const muscu28=()=>S.days.slice(-28).filter(d=>d.acts.some(a=>a.t==='muscu')).len
 const rang=c=>c.hero>=15?'Légendaire':c.hero>=5?'Hoplite':'Recrue';
 /* Village : île flottante qu'on glisse ; chaque bâtiment ouvre sa fiche. Coordonnées en px de l'île (×2 de la planche). */
 /* Île isométrique : positions en px de l'île (tools/pixel/iso.py → positions.json) : [gauche, haut, largeur, hauteur, profondeur] */
-const ISO={"temple":[296,-10,182,160,160],"bibliotheque":[72,30,182,168,208],"colisee":[478,82,136,136,240],"stade":[414,194,166,120,336],"agora":[212,188,174,128,336],"forge1":[88,148,154,134,304],"forge2":[88,124,154,158,304],"forge3":[84,108,162,176,304],"d_colonne":[292,64,30,66,178],"d_colonne2":[336,86,30,66,200],"d_statue":[252,124,38,68,238],"d_fontaine":[322,144,64,56,240],"heros":[354,160,32,52,268]};
+const ISO={"temple":[296,16,182,158,160],"bibliotheque":[72,66,182,166,208],"colisee":[478,118,136,138,240],"stade":[414,244,166,128,336],"agora":[212,238,174,136,336],"forge1":[88,196,154,136,304],"forge2":[88,176,154,156,304],"forge3":[84,162,162,172,304],"d_colonne":[292,88,30,62,178],"d_colonne2":[336,114,30,62,200],"d_statue":[252,158,38,66,238],"d_fontaine":[322,178,64,56,240],"heros":[354,198,32,52,268]};
 const BATS=[['temple','Temple'],['bibliotheque','Bibliothèque'],['colisee','Colisée'],['forge','Forge'],['stade','Stade'],['agora','Agora']];
 const DECO_ILE={colonne:['d_colonne','d_colonne2'],statue:['d_statue'],fontaine:['d_fontaine']};
 let panXY=null;
@@ -404,7 +404,7 @@ function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forg
  <div class="hfig" role="img" aria-label="Ton héros" style="${at('heros')};background-position-x:${-32*f}px"></div>
  </div></div></div>${S.vuIle?'':'<div class="hint" id="hint">Glisse pour explorer ton île</div>'}`}
 function initIle(){const p=$('pan');if(!p)return;
- if(panXY){p.scrollLeft=panXY[0];p.scrollTop=panXY[1]}else{p.scrollLeft=484-p.clientWidth/2;p.scrollTop=Math.max(0,232-(p.clientHeight-170)/2)}
+ if(panXY){p.scrollLeft=panXY[0];p.scrollTop=panXY[1]}else{p.scrollLeft=484-p.clientWidth/2;p.scrollTop=Math.max(0,266-(p.clientHeight-170)/2)}
  const x0=p.scrollLeft,y0=p.scrollTop;p.addEventListener('scroll',()=>{panXY=[p.scrollLeft,p.scrollTop];if(!S.vuIle&&Math.abs(p.scrollLeft-x0)+Math.abs(p.scrollTop-y0)>60){S.vuIle=1;save();const h=$('hint');if(h)h.style.opacity=0}},{passive:true});
  p.addEventListener('dragstart',e=>e.preventDefault());p.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;glis={p,x:e.clientX,y:e.clientY,l:p.scrollLeft,t:p.scrollTop,m:0}})}
 let glis=null;
