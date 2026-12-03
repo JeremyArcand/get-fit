@@ -438,6 +438,16 @@ const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()));
 const faites=()=>S.saga||0;
 const jouable=(c,n)=>n<=faites()+1&&zoneDe(n).req(c);
 const etatEtape=(c,n)=>n<=faites()?'fait':!zoneDe(n).req(c)?'verrou':n===faites()+1?'actuelle':'libre';
+const derniere=n=>{const z=zoneDe(n).id;return!SAGA.nodes.some(o=>o.n>n&&zoneDe(o.n).id===z)};
+const donjon=n=>!!CHEF[zoneDe(n).id]&&derniere(n);
+const passages=n=>S.quests.filter(q=>q.n===n&&q.win&&!q.mimic).length;
+function ennemiDe(n,shiny){const h={nom:'harpie',m:'harpie',v:''};if(n===1||!SHEETS)return h;
+ const d=donjon(n),m=d?CHEF[zoneDe(n).id]:MONSTRE[n],p=passages(n),v=shiny?'shiny':d?'champion':p>=2?'corrompu':p===1?'veteran':'normal';
+ return SHEETS.planches[m+'_'+v]?{nom:m+'_'+v,m,v}:h}
+const titreE=e=>NOM_E[e.m]+(VERS_E[e.v]?` ${VERS_E[e.v]}`:'');
+// Coffres : 1 étape sur 12 en cache un, tiré chaque semaine ; c'est un mimic.
+const semaine=c=>Math.floor((c.n-1)/7);
+const coffreIci=(c,n)=>!!SHEETS?.planches.mimic&&!SAGA.nodes[n-1].boss&&!donjon(n)&&rnd(n*31+semaine(c)*977)<1/12&&jouable(c,n)&&!(S.coffres||[]).includes(semaine(c)+'-'+n);
 const ouToi=c=>{const n=Math.min(SAGA.nodes.length,faites()+1);return etatEtape(c,n)==='verrou'?Math.max(1,n-1):n};
 const DIG=['111101101101111','010110010010111','111001111100111','111001111001111','101101111001001','111100111001111','111100111101111','111001010010010','111101111101111','111101111001111'];
 function drawSaga(g,c){
@@ -452,8 +462,9 @@ function drawSaga(g,c){
   if(e==='fait')[-6,0,6].forEach((dx,k)=>{const sy=y+r+3-(k===1?2:0);for(const[a,b]of[[0,-2],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[1,1],[0,-1]])R(x+dx+a,sy+b,1,1,'#ffe14d')});
   if(e==='verrou'){const lx=x+r-2,ly=y-r-2;R(lx+1,ly,5,1,'#2a1a10');R(lx+1,ly,1,3,'#2a1a10');R(lx+5,ly,1,3,'#2a1a10');R(lx,ly+3,7,6,'#ffcf3a');R(lx+3,ly+5,1,2,'#2a1a10')}}}
 function vEtape(c,n){const z=zoneDe(n),o=SAGA.nodes[n-1],e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n),p=Math.round(proba(c,z)*100);
- const msg=!open?`Verrou : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:`Danger niv. ${z.lvl} · ${p} % de victoire`;
- return`<div class="row sp"><h3>Étape ${n}${o.boss?' · Boss':''}</h3><span class="pill ${e==='fait'?'g':e==='actuelle'?'s':''}">${{fait:'Terminée',actuelle:'Actuelle',libre:'À venir',verrou:'Verrouillée'}[e]}</span></div><div class="row sp" style="margin-top:6px"><div><b>${z.nom}</b><div class="mute">${msg}</div></div>${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
+ const msg=!open?`Verrou : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:`Danger niv. ${z.lvl} · ${p} % de victoire<br>${titreE(ennemiDe(n))}${donjon(n)?' · donjon':''}`;
+ return`<div class="row sp"><h3>Étape ${n}${o.boss||donjon(n)?' · Boss':''}</h3><span class="pill ${e==='fait'?'g':e==='actuelle'?'s':''}">${{fait:'Terminée',actuelle:'Actuelle',libre:'À venir',verrou:'Verrouillée'}[e]}</span></div><div class="row sp" style="margin-top:6px"><div><b>${z.nom}</b><div class="mute">${msg}</div></div>${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
+function vCoffre(c,n){return`<div class="row sp"><h3>Coffre</h3><span class="pill s">Près de l'étape ${n}</span></div><div class="row sp" style="margin-top:6px"><div><b>${zoneDe(n).nom}</b><div class="mute">Qui sait ce qu'il contient ? Ouvrir coûte 20 énergie.</div></div><button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>Ouvrir</button></div>${c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vMap(c){if(!SAGA)return`<div class="card">${sagaErr?"La carte n'a pas pu se charger. Vérifie ta connexion (ou lance l'app avec un serveur local), puis recharge la page.":'Chargement de la carte…'}</div>`;
  const toi=SAGA.nodes[ouToi(c)-1],sel=mapSel||Math.min(SAGA.nodes.length,faites()+1),xAt=y=>SAGA.nodes.reduce((a,o)=>Math.abs(o.y-y)<Math.abs(a.y-y)?o:a).x;
  return`<div class="mapwrap"><div class="map" id="map" tabindex="0" role="region" aria-label="Carte d'aventure"><div class="mapin" id="mapin" style="--z:${mapZ}">
@@ -461,25 +472,42 @@ function vMap(c){if(!SAGA)return`<div class="card">${sagaErr?"La carte n'a pas p
  <canvas id="sagaC" width="${SAGA.width}" height="${SAGA.height}"></canvas>
  ${SAGA.regions.map(r=>{const z=ZONES.find(z=>z.id===r.id),y=(r.y0+r.y1)/2,ok=z.req(c);return`<div class="rib ${ok?'free':''}" style="--y:${y};${xAt(y)>SAGA.width/2?'left':'right'}:6px"><b>${z.nom}</b>${ok?'':`Requis : ${z.txt}<br>Actuel : ${z.now(c)}`}</div>`}).join('')}
  ${SAGA.nodes.map(o=>`<button class="nd" data-n="${o.n}" aria-pressed="${o.n===sel}" aria-label="Étape ${o.n}${o.boss?', boss':''}, ${zoneDe(o.n).nom}, ${{fait:'terminée',actuelle:'actuelle',libre:'à venir',verrou:'verrouillée'}[etatEtape(c,o.n)]}" style="--x:${Math.round(o.x)};--y:${o.y}"></button>`).join('')}
+ ${SAGA.nodes.filter(o=>coffreIci(c,o.n)).map(o=>`<button class="coffre" data-coffre="${o.n}" aria-label="Coffre près de l'étape ${o.n}" style="--x:${Math.round(o.x+(o.x>SAGA.width/2?-18:18))};--y:${o.y}"></button>`).join('')}
  <div class="toi" style="--x:${Math.round(toi.x)};--y:${toi.y-(toi.boss?16:14)}">Toi</div></div></div>
  <div class="zoomer"><button id="zPlus" aria-label="Zoom avant">+</button><button id="zMoins" aria-label="Zoom arrière">−</button></div></div>
  <div class="card" id="etape">${vEtape(c,sel)}</div>`}
 const majZoom=()=>{document.getElementById('zPlus').disabled=mapZ>=6;document.getElementById('zMoins').disabled=mapZ<=2};
 function initMap(c){const m=document.getElementById('map');if(!m)return;drawSaga(document.getElementById('sagaC').getContext('2d'),c);const t=SAGA.nodes[ouToi(c)-1];m.scrollTop=t.y*mapZ-m.clientHeight/2;m.scrollLeft=t.x*mapZ-m.clientWidth/2;majZoom()}
 function zoom(d){const m=document.getElementById('map'),z=Math.max(2,Math.min(6,mapZ+d)),x=(m.scrollLeft+m.clientWidth/2)/mapZ,y=(m.scrollTop+m.clientHeight/2)/mapZ;mapZ=z;document.getElementById('mapin').style.setProperty('--z',z);m.scrollLeft=x*z-m.clientWidth/2;m.scrollTop=y*z-m.clientHeight/2;majZoom()}
-function duel(win,txt){
- const d=document.createElement('dialog');d.className='duel';d.setAttribute('aria-label','Combat');
- d.innerHTML=`<div class="arena" data-ph="guet"><div class="hero"></div><div class="harpy"></div></div><div class="row sp" style="margin-top:8px;min-height:48px"><b aria-live="polite" id="duelTxt">Une harpie attaque !</b><button class="btn" id="duelGo">Passer</button></div>`;
+// Ennemi générique : planche de sheets.json en background-image, zoom entier ×3 si la place le permet, sinon ×2.
+function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W,H]=m.cadre,z=W*3<=360&&H*3<=250?3:2,cols=Math.max(...m.images),FR=[170,110,120],el=document.createElement('div');
+ el.className='ennemi';el.dataset.z=z;
+ el.style.cssText=`left:${390+12*z-W*z}px;top:${284-H*z}px;width:${W*z}px;height:${H*z}px;background-image:url(assets/sprites/ennemis/${nom}.png);background-size:${cols*W*z}px ${3*H*z}px;--elan:${-20*z}px`;
+ a.append(el);let h=[];
+ const jouer=(l,apres)=>{h.forEach(clearTimeout);h=[];const n=m.images[l];el.onanimationend=null;el.style.animation='none';el.style.backgroundPosition=`0 ${-l*H*z}px`;el.dataset.ligne=l;if(fixe)return;
+  el.style.setProperty('--fin',`${-(n-1)*W*z}px`);void el.offsetWidth;el.style.animation=`eFr ${n*FR[l]}ms steps(${n},jump-none) ${l?'forwards':'infinite'}`;
+  if(l)el.onanimationend=()=>{el.onanimationend=null;apres?apres():jouer(0)}};
+ jouer(0);
+ return{el,jouer,
+  attaque(impact){const n=m.images[1];el.classList.add('elan');jouer(1,()=>{el.classList.remove('elan');jouer(0)});
+   h.push(setTimeout(()=>{a.classList.add('secousse');h.push(setTimeout(()=>a.classList.remove('secousse'),260));impact?.()},(n-2)*FR[1]))},
+  coup(){el.classList.remove('elan');jouer(2)},
+  stop(){el.classList.remove('elan');a.classList.remove('secousse');jouer(0)}}}
+function duel(win,txt,e){
+ const harpie=e.m==='harpie',d=document.createElement('dialog');d.className='duel';d.setAttribute('aria-label','Combat');
+ d.innerHTML=`<div class="arena" data-ph="guet"><div class="hero"></div>${harpie?'<div class="harpy"></div>':''}</div><div class="row sp" style="margin-top:8px;min-height:48px"><b aria-live="polite" id="duelTxt">${e.m==='mimic'?"Le coffre s'ouvre… c'est un mimic !":titreE(e)+' attaque !'}</b><button class="btn" id="duelGo">Passer</button></div>`;
  d.style.setProperty('--k',Math.min(1,(innerWidth-20)/390));document.body.append(d);
- const a=d.querySelector('.arena');let fini=false,hs=[];
- const fin=()=>{hs.forEach(clearTimeout);fini=true;a.dataset.ph=win?'victoire':'retraite';d.querySelector('#duelTxt').textContent=txt;d.querySelector('#duelGo').textContent='Continuer'};
+ const a=d.querySelector('.arena'),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,en=harpie?null:ennemi(a,e.nom,reduit);let fini=false,hs=[];
+ const fin=()=>{hs.forEach(clearTimeout);fini=true;if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';d.querySelector('#duelTxt').textContent=txt;d.querySelector('#duelGo').textContent='Continuer'};
  d.querySelector('#duelGo').onclick=()=>fini?d.close():fin();
  d.addEventListener('close',()=>{hs.forEach(clearTimeout);d.remove();if(!fini)toast(txt);mapSel=null;render()});
  d.showModal();
- if(matchMedia('(prefers-reduced-motion:reduce)').matches)return fin();
- const seq=win?[[900,'pique'],[1500,'attaque'],[1920,'touche'],[2500,fin]]:[[900,'esquive'],[1700,'griffe'],[2100,'recul'],[2500,fin]];
+ if(reduit)return fin();
+ const ph=p=>()=>a.dataset.ph=p,seq=harpie?(win?[[900,'pique'],[1500,'attaque'],[1920,'touche'],[2500,fin]]:[[900,'esquive'],[1700,'griffe'],[2100,'recul'],[2500,fin]])
+  :win?[[800,()=>en.attaque(ph('recul'))],[1500,'guet'],[2100,'attaque'],[2520,()=>{a.dataset.ph='touche';en.coup()}],[3200,fin]]
+  :[[800,'esquive'],[1700,()=>{a.dataset.ph='guet';en.attaque(ph('recul'))}],[3000,fin]];
  const go=()=>{if(!fini&&d.open)hs=seq.map(([t,p])=>setTimeout(()=>typeof p==='function'?p():a.dataset.ph=p,t))};
- Promise.all(['scenes/combat_base','sprites/hero_attack','sprites/harpy_fly','sprites/harpy_attack'].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})})).then(go)}
+ Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})})).then(go)}
 function vCarte(c){const k=butinDispo(c);
  return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
@@ -519,17 +547,22 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='zPlus')return zoom(1);
  if(b.id==='zMoins')return zoom(-1);
  if(b.dataset.n){mapSel=+b.dataset.n;document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',x===b));document.getElementById('etape').innerHTML=vEtape(compute(),mapSel);return}
- if(b.dataset.q){const n=+b.dataset.q,c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20)return;
-  const q={day:c.n-1,z:z.id,n};S.quests.push(q);
-  if(Math.random()<proba(c,z)){const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4));S.gold+=gold;let txt=`Victoire ! +${gold} or`;
-   if(butinDispo(c)>0){let r=Math.random()*100*(1-c.agora*.03),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
-    const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],o={id:++S.seq,s:e,n:SLOTS[e][0]+' '+z.de,r:k,p:0};S.inv.push(o);q.loot=true;txt+=` · ${o.n} (${RAR[k][0]})`}
+ if(b.dataset.coffre){document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',false));document.getElementById('etape').innerHTML=vCoffre(compute(),+b.dataset.coffre);return}
+ if(b.dataset.q||b.dataset.mimic){const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
+  const e=mim?{nom:'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150);
+  const q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);
+  if(mim){if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c)+'-'+n);save();duel(true,`Mimic vaincu ! Le coffre était plein : +${gold} or`,e)}
+   else{save();duel(false,'Le mimic garde son trésor… reviens plus fort.',e)}return}
+  if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4));S.gold+=gold;let txt=`Victoire ! +${gold} or`;const dore=e.v==='shiny';
+   if(dore||butinDispo(c)>0){let r=Math.random()*100*(1-c.agora*.03),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
+    const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],o={id:++S.seq,s:e,n:SLOTS[e][0]+' '+z.de,r:k,p:0};S.inv.push(o);if(dore)q.shiny=true;else q.loot=true;txt+=` · ${o.n} (${RAR[k][0]})${dore?', offert par l\'ennemi doré':''}`}
    else txt+=' · pas de butin sans nouvelle séance';
-   S.saga=Math.max(faites(),n);save();duel(true,txt)}
-  else{save();duel(false,'Retraite… le héros reviendra plus fort.')}return}});
+   S.saga=Math.max(faites(),n);save();duel(true,txt,e)}
+  else{save();duel(false,'Retraite… le héros reviendra plus fort.',e)}return}});
 document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElementById('mErr').textContent=''});
 render();
 fetch('assets/scenes/saga_nodes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SAGA=j}).catch(()=>{sagaErr=true}).finally(()=>{if(onglet()==='carte')render()});
+fetch('assets/sprites/ennemis/sheets.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SHEETS=j;if(onglet()==='carte'&&SAGA)render()}).catch(()=>{});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
 </script>
