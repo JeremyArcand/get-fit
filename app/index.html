@@ -250,7 +250,7 @@ dialog.fiche h3{margin-bottom:10px}
 <div class="meander"></div>
 <div class="modes"><button data-mode="suivi">Suivi</button><button data-mode="aventure" aria-label="Passer le portail vers l'Aventure"><span class="portal" aria-hidden="true"></span>Aventure</button></div>
 <main id="view"></main>
-<p class="mute" style="margin-top:18px">Prototype avec données Garmin fictives (6 semaines d'historique). Rien n'est encore connecté à ta montre.</p>
+<p class="mute" id="piedTxt" style="margin-top:18px">Prototype avec données Garmin fictives (6 semaines d'historique). Rien n'est encore connecté à ta montre.</p>
 </div>
 <section class="adv" id="adv" aria-label="Mode Aventure">
 <div class="world" id="world"></div>
@@ -274,9 +274,9 @@ dialog.fiche h3{margin-bottom:10px}
 <div class="toast" id="toast"></div>
 <script>
 {
-const MET={muscu:5,course:9,hockey:8,soccer:7,basket:6.5,natation:7,escalade:7.5,ski:6,velo:7,volley:4,tennis:7.3,boxe:9};
-const NOM={muscu:'Musculation',course:'Course',hockey:'Hockey',soccer:'Soccer',basket:'Basketball',natation:'Natation',escalade:'Escalade',ski:'Ski alpin',velo:'Vélo',volley:'Volleyball',tennis:'Tennis',boxe:'Boxe'};
-const CAT={muscu:'force',course:'cardio',hockey:'cardio',soccer:'cardio',basket:'cardio',natation:'cardio',escalade:'force',ski:'cardio',velo:'cardio',volley:'cardio',tennis:'cardio',boxe:'cardio'};
+const MET={autre:5,muscu:5,course:9,hockey:8,soccer:7,basket:6.5,natation:7,escalade:7.5,ski:6,velo:7,volley:4,tennis:7.3,boxe:9};
+const NOM={autre:'Autre activité',muscu:'Musculation',course:'Course',hockey:'Hockey',soccer:'Soccer',basket:'Basketball',natation:'Natation',escalade:'Escalade',ski:'Ski alpin',velo:'Vélo',volley:'Volleyball',tennis:'Tennis',boxe:'Boxe'};
+const CAT={autre:'cardio',muscu:'force',course:'cardio',hockey:'cardio',soccer:'cardio',basket:'cardio',natation:'cardio',escalade:'force',ski:'cardio',velo:'cardio',volley:'cardio',tennis:'cardio',boxe:'cardio'};
 const K=0.42,TH=[0,8,16,25,34,44,54,65,77,90],HIST=42;
 const ZONES=[
 {id:'village',nom:'Village',de:'du village',lvl:1,req:s=>true},
@@ -320,17 +320,17 @@ function Bld(){return{l:1,rec:1,cd:0,last:-99}}
 function stepB(b,day,target,active){if(active)b.last=day;b.cd--;if(target>b.l&&b.cd<=0&&day-b.last<=7){b.l++;b.cd=b.l<=b.rec?4:14;b.rec=Math.max(b.rec,b.l);b.up=day}const idle=day-b.last;if(idle>=14&&idle%14===0)b.l=Math.max(Math.ceil(b.rec/2),b.l-1)}
 function compute(){
  const D=S.days,n=D.length;let xp=0,lvl=1,bank=0,rhr=68,fs=0,energy=60,compl=0;const F=Bld(),St=Bld(),A=Bld(),rh=[],log=[];
- for(let i=0;i<n;i++){const d=D[i],prev=i?D[i-1].sleep:75;
+ let rhrV=S.source==='garmin'?(D.find(d=>d.rhrG!=null)?.rhrG??null):null;for(let i=0;i<n;i++){const d=D[i],prev=i?(D[i-1].sleep??75):75;
   d.etat=prev>=80?'Reposé':prev<60?'Fatigué':'Normal';
   const cap=100+20*St.l+10*tal('phidippides');let g=0;
   if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25;g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
   else bank=Math.min(bank+40,120);
   if(d.etat==='Fatigué')energy=Math.max(0,energy-10);
-  g+=Math.min(d.steps,12000)/1000*3;d.xp=Math.round(g);xp+=g;
+  g+=Math.min(d.steps||0,12000)/1000*3;d.xp=Math.round(g);xp+=g;
   while(xp>=cost(lvl)){xp-=cost(lvl);lvl++}
   for(const q of S.quests)if(q.day===i)energy-=20;
   const w0=Math.max(0,i-27),card=D.slice(w0,i+1).reduce((s,x)=>s+x.acts.filter(a=>CAT[a.t]==='cardio').reduce((u,a)=>u+a.mins,0),0)/4;
-  rhr+=((68-9*Math.min(1,card/90))-rhr)/70;d.rhr=Math.round((rhr+(rnd(i*13)-.5)*3)*10)/10;rh.push(d.rhr);
+  rhr+=((68-9*Math.min(1,card/90))-rhr)/70;if(S.source==='garmin'){if(d.rhrG!=null)rhrV=d.rhrG;d.rhr=rhrV??68}else d.rhr=Math.round((rhr+(rnd(i*13)-.5)*3)*10)/10;rh.push(d.rhr);
   const mus=d.acts.find(a=>a.t==='muscu'||CAT[a.t]==='force');if(mus)fs+=mus.mins/60;else fs*=.9985;
   const avg=rh.slice(-28).reduce((a,b)=>a+b,0)/Math.min(28,rh.length);d.rhrAvg=avg;
   stepB(F,i,tgt(100*(1-Math.exp(-fs/60))),!!mus);
@@ -339,7 +339,7 @@ function compute(){
   stepB(A,i,1+Math.min(9,Math.floor(Math.sqrt(compl*2))),d.acts.length>0)}
  const today=D[n-1];
  return{hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l+10*tal('phidippides'),forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68}}
-const dateOf=i=>{const t=new Date();t.setHours(12);t.setDate(t.getDate()-(HIST-1)+i);return t};
+const dateOf=i=>{if(S.days[i]?.date)return new Date(S.days[i].date+'T12:00:00');const t=new Date();t.setHours(12);t.setDate(t.getDate()-(HIST-1)+i);return t};
 const fmt=d=>d.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('on');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('on'),2600)}
@@ -356,12 +356,12 @@ const histo=(vals,labs,col)=>`<div class="histo">${vals.map((v,j)=>`<div>${Array
 const nb=x=>x.toLocaleString('fr-CA'),dec=(x,d=1)=>x.toLocaleString('fr-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
 const signe=(x,d=0)=>{const r=+x.toFixed(d);return(r<0?'−':r>0?'+':'±')+dec(Math.abs(r),d)};
 const hm=m=>`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`;
-const moy=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const moy=a=>{const b=a.filter(x=>x!=null&&!isNaN(x));return b.length?b.reduce((x,y)=>x+y,0)/b.length:0};
 /* Valeurs fictives d'affichage (absentes des données du prototype) : à remplacer par l'API Garmin. compute() ne les lit pas. */
-const nuitPlus=i=>{const s=S.days[i].sleep;return{vfc:Math.round(58+(s-76)*.5+(rnd(i*17)-.5)*6),bb:Math.max(20,Math.min(100,Math.round(s*.95+(rnd(i*19)-.5)*8)))}};
-const dureeNuit=s=>Math.round(s*5.62);
+const nuitPlus=i=>{const d=S.days[i]||{},s=d.sleep??75;if(S.source==='garmin')return{vfc:'—',bb:d.bb??'—'};return{vfc:Math.round(58+(s-76)*.5+(rnd(i*17)-.5)*6),bb:Math.max(20,Math.min(100,Math.round(s*.95+(rnd(i*19)-.5)*8)))}};
+const dureeNuit=s=>Math.round((s??0)*5.62);
 function actPlus(a,i){if(a.src!=='garmin')return null;const f=CAT[a.t]==='force',p=f?[12,18,14,9,5]:[2,6,10,9,4],t=p.reduce((x,y)=>x+y),z=p.map(x=>x/t*a.mins);
- return{fc:Math.round((f?127:151)+(rnd(i*23)-.5)*10),kcal:Math.round(MET[a.t]*a.mins*1.42),z,z35:z[2]+z[3]+z[4],h:`${17+Math.floor(rnd(i*29)*3)} h ${String(Math.floor(rnd(i*31)*12)*5).padStart(2,'0')}`}}
+ return{fc:a.hrAvg??Math.round((f?127:151)+(rnd(i*23)-.5)*10),kcal:a.kcal??Math.round(MET[a.t]*a.mins*1.42),z,z35:z[2]+z[3]+z[4],h:`${17+Math.floor(rnd(i*29)*3)} h ${String(Math.floor(rnd(i*31)*12)*5).padStart(2,'0')}`}}
 const baseXP=a=>MET[a.t]*a.mins*K*(a.src==='manuel'?.75:1);
 /* XP réellement accordé par compute() : total du jour moins les pas, réparti entre les séances. */
 function xpAct(d,a){const b=baseXP(a),t=d.acts.reduce((s,x)=>s+baseXP(x),0),r=(d.xp-Math.min(d.steps,12000)/1000*3)*b/t,bonus=r-b>1;return{xp:Math.round(bonus?r:b),bonus}}
@@ -374,7 +374,7 @@ function vJour(c){const D=S.days,n=c.n,t=c.today,nu=n-2,x=nuitPlus(nu),w=weekSta
  const z35=Math.round(D.slice(from).reduce((s,d,j)=>s+d.acts.reduce((u,a)=>u+(actPlus(a,from+j)?.z35||0),0),0));
  const sem=semaines().slice(-6).map(([a,b])=>moy(D.slice(a,b).map(d=>d.rhr))),mi=Math.min(...sem),ma=Math.max(...sem);
  const T={Reposé:"Temple : bonus XP ×1,25 aujourd'hui",Normal:"Temple : pas de bonus aujourd'hui",Fatigué:'Temple : énergie −10. Une séance légère serait plus payante.'}[t.etat];
- return`<div class="sv"><div class="vase"><div class="row sp"><div class="tit">${ui('lune',28)}<b>Récupération</b></div><span class="past ${CLE[t.etat]}">${t.etat}</span></div><div class="row" style="gap:16px;margin-top:8px"><div><div class="n24">${D[nu].sleep}</div><div class="t12">Sommeil · ${hm(dureeNuit(D[nu].sleep))}</div></div><div><div class="n24">${x.vfc}<small> ms</small></div><div class="t12">VFC</div></div><div><div class="n24">${x.bb}</div><div class="t12">Body Battery</div></div></div>${pied('temple',T)}</div>
+ return`<div class="sv"><div class="vase"><div class="row sp"><div class="tit">${ui('lune',28)}<b>Récupération</b></div><span class="past ${CLE[t.etat]}">${t.etat}</span></div><div class="row" style="gap:16px;margin-top:8px"><div><div class="n24">${D[nu]?.sleep??'—'}</div><div class="t12">Sommeil · ${D[nu]?.sleepMin!=null?hm(D[nu].sleepMin):D[nu]?.sleep!=null?hm(dureeNuit(D[nu].sleep)):'pas de données'}</div></div><div><div class="n24">${x.vfc}<small> ms</small></div><div class="t12">VFC</div></div><div><div class="n24">${x.bb}</div><div class="t12">Body Battery</div></div></div>${pied('temple',T)}</div>
  <div class="duo"><div class="vase"><div class="tit s">${ui('coeur',22)}FC au repos</div><div class="n24">${Math.round(t.rhrAvg)} <small>bpm · moy. 28 j</small></div><div class="t12 ${dr<0?'ok':dr>0?'ko':''}">${signe(dr)} depuis le départ</div><div class="mini" role="img" aria-label="Moyenne par semaine : ${sem.map(v=>dec(v)).join(', ')} bpm">${sem.map(v=>`<i style="height:${Math.round(14+28*(ma>mi?(v-mi)/(ma-mi):.5))}px"></i>`).join('')}</div>${pied('stade',`Stade niv. ${c.stade}`)}</div>
  <div class="vase"><div class="tit s">${ui('pas',22)}Pas</div><div class="n24">${nb(t.steps)}</div><div class="t12">objectif 10 000</div>${blocs(Math.floor(t.steps/1000),10,'#4fb3ff')}${pied('agora',`+${orPas(t)} or ce soir · +${Math.round(Math.min(t.steps,12000)/1000*3)} XP`)}</div>
  <div class="vase"><div class="tit s">${ui('haltere',22)}Séances</div><div class="n24">${w.seances} <small>sur 4</small></div><div class="t12">cette semaine</div>${blocs(w.seances,4,'#c4623a','#e1cfb6',12,4)}${pied('agora',`Agora niv. ${c.agora} · Forge niv. ${c.forge}`)}</div>
@@ -405,13 +405,52 @@ function vActivites(c){const D=S.days,n=c.n,L=[];for(let i=n-1;i>=0;i--)for(cons
  const reste=L.slice(1,tout?undefined:5);
  return`<div class="sv">${sel}<div class="vase"><div class="row sp"><div class="tit">${ui(icAct(a),24)}<b>${NOM[a.t]}</b></div><span class="t12">${quand(i,n)}${p?` · ${p.h}`:''}</span></div><div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px">${cel(a.mins+' min','durée')}${p?cel(p.fc,'FC moy.')+cel(p.kcal,'calories'):cel(nb(MET[a.t]),'METs')+cel('Saisie','source')}</div>${p?`<div class="zones">${p.z.map((v,j)=>`<div style="flex:${v.toFixed(2)};background:${['#9ccbf0','#56c05a','#ffcf3a','#f08a24','#e0452f'][j]}"></div>`).join('')}</div><div class="row sp t11" style="margin-top:3px"><span>Z1</span><span>Z2</span><span>Z3</span><span>Z4</span><span>Z5</span></div>`:''}${pied(force?'forge':'stade',`${nb(MET[a.t])} METs × ${a.mins} min${a.src==='manuel'?' × 75 %':''} → +${x.xp} XP${x.bonus?' (bonus inclus)':''} · ${force?'Forge entretenue':'Stade entretenu'}`)}</div>
  ${btnAjout}${reste.length?`<div class="vase liste">${reste.map(({a,i})=>{const p=actPlus(a,i);return`<div class="lig">${ui(icAct(a),32)}<div style="flex:1"><div class="row" style="gap:6px"><b style="font-size:14px">${NOM[a.t]}</b><span class="src ${a.src}">${a.src==='garmin'?'Garmin':'Saisie'}</span></div><div class="t12">${quand(i,n)} · ${a.mins} min · ${p?`FC moy. ${p.fc}`:`${nb(MET[a.t])} METs`}</div></div><span class="xp">+${xpAct(D[i],a).xp} XP</span></div>`}).join('')}${L.length>5?`<button class="lien" id="histo">${tout?"Réduire l'historique":"Voir tout l'historique"}</button>`:''}</div>`:''}</div>`}
+/* --- Montre Garmin : le Worker (worker/) lit Garmin chaque heure ; l'app lit GET /days. Adresse et jeton restent sur ce téléphone. --- */
+const GX_URL='https://getfit-garmin.jeremy-getfit.workers.dev';
+const gx=()=>{try{return JSON.parse(localStorage.getItem('getfit-garmin'))}catch(e){return null}};
+const setGx=v=>{try{v?localStorage.setItem('getfit-garmin',JSON.stringify(v)):localStorage.removeItem('getfit-garmin')}catch(e){}};
+const jourISO=(d=new Date())=>d.toLocaleDateString('fr-CA');
+const plusJour=(iso,k)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+k);return jourISO(d)};
+let syncEnCours=false;
+async function appelGx(G,chemin){const r=await fetch(G.url.replace(/\/$/,'')+chemin,{headers:{Authorization:'Bearer '+G.token}});
+ if(r.status===401)throw new Error('Mot de passe refusé par le Worker');if(!r.ok)throw new Error(`Worker : erreur ${r.status}`);return r.json()}
+function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)man[d.date]=m}
+ const par=Object.fromEntries(L.map(d=>[d.date,d])),auj=jourISO(),deb=S.days[0]?.date||L[0]?.date||auj,jours=[];
+ for(let k=deb;k<=auj;k=plusJour(k,1)){const x=par[k]||{};
+  jours.push({date:k,acts:[...(x.acts||[]).map(a=>({t:MET[a.t]?a.t:'autre',mins:a.mins||0,src:'garmin',hrAvg:a.hrAvg??null,kcal:a.kcal??null,g:a.g||''})).filter(a=>a.mins>0),...(man[k]||[])],
+   sleep:x.sleep??null,sleepMin:x.sleepMin??null,steps:x.steps||0,rhrG:x.rhr??null,bb:x.bb??null})}
+ S.days=jours;
+ /* or des pas : versé une fois par journée terminée */
+ for(const d of S.days)if(d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
+async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
+ try{if(force)await appelGx(G,'/sync?days=3');const L=await appelGx(G,'/days');fusion(L);G.last=Date.now();G.err=null;setGx(G);save();render();if(bruit)toast('Données Garmin à jour')}
+ catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='profil')render()}finally{syncEnCours=false}}
+function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
+ if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
+  <div class="t13" style="margin-top:4px">Garmin Venu 3 · ${S.days.length} jours · ${h?`synchro à ${h}`:'pas encore synchronisée'}</div>${G?.err?`<div class="t12 ko">${esc(G.err)}</div>`:''}
+  <button class="btnp" id="gxSync" style="margin-top:10px">${ui('chrono',20)}Synchroniser maintenant</button><button class="lien" id="gxDemo">Revenir à la démo</button></div>`;
+ const garde=!!localStorage.getItem('getfit-reel');
+ return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Données fictives</span></div><div class="t13" style="margin-top:4px">Garmin Venu 3 · ${garde?'ta vraie partie est gardée de côté':'pas encore connectée'}</div>
+  <button class="btnp" id="${garde?'gxReel':'gxCo'}" style="margin-top:10px">${ui('batterie',20)}${garde?'Reprendre mes vraies données':'Connecter ma montre'}</button></div>`}
+function ficheGx(){fiche(`<h3>Connecter ma montre</h3><div class="mute">Ton héros repart de zéro avec tes vraies données Garmin. Ta partie de démo est gardée de côté, tu pourras y revenir.</div>
+ <label class="t12" for="gxU" style="display:block;margin-top:10px">Adresse du Worker</label><input id="gxU" type="url" value="${esc(gx()?.url||GX_URL)}" autocomplete="off">
+ <label class="t12" for="gxT" style="display:block;margin-top:8px">Mot de passe (APP_TOKEN)</label><input id="gxT" type="password" autocomplete="current-password">
+ <div class="err" id="gxE"></div><button class="btnp" id="gxGo" style="margin-top:10px">Connecter</button>`,'Connecter ma montre')}
+async function connecterGx(b){const url=document.getElementById('gxU').value.trim(),token=document.getElementById('gxT').value.trim(),er=document.getElementById('gxE');
+ if(!url||!token){er.textContent='Entre l\'adresse et le mot de passe.';return}b.disabled=true;b.textContent='Connexion…';
+ try{await appelGx({url,token},'/status')}catch(e){er.textContent=e.message==='Failed to fetch'?'Worker injoignable : vérifie l\'adresse.':e.message;b.disabled=false;b.textContent='Connecter';return}
+ setGx({url,token});if(S.source!=='garmin')localStorage.setItem('getfit-demo',JSON.stringify(S));
+ const ancien=S;S={days:[],quests:[],inv:[],gold:0,seq:0,eq:{},deco:[],source:'garmin',mode:ancien.mode,tabS:ancien.tabS,tabA:'village'};
+ b.closest('dialog').close();toast('Connexion…');await syncGarmin(true,true)}
+function versDemo(){localStorage.setItem('getfit-reel',JSON.stringify(S));const d=localStorage.getItem('getfit-demo');S=d?JSON.parse(d):fresh();S.source='demo';S.mode??='suivi';S.tabS='profil';S.tabA??='village';S.seq??=0;S.eq??={};S.deco??=[];save();render();toast('Partie de démo')}
+function versReel(){const r=localStorage.getItem('getfit-reel');if(!r)return ficheGx();localStorage.setItem('getfit-demo',JSON.stringify(S));S=JSON.parse(r);localStorage.removeItem('getfit-reel');save();render();syncGarmin(false,true)}
 function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=semCompletes();
  const bat=(ic,nom,b,txt,quoi)=>{const w=idleWarn(c,b,quoi);return`<div class="lig">${ui(ic,32)}<div style="flex:1"><div class="row sp"><b>${nom}</b><span style="font:12px Silkscreen,monospace">NIV ${b.l}${b.rec>b.l?` · RECORD ${b.rec}`:''}</span></div>${blocs(b.l-1,9,'#c4623a','#eadbc4',8,2)}<div class="t12" style="margin-top:3px">${txt}</div>${w?`<div class="t12 ko">${w}</div>`:''}</div></div>`};
  return`<div class="sv"><div class="vase row" style="gap:12px"><img class="px" src="assets/icons/app-192.png" alt="Ton héros" width="64" height="64" style="border:2px solid #1b1410;border-radius:12px"><div style="flex:1"><div style="font:800 18px Cinzel,serif">Jérémy</div><div class="t13">${rang(c)} · niveau ${c.hero} · ${nb(c.xp)} / ${nb(c.need)} XP</div>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}<div class="t12" style="margin-top:4px">Bonus de repos : ${nb(Math.round(c.bank))} XP en réserve</div></div></div>
- <div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Données fictives</span></div><div class="t13" style="margin-top:4px">Garmin Venu 3 · pas encore connectée</div></div>
+ ${vMontre()}
  <div class="vase liste"><div style="padding-top:6px"><b>Ton village</b> <span class="t12">· le miroir de ta forme</span></div>${bat('forge','Forge',c.F,`Régularité muscu : ${mus} séances / 28 jours`,'muscu')}${bat('stade','Stade',c.St,`FC au repos ${Math.round(c.today.rhrAvg)} bpm, ${signe(dr)} depuis le départ`,'cardio')}${bat('agora','Agora',c.A,`${k} semaine${k>=2?'s':''} complète${k>=2?'s':''}`,'séance')}</div>
  <div class="vase liste"><div class="lig opt"><span>Objectif de séances</span><b>4 / semaine</b></div><div class="lig opt"><span>Objectif de pas</span><b>10 000 / jour</b></div><button class="lig opt" id="export"><span>Exporter mes données</span><b>›</b></button></div>
- <div class="vase"><b>Simuler demain</b><p class="t13" style="margin:2px 0 8px">Pour tester le prototype, choisis ta journée et ta nuit.</p><label class="t12" for="simA">Activité</label><select id="simA"><option value="muscu">Musculation 60 min (montre)</option><option value="course">Course 30 min (montre)</option><option value="hockey">Hockey 60 min (saisie)</option><option value="repos">Repos</option></select><label class="t12" for="simS" style="display:block;margin-top:8px">Nuit suivante</label><select id="simS"><option value="86">Bonne nuit (8 h)</option><option value="72" selected>Nuit normale</option><option value="52">Party (5 h)</option></select><button class="btnp" id="simGo" style="margin-top:12px">${ui('chrono',20)}Avancer d'un jour</button><button class="lien" id="sim14" style="margin-top:6px">Sauter 14 jours de repos</button></div></div>`}
+ ${S.source==='garmin'?'':`<div class="vase"><b>Simuler demain</b><p class="t13" style="margin:2px 0 8px">Pour tester le prototype, choisis ta journée et ta nuit.</p><label class="t12" for="simA">Activité</label><select id="simA"><option value="muscu">Musculation 60 min (montre)</option><option value="course">Course 30 min (montre)</option><option value="hockey">Hockey 60 min (saisie)</option><option value="repos">Repos</option></select><label class="t12" for="simS" style="display:block;margin-top:8px">Nuit suivante</label><select id="simS"><option value="86">Bonne nuit (8 h)</option><option value="72" selected>Nuit normale</option><option value="52">Party (5 h)</option></select><button class="btnp" id="simGo" style="margin-top:12px">${ui('chrono',20)}Avancer d'un jour</button><button class="lien" id="sim14" style="margin-top:6px">Sauter 14 jours de repos</button></div>`}</div>`}
 function ficheAjout(){const man=S.days.slice(-7).reduce((s,d)=>s+d.acts.filter(a=>a.src==='manuel').length,0);
  fiche(`<h3>Sport sans montre</h3><label class="t12" for="mS">Sport</label><select id="mS">${Object.keys(MET).filter(k=>k!=='muscu'&&k!=='course').map(k=>`<option value="${k}">${NOM[k]} · ${nb(MET[k])} METs</option>`).join('')}</select><label class="t12" for="mM" style="display:block;margin-top:8px">Durée (minutes)</label><input id="mM" type="number" inputmode="numeric" min="10" max="240" value="60"><div class="err" id="mErr"></div><button class="btnp" id="mGo" ${man>=2?'disabled':''}>${ui('chrono',20)}Ajouter aujourd'hui</button><div class="t12" style="margin-top:8px">${man}/2 saisies cette semaine · vaut 75 % d'une séance mesurée</div>`,'Ajouter un sport sans montre')}
 function bCard(nom,role,b,line,warn){const gh=b.rec>b.l?((b.rec-1)/9*100):null;return`<div class="card"><div class="row sp"><h3>${nom}</h3><span class="pill">Niv. ${b.l}${b.rec>b.l?` · record ${b.rec}`:''}</span></div><div class="mute">${role}</div>${bar(b.l-1,9,'',gh)}<div style="font-size:14px;margin-top:6px">${line}</div>${warn?`<div class="err" style="margin-top:4px">${warn}</div>`:''}${b.rec>b.l?`<div class="mute">En reconstruction : progression ×2 jusqu'au record.</div>`:''}</div>`}
@@ -666,14 +705,14 @@ function duel(win,txt,e){
 function vCarte(c){const k=butinDispo(c);
  return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
-function render(){const c=compute(),t=onglet(),av=S.mode==='aventure';
+function render(){const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Prototype avec données Garmin fictives (6 semaines d\'historique). Connecte ta montre dans Profil.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
   if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
   $('advView').innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte')initMap(c)}
  else{const jour=fmt(dateOf(c.n-1));
-  $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
+  $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
   $('ttl').textContent=TABS.suivi.find(x=>x[0]===t)[1];$('niv').textContent='NIV '+c.hero;
   document.querySelector('.modes [data-mode=suivi]').setAttribute('aria-pressed','true');
   $('view').innerHTML={jour:vJour,tendances:vTendances,activites:vActivites,profil:vProfil}[t](c)}
@@ -706,6 +745,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const ups=[['forge','Forge'],['stade','Stade'],['agora','Agora']].filter(([k])=>c[k]>before[k]).map(([,n])=>n);
   toast(c.hero>before.hero?`Niveau ${c.hero} atteint !`:ups.length?`${ups.join(', ')} monte d'un niveau`:`+${c.today.xp} XP`);return}
  if(b.id==='sim14'){const before=compute();for(let k=0;k<14;k++)advance('repos',74);save();const c=render();toast(`14 jours de repos : Forge ${before.forge}→${c.forge}, Stade ${before.stade}→${c.stade}`);return}
+ if(b.id==='gxCo')return ficheGx();
+ if(b.id==='gxGo')return connecterGx(b);
+ if(b.id==='gxSync')return syncGarmin(true,true);
+ if(b.id==='gxDemo')return versDemo();
+ if(b.id==='gxReel')return versReel();
  if(b.id==='mGo'){const m=+document.getElementById('mM').value,er=document.getElementById('mErr');if(!m||m<10||m>240){er.textContent='Entre une durée entre 10 et 240 minutes.';return}
   const t=document.getElementById('mS').value,d=S.days[S.days.length-1];d.acts.push({t,mins:Math.round(m),src:'manuel'});save();b.closest('dialog').close();render();toast(`${NOM[t]} ajouté`);return}
  if(b.id==='zPlus')return zoom(1);
@@ -725,6 +769,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   else{save();duel(false,'Retraite… le héros reviendra plus fort.',e)}return}});
 document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElementById('mErr').textContent=''});
 render();
+const syncAuto=()=>{const G=gx();if(S.source==='garmin'&&G&&(!G.last||Date.now()-G.last>6e5))syncGarmin(false)};
+syncAuto();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAuto()});
 fetch('assets/scenes/saga_nodes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SAGA=j}).catch(()=>{sagaErr=true}).finally(()=>{if(onglet()==='carte')render()});
 fetch('assets/sprites/ennemis/sheets.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SHEETS=j;if(onglet()==='carte'&&SAGA)render()}).catch(()=>{});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}

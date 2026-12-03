@@ -8,7 +8,7 @@ crons = ["7 * * * *"]
 
 [[kv_namespaces]]
 binding = "DATA"
-id = "A_REMPLIR_APRES_wrangler_kv_namespace_create"
+id = "525568f210734aa1b6cb081d6b189b0d"
 
 # Secrets (jamais dans le dépôt) :
 #   wrangler secret put GARMIN_API_KEY
