@@ -12,6 +12,7 @@ h1{font:800 20px Cinzel,serif;margin:4px 0 8px}
 .vue{position:relative;border:3px solid #1b1410;border-radius:18px;overflow:hidden;box-shadow:0 5px 0 #1b1410;touch-action:none;cursor:grab;user-select:none}
 canvas{display:block;width:100%;image-rendering:pixelated}
 .zone{position:absolute;left:50%;top:10px;translate:-50% 0;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:6px;padding:3px 12px;font:800 14px Cinzel,serif;white-space:nowrap;transition:opacity .4s}
+.etq{position:absolute;translate:-50% -100%;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:8px;padding:3px 9px;font:12px/1.35 Figtree,sans-serif;white-space:nowrap;text-align:center;pointer-events:none;transition:opacity .2s}.etq b{display:block;font:800 13px Cinzel,serif}.etq i{font-style:normal;color:#ffcf3a}
 .fl{position:absolute;right:10px;bottom:10px;display:grid;gap:6px}
 .fl button{width:44px;height:44px;border:2px solid #1b1410;border-radius:10px;background:#fffaf2;font:800 20px Figtree;cursor:pointer;box-shadow:2px 2px 0 #1b1410}
 .carte{margin-top:12px;background:#fffaf2;border:2px solid #1b1410;border-radius:16px;padding:12px 14px;box-shadow:3px 3px 0 #1b1410}
@@ -22,7 +23,7 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 <body>
 <div class="app">
 <h1>Route d'aventure · démo</h1>
-<div class="vue" id="vue"><canvas id="cv" width="200" height="300"></canvas><div class="zone" id="zone">Village</div>
+<div class="vue" id="vue"><canvas id="cv" width="200" height="300"></canvas><div class="zone" id="zone">Village</div><div class="etq" id="etq"></div>
 <div class="fl"><button id="av" aria-label="Avancer">▲</button><button id="re" aria-label="Reculer">▼</button></div></div>
 <div class="carte" id="carte"><h3>Étape 8</h3><div class="mute">Touche une étape sur la route.</div></div>
 <p class="aide">Glisse vers le haut (ou molette, ou ▲) pour avancer sur la route, vers le bas pour revenir. Les étapes 1 à 7 sont faites, la 8 est l'étape actuelle.</p>
@@ -31,7 +32,14 @@ canvas{display:block;width:100%;image-rendering:pixelated}
 const SP={"olivier": [0, 13, 17, 21], "cypres": [19, 4, 13, 30], "pin": [34, 11, 23, 23], "buisson": [59, 23, 15, 11], "rocher": [76, 21, 15, 13], "maison": [93, 14, 22, 20], "colonne": [117, 0, 10, 34], "colonne_brisee": [129, 12, 10, 22], "palmier": [141, 0, 26, 34], "cristal": [169, 14, 16, 20], "stalagmite": [187, 8, 14, 26], "roche_lave": [203, 18, 22, 16], "brasero": [227, 8, 12, 26], "nuage": [241, 18, 40, 16], "statue": [283, 4, 14, 30], "temple": [299, 8, 40, 26]};
 const cv=document.getElementById('cv'),g=cv.getContext('2d'),W=200,H=300,HZ=112,CAMH=46,F=104,STEP=130,FAR=1500;
 const sheet=new Image();sheet.src='assets/route/sprites.png';
-const hero=new Image();hero.src='assets/ile/heros.png';
+const hero=new Image();hero.src='assets/route/heros_dos.png';
+const MONSTRE=[,'harpie','satyre','satyre','satyre','sanglier','lion','lion','lion','lion','cyclope','cyclope','talos','talos','talos','minotaure','minotaure','minotaure','meduse','meduse','cerbere'];
+const NOMM={harpie:'Harpie',satyre:'Satyre',sanglier:"Sanglier d'Érymanthe",lion:'Lion de Némée',cyclope:'Cyclope',talos:'Talos',minotaure:'Minotaure',meduse:'Méduse',cerbere:'Cerbère'};
+const LVL={village:1,arcadie:2,parnasse:6,volcan:9,crete:13,olympe:10,enfers:18};
+let SH=null;const IMG={};fetch('assets/sprites/ennemis/sheets.json').then(r=>r.json()).then(j=>{SH=j.planches;SH.harpie={cadre:[336,336],images:[4]};for(const m of new Set(MONSTRE.slice(1))){const i=new Image();i.src=m==='harpie'?'assets/sprites/harpy_fly.png':`assets/sprites/ennemis/${m}_normal.png`;i.onload=loop;IMG[m]=i}loop()});
+/* stats du monstre d'une étape (mêmes formules que le combat) */
+function statsM(n){const zi=ZN.findIndex(z=>n>=z[2]&&n<=z[3]),z=ZN[zi],L=LVL[z[0]]+(n-z[2]),boss=n%5===0,m=boss?1.4:1;
+ const pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);return{L,boss,pv,atk,def,force:Math.round(pv/4+atk*2+def*2),conseil:L+(boss?2:1)}}
 const ZN=[['village','Village',1,3],['arcadie',"Forêt d'Arcadie",4,6],['parnasse','Grottes du Parnasse',7,9],['volcan',"Volcan d'Héphaïstos",10,12],['crete','Labyrinthe de Crète',13,15],['olympe','Mont Olympe',16,18],['enfers','Les Enfers',19,20]];
 const sd=n=>120+(n-1)*STEP, FIN=sd(20)+80;
 const zStart=i=>i===0?-1e9:sd(ZN[i][2])-STEP/2;
@@ -55,7 +63,7 @@ const OBJ=[];for(let d=20;d<FIN+FAR;d+=9){const z=ZN[zoneAt(d)][0];for(const sid
 OBJ.push({d:sd(5)+40,lat:-70,k:'temple'},{d:sd(17)+30,lat:80,k:'temple'});
 const roadX=d=>70*Math.sin(d/430)+34*Math.sin(d/170+1);
 const TUN=[zStart(2)+20,zStart(3)-10];
-const ACT=8;let cam=sd(ACT)-80,vel=0,sel=ACT;
+const ACT=8;let cam=sd(ACT)-80,vel=0,sel=ACT,marche=0,camAv=0;
 function mix(a,b,t){return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t]}
 function draw(){const img=g.createImageData(W,H),px=img.data,z0=ZN[zoneAt(cam+120)][0],P0=PAL[z0],rx0=roadX(cam);
  // ciel
@@ -96,21 +104,27 @@ function draw(){const img=g.createImageData(W,H),px=img.data,z0=ZN[zoneAt(cam+12
    g.strokeStyle='#2a2430';g.lineWidth=Math.max(1,2*E.s);g.beginPath();trou(E);g.stroke()}}
  // objets + étapes, du plus loin au plus près
  const L=[];for(const o of OBJ)if(o.d>cam+3&&o.d<cam+FAR)L.push(o);for(let n=1;n<=20;n++){const d=sd(n);if(d>cam+3&&d<cam+FAR)L.push({d,n})}
- L.sort((a,b)=>b.d-a.d);
+ L.sort((a,b)=>b.d-a.d);LAST=L;
  for(const o of L){const dz=o.d-cam,s=F/dz,cx=W/2+(roadX(o.d)-rx0)*s,yg=HZ+CAMH*F/dz,fo=Math.min(.75,dz/FAR*1.1);
-  if(o.n){const r=Math.max(2,(o.n%5===0?13:10)*s),done=o.n<ACT,cur=o.n===ACT,lock=o.n>10,yc=yg-r*1.1;
-   g.globalAlpha=1-fo*.8;g.fillStyle='#00000040';g.beginPath();g.ellipse(cx+r*.2,yg,r*1.1,r*.4,0,0,7);g.fill();
-   g.fillStyle='#2a1a10';g.beginPath();g.arc(cx,yc,r+1,0,7);g.fill();
-   g.fillStyle=done?'#e9b33c':cur?'#3f9ae6':o.n%5===0?'#e0574a':lock?'#c9c2d6':'#fffaf2';g.beginPath();g.arc(cx,yc,r,0,7);g.fill();
-   g.fillStyle='#ffffff80';g.beginPath();g.arc(cx-r*.35,yc-r*.4,r*.28,0,7);g.fill();
-   if(r>4){g.fillStyle=cur||o.n%5===0?'#fff':done?'#6b3e00':'#5a4636';g.font=`800 ${Math.round(r*1.1)}px Figtree`;g.textAlign='center';g.textBaseline='middle';g.fillText(o.n,cx,yc+r*.08)}
-   if(o.n===sel&&r>3){g.strokeStyle='#fff';g.lineWidth=Math.max(1,r*.18);g.beginPath();g.arc(cx,yc,r+2.5*Math.max(.6,s*1.5),0,7);g.stroke()}
-   o.sx=cx;o.sy=yc;o.sr=r;g.globalAlpha=1;continue}
+  if(o.n){const n=o.n,done=n<ACT,lock=n>10,boss=n%5===0;
+   if(done){const h=22*s;g.globalAlpha=1-fo*.8;g.fillStyle='#5a3a22';g.fillRect(cx-.5*Math.max(1,s),yg-h,Math.max(1,s*1.2),h);g.fillStyle='#3fae4a';g.beginPath();g.moveTo(cx,yg-h);g.lineTo(cx+10*s,yg-h+3.5*s);g.lineTo(cx,yg-h+7*s);g.fill();g.fillStyle='#e9b33c';g.beginPath();g.arc(cx+3.5*s,yg-h+3.5*s,1.4*s,0,7);g.fill();g.globalAlpha=1;o.sx=cx;o.sy=yg-h/2;o.sr=6*s;continue}
+   const mo=MONSTRE[n],sh=SH&&SH[mo==='harpie'?'harpie':mo+'_normal'],im=IMG[mo];o.sx=cx;o.sy=yg-14*s;o.sr=12*s;
+   g.globalAlpha=(1-fo*.8)*(lock?.5:1);g.fillStyle='#00000040';g.beginPath();g.ellipse(cx,yg,14*s*(boss?1.4:1),4*s,0,0,7);g.fill();
+   if(sh&&im&&im.complete){const[fw,fh]=sh.cadre,cols=Math.max(...sh.images),k=(n===ACT||n===sel)?Math.floor(performance.now()/180)%sh.images[0]:0,pad=mo==='harpie'?0:10,
+    H2=(boss?44:30)*s*fh/(fh-pad),W2=H2*fw/fh,sw=im.width/cols;g.drawImage(im,k*sw,0,sw,im.height/(mo==='harpie'?1:3),Math.round(cx-W2/2),Math.round(yg-H2+(mo==='harpie'?-6*s:2*s)),Math.max(1,Math.round(W2)),Math.max(1,Math.round(H2)));o.sy=yg-H2/2;o.sr=W2/3}
+   if(lock&&s>.25){g.fillStyle='#ffcf3a';g.fillRect(cx+8*s,yg-30*s,5*s,4*s);g.strokeStyle='#ffcf3a';g.lineWidth=Math.max(.6,s*.8);g.beginPath();g.arc(cx+10.5*s,yg-30*s,1.8*s,Math.PI,0);g.stroke()}
+   if(n===sel&&s>.2){g.strokeStyle='#ffffff';g.lineWidth=Math.max(1,s*.9);g.beginPath();g.ellipse(cx,yg,16*s*(boss?1.4:1),5*s,0,0,7);g.stroke()}
+   g.globalAlpha=1;continue}
   const m=SP[o.k];if(!m||!sheet.complete)continue;const h=HW[o.k]*s,w=h*m[2]/m[3],x=cx+o.lat*s-w/2,y=o.k==='nuage'?yg-h-30*s:yg-h;
   if(x>W+20||x+w<-20)continue;g.globalAlpha=1-fo*.85;g.drawImage(sheet,m[0],m[1],m[2],m[3],Math.round(x),Math.round(y),Math.max(1,Math.round(w)),Math.max(1,Math.round(h)));g.globalAlpha=1}
  // héros
- if(hero.complete){const bob=Math.abs(Math.sin(cam/9))*(Math.abs(vel)>.3?2:0);g.drawImage(hero,16,0,16,26,W/2-12,H-46-bob,24,39)}
- const zn=ZN[zoneAt(cam+90)][1],el=document.getElementById('zone');if(el.textContent!==zn)el.textContent=zn}
+ if(hero.complete){const f=Math.abs(vel)>.15||drag?.m?Math.floor(marche/7)%4:0;g.drawImage(hero,f*24,24*0+36,24,36,W/2-12,H-42,24,36)}
+ const zn=ZN[zoneAt(cam+90)][1],el=document.getElementById('zone');if(el.textContent!==zn)el.textContent=zn;
+ marche+=Math.abs(cam-camAv);camAv=cam;
+ /* étiquette au-dessus de l'étape choisie */
+ const et=document.getElementById('etq'),o=L.find(x=>x.n===sel);
+ if(o&&o.sx!=null&&sel>=ACT){const r=cv.getBoundingClientRect(),k=r.width/W,st=statsM(sel);et.style.opacity=1;et.style.left=o.sx*k+'px';et.style.top=(o.sy-o.sr*1.6)*k+'px';
+  et.innerHTML=`<b>Étape ${sel}${st.boss?' · Boss':''} · ${NOMM[MONSTRE[sel]]}</b>Force <i>${st.force}</i> · niv. conseillé <i>${st.conseil}</i>`}else et.style.opacity=0}
 // interactions
 const vue=document.getElementById('vue');let drag=null;
 const clamp=v=>Math.max(0,Math.min(FIN-160,v));
@@ -121,11 +135,10 @@ vue.addEventListener('wheel',e=>{e.preventDefault();vel+=e.deltaY*.02;loop()},{p
 document.getElementById('av').onclick=()=>{vel+=9;loop()};document.getElementById('re').onclick=()=>{vel-=9;loop()};
 function choisir(x,y){let best=null;for(let n=1;n<=20;n++){const o=L2[n];if(o&&Math.hypot(x-o.sx,y-o.sy)<Math.max(8,o.sr+4))best=n}if(!best)return;sel=best;
  const z=ZN.find(z=>best>=z[2]&&best<=z[3])[1];document.getElementById('carte').innerHTML=`<h3>Étape ${best}${best%5===0?' · Boss':''}</h3><div class="mute">${z} · ${best<ACT?'Terminée':best===ACT?'Étape actuelle':best>10?'Verrouillée':'À venir'}</div>`;loop()}
-let L2={};const draw0=draw;
+let L2={},LAST=[];const draw0=draw;
 let raf=null;function loop(){if(raf)return;raf=requestAnimationFrame(t=>{raf=null;if(!drag){cam=clamp(cam+vel);vel*=.9;if(Math.abs(vel)<.05)vel=0}draw0();L2={};
- // mémorise les positions écran des étapes pour le toucher
- for(let n=1;n<=20;n++){const d=sd(n),dz=d-cam;if(dz>3&&dz<FAR){const s=F/dz,cx=W/2+(roadX(d)-roadX(cam))*s,yg=HZ+CAMH*F/dz,r=Math.max(2,(n%5===0?13:10)*s);L2[n]={sx:cx,sy:yg-r*1.1,sr:r}}}
- if(vel!==0)loop()})}
+ for(const o of LAST)if(o.n&&o.sx!=null)L2[o.n]={sx:o.sx,sy:o.sy,sr:Math.max(o.sr,6)};
+ if(vel!==0||SH)loop()})}
 sheet.onload=hero.onload=loop;loop();
 </script>
 </body>

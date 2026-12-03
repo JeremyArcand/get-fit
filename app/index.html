@@ -99,6 +99,18 @@ dialog.duel::backdrop{background:#000a}
 [data-ph=victoire] .harpy{opacity:0;transform:translate(26px,80px)}
 [data-ph=griffe] .harpy{transform:translate(-110px,44px)}
 [data-ph=recul] .hero{transform:translateX(-16px);filter:brightness(1.8)}
+.pvs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:6px}
+.pv{font:700 12px Figtree,sans-serif;color:var(--ink)}.pv .nm{display:flex;justify-content:space-between;gap:6px}.pv .nm b{font:800 13px Cinzel,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pv .jauge{height:12px;border:2px solid #1b1410;border-radius:6px;background:#3a2a22;overflow:hidden;margin-top:2px}.pv .jauge i{display:block;height:100%;background:linear-gradient(#7ed957,#3fae4a);transition:width .35s}
+.pv.mon .jauge i{background:linear-gradient(#ff7a5a,#d8442c)}
+.actions{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.actions button{min-height:52px;padding:6px 4px;font:800 14px Figtree,sans-serif;border:2px solid #1b1410;border-radius:12px;background:#fffaf2;color:#1b1410;box-shadow:2px 2px 0 #1b1410;cursor:pointer}
+.actions button small{display:block;font:600 11px Figtree,sans-serif;color:#6b5a48}.actions button:disabled{opacity:.45;cursor:default;box-shadow:none}
+.actions .atk{background:#c4623a;color:#fff}.actions .atk small{color:#ffe2d2}
+.degat{position:absolute;z-index:5;font:800 22px Silkscreen,monospace;color:#fff;text-shadow:2px 2px 0 #1b1410,-1px -1px 0 #1b1410;pointer-events:none;animation:degat .9s ease-out forwards}
+.degat.crit{color:#ffcf3a;font-size:28px}.degat.soin{color:#7ed957}
+@keyframes degat{from{translate:0 0;opacity:1}to{translate:0 -46px;opacity:0}}
+[data-ph=garde] .hero{filter:drop-shadow(0 0 6px #7fd6ff) brightness(1.1)}
+.charge .ennemi,.charge .harpy{filter:drop-shadow(0 0 6px #ff5a1f)}
 [data-ph=retraite] .hero{transform:translateX(-220px);transition-duration:.8s}
 /* ennemi générique : planche sheets.json, ligne 0 repos, 1 attaque, 2 coup reçu ; il regarde vers la gauche */
 .ennemi{position:absolute;background-repeat:no-repeat;transition:transform .2s ease-in,opacity .6s .3s}
@@ -466,7 +478,7 @@ function vCreateur(c){if(!createur())return'';const k=S.cr||{},num=(id,lab,min,m
  <div class="t12" style="margin:2px 0 8px">Tout est débloqué, or et énergie infinis. Laisse une case vide pour revenir au calcul normal.</div>
  <div class="crg">${num('hero','Niveau du héros',1,60,k.hero)}${num('forge','Forge',1,10,k.forge)}${num('stade','Stade',1,10,k.stade)}${num('agora','Agora',1,10,k.agora)}</div>
  <label class="crl" style="margin-top:8px"><span>Ennemi forcé sur la carte</span><select data-cr="ennemi"><option value="">Selon l'étape</option>${ens.map(e=>`<option value="${e}" ${k.ennemi===e?'selected':''}>${e.replace('_',' · ')}</option>`).join('')}</select></label>
- <div class="row" style="gap:8px;margin-top:10px"><button class="btn mini" data-crduel="1">Combat : victoire</button><button class="btn mini" data-crduel="0">Combat : défaite</button></div>
+ <div class="row" style="gap:8px;margin-top:10px"><button class="btn mini" data-crduel="1">Combat de test</button></div>
  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn mini" id="crObjets">+5 objets</button><button class="btn mini" id="crCarte">Toute la carte faite</button><button class="btn mini" id="crRaz">Remettre à zéro</button></div></div>`}
 function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=semCompletes();
  const bat=(ic,nom,b,txt,quoi)=>{const w=idleWarn(c,b,quoi);return`<div class="lig">${ui(ic,32)}<div style="flex:1"><div class="row sp"><b>${nom}</b><span style="font:12px Silkscreen,monospace">NIV ${b.l}${b.rec>b.l?` · RECORD ${b.rec}`:''}</span></div>${blocs(b.l-1,9,'#c4623a','#eadbc4',8,2)}<div class="t12" style="margin-top:3px">${txt}</div>${w?`<div class="t12 ko">${w}</div>`:''}</div></div>`};
@@ -652,6 +664,12 @@ async function versSuivi(){const cl=$('clouds'),w=$('world'),hc=$('heroCard');
  mode('suivi');cl.style.transition='opacity .35s';cl.style.opacity='0';
  await wait(360);busy=false}
 const zoneDe=n=>{const y=SAGA.nodes[n-1].y,r=SAGA.regions.find(r=>y>=r.y0&&y<r.y1);return ZONES.find(z=>z.id===r.id)};
+const VMULT={normal:1,veteran:1.3,corrompu:1.7,champion:2.2,shiny:1.5};
+const forceDe=x=>Math.round(x.pv/4+x.atk*2+x.def*2);
+function statsHeros(c){const t=totaux(),e=c.today.etat;return{pv:Math.round((100+10*c.hero+t.pv)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*c.hero+t.atk)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),def:5+c.hero+t.def}}
+function statsMonstre(n,e){const z=zoneDe(n),L=z.lvl+SAGA.nodes.filter(o=>o.n<n&&zoneDe(o.n).id===z.id).length,boss=SAGA.nodes[n-1].boss||donjon(n),
+ m=(VMULT[e?.v]??1)*(boss?1.4:1)*(e?.m==='mimic'?1.3:1),pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);
+ return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:L+(boss?2:1)}}
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
 const jouable=(c,n)=>createur()||n<=faites()+1&&zoneDe(n).req(c);
@@ -680,7 +698,7 @@ function drawSaga(g,c){
   if(e==='fait')[-6,0,6].forEach((dx,k)=>{const sy=y+r+3-(k===1?2:0);for(const[a,b]of[[0,-2],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[1,1],[0,-1]])R(x+dx+a,sy+b,1,1,'#ffe14d')});
   if(e==='verrou'){const lx=x+r-2,ly=y-r-2;R(lx+1,ly,5,1,'#2a1a10');R(lx+1,ly,1,3,'#2a1a10');R(lx+5,ly,1,3,'#2a1a10');R(lx,ly+3,7,6,'#ffcf3a');R(lx+3,ly+5,1,2,'#2a1a10')}}}
 function vEtape(c,n){const z=zoneDe(n),o=SAGA.nodes[n-1],e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n),p=Math.round(proba(c,z)*100);
- const msg=!open?`Verrou : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:`Danger niv. ${z.lvl} · ${p} % de victoire<br>${titreE(ennemiDe(n))}${donjon(n)?' · donjon':''}`;
+ const msg=!open?`Verrou : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:(()=>{const e=ennemiDe(n),m=statsMonstre(n,e),h=forceDe(statsHeros(c));return`${titreE(e)}${donjon(n)?' · donjon':''}<br>Force <b>${m.force}</b> · niveau conseillé <b>${m.conseil}</b> · ta force ${h}`})();
  return`<div class="row sp"><h3>Étape ${n}${o.boss||donjon(n)?' · Boss':''}</h3><span class="pill ${e==='fait'?'g':e==='actuelle'?'s':''}">${{fait:'Terminée',actuelle:'Actuelle',libre:'À venir',verrou:'Verrouillée'}[e]}</span></div><div class="row sp" style="margin-top:6px"><div><b>${z.nom}</b><div class="mute">${msg}</div></div>${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vCoffre(c,n){return`<div class="row sp"><h3>Coffre</h3><span class="pill s">Près de l'étape ${n}</span></div><div class="row sp" style="margin-top:6px"><div><b>${zoneDe(n).nom}</b><div class="mute">Qui sait ce qu'il contient ? Ouvrir coûte 20 énergie.</div></div><button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>Ouvrir</button></div>${c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vMap(c){if(!SAGA)return`<div class="card">${sagaErr?"La carte n'a pas pu se charger. Vérifie ta connexion (ou lance l'app avec un serveur local), puis recharge la page.":'Chargement de la carte…'}</div>`;
@@ -711,21 +729,43 @@ function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W0,H0]=m.cadre,z=[2,1.
    h.push(setTimeout(()=>{a.classList.add('secousse');h.push(setTimeout(()=>a.classList.remove('secousse'),260));impact?.()},(n-2)*FR[1]))},
   coup(){el.classList.remove('elan');jouer(2)},
   stop(){el.classList.remove('elan');a.classList.remove('secousse');jouer(0)}}}
-function duel(win,txt,e){
- const harpie=e.m==='harpie',d=document.createElement('dialog');d.className='duel';d.setAttribute('aria-label','Combat');
- d.innerHTML=`<div class="arena" data-ph="guet"><div class="hero"></div>${harpie?'<div class="harpy"></div>':''}</div><div class="row sp" style="margin-top:8px;min-height:48px"><b aria-live="polite" id="duelTxt">${e.m==='mimic'?"Le coffre s'ouvre… c'est un mimic !":titreE(e)+' attaque !'}</b><button class="btn" id="duelGo">Passer</button></div>`;
+/* Combat au tour par tour. fin(win) renvoie le texte de récompense. */
+function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
+ let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false;
+ d.className='duel';d.setAttribute('aria-label','Combat');
+ d.innerHTML=`<div class="pvs"><div class="pv"><div class="nm"><b>Toi · niv. ${c.hero}</b><span id="hpT"></span></div><div class="jauge"><i id="hpB"></i></div></div><div class="pv mon"><div class="nm"><b>${e.m==='mimic'?'Mimic':titreE(e)}</b><span id="mpT"></span></div><div class="jauge"><i id="mpB"></i></div></div></div>
+ <div class="arena" data-ph="guet"><div class="hero"></div>${harpie?'<div class="harpy"></div>':''}</div>
+ <div style="min-height:40px;margin-top:6px;font-size:14px" aria-live="polite" id="duelTxt">${e.m==='mimic'?"Le coffre s'ouvre… c'est un mimic !":titreE(e)+' se dresse devant toi.'}</div>
+ <div class="actions" id="acts"><button class="atk" data-a="atk">Attaquer<small>dégâts normaux</small></button><button data-a="garde">Garde<small>−60 % reçus, +PV</small></button><button data-a="fort">Coup puissant<small id="rch">×1,8</small></button></div>
+ <button class="lien" id="fuir">Fuir le combat</button>`;
  d.style.setProperty('--k',Math.min(1,(innerWidth-20)/390));document.body.append(d);
- const a=d.querySelector('.arena'),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,en=harpie?null:ennemi(a,e.nom,reduit);let fini=false,hs=[];
- const fin=()=>{hs.forEach(clearTimeout);fini=true;if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';d.querySelector('#duelTxt').textContent=txt;d.querySelector('#duelGo').textContent='Continuer'};
- d.querySelector('#duelGo').onclick=()=>fini?d.close():fin();
- d.addEventListener('close',()=>{hs.forEach(clearTimeout);d.remove();if(!fini)toast(txt);mapSel=null;render()});
- d.showModal();
- if(reduit)return fin();
- const ph=p=>()=>a.dataset.ph=p,seq=harpie?(win?[[900,'pique'],[1500,'attaque'],[1920,'touche'],[2500,fin]]:[[900,'esquive'],[1700,'griffe'],[2100,'recul'],[2500,fin]])
-  :win?[[800,()=>en.attaque(ph('recul'))],[1500,'guet'],[2100,'attaque'],[2520,()=>{a.dataset.ph='touche';en.coup()}],[3200,fin]]
-  :[[800,'esquive'],[1700,()=>{a.dataset.ph='guet';en.attaque(ph('recul'))}],[3000,fin]];
- const go=()=>{if(!fini&&d.open)hs=seq.map(([t,p])=>setTimeout(()=>typeof p==='function'?p():a.dataset.ph=p,t))};
- Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})})).then(go)}
+ const a=d.querySelector('.arena'),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,en=harpie?null:ennemi(a,e.nom,reduit),T=ms=>new Promise(r=>setTimeout(r,reduit?Math.min(ms,120):ms)),txt=t=>d.querySelector('#duelTxt').innerHTML=t;
+ const maj=()=>{d.querySelector('#hpB').style.width=Math.max(0,hp/H.pv*100)+'%';d.querySelector('#mpB').style.width=Math.max(0,mp/M.pv*100)+'%';d.querySelector('#hpT').textContent=`${Math.max(0,hp)}/${H.pv}`;d.querySelector('#mpT').textContent=`${Math.max(0,mp)}/${M.pv}`;
+  d.querySelectorAll('#acts button').forEach(x=>x.disabled=occupe||fini);const f=d.querySelector('[data-a=fort]');if(recharge>0){f.disabled=true;d.querySelector('#rch').textContent=`dans ${recharge} tour${recharge>1?'s':''}`}else d.querySelector('#rch').textContent='×1,8'};
+ const bulle=(v,x,y,cl)=>{const el=document.createElement('span');el.className='degat '+(cl||'');el.textContent=v;el.style.left=x+'px';el.style.top=y+'px';a.append(el);setTimeout(()=>el.remove(),950)};
+ const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
+ const finir=async win=>{fini=true;maj();await T(400);if(en)en.stop();a.dataset.ph=win?'victoire':'retraite';const t=fin(win);txt(`<b>${win?'Victoire !':'Défaite…'}</b> ${t}`);
+  d.querySelector('#acts').innerHTML='<button class="atk" style="grid-column:1/-1" data-a="ok">Continuer</button>';d.querySelector('#fuir').remove()};
+ const annonce=()=>{charge=tour%3===2;a.classList.toggle('charge',charge);if(charge)txt(`${e.m==='mimic'?'Le mimic':titreE(e)} prépare une attaque puissante… <b>Garde-toi !</b>`)};
+ async function agir(k){if(occupe||fini)return;if(k==='ok')return d.close();occupe=true;maj();tour++;let garde=false;
+  if(k==='garde'){garde=true;a.dataset.ph='garde';const soin=Math.round(H.pv*.06);hp=Math.min(H.pv,hp+soin);bulle('+'+soin,90,150,'soin');txt('Tu lèves ton bouclier.');maj();await T(500)}
+  else{const fort=k==='fort';if(fort)recharge=3;const r=coup(H.atk,M.def,fort?1.8:1);a.dataset.ph='attaque';await T(450);if(harpie)a.dataset.ph='touche';else en.coup();
+   mp-=r.v;bulle((r.crit?'CRIT ':'')+r.v,harpie?260:270,90,r.crit?'crit':'');txt(fort?`Coup puissant ! −${r.v} PV`:`Tu frappes : −${r.v} PV`);maj();await T(550);a.dataset.ph='guet';if(mp<=0)return finir(true)}
+  await T(350);
+  /* riposte du monstre */
+  const r=coup(M.atk,H.def,charge?1.6:1),v=Math.max(1,Math.round(r.v*(garde?.4:1)));
+  await new Promise(ok=>{if(harpie){a.dataset.ph='griffe';setTimeout(()=>{a.dataset.ph='recul';ok()},reduit?60:400)}else en.attaque(()=>{a.dataset.ph='recul';ok()})});
+  hp-=v;bulle((r.crit?'CRIT ':'')+v,110,140,r.crit?'crit':'');txt(`${charge?'Attaque puissante ! ':''}${e.m==='mimic'?'Le mimic':titreE(e)} te touche : −${v} PV${garde?' (bloqué en partie)':''}`);maj();await T(500);a.dataset.ph=garde?'guet':'guet';
+  if(hp<=0)return finir(false);
+  if(recharge>0)recharge--;charge=false;annonce();occupe=false;maj()}
+ d.querySelector('#acts').addEventListener('click',ev=>{const b=ev.target.closest('button');if(b)agir(b.dataset.a)});
+ d.querySelector('#fuir').onclick=()=>{if(!fini&&!occupe)finir(false)};
+ d.addEventListener('cancel',ev=>{if(!fini)ev.preventDefault()});
+ d.addEventListener('close',()=>{d.remove();mapSel=null;render()});
+ d.showModal();maj();annonce();
+ Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
+/* compatibilité : ancien appel (mode créateur) */
+function duel(win,txt,e){combat(e,Math.min(SAGA?.nodes.length||20,faites()+1),()=>txt)}
 function vCarte(c){const k=butinDispo(c);
  return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
@@ -769,7 +809,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const ups=[['forge','Forge'],['stade','Stade'],['agora','Agora']].filter(([k])=>c[k]>before[k]).map(([,n])=>n);
   toast(c.hero>before.hero?`Niveau ${c.hero} atteint !`:ups.length?`${ups.join(', ')} monte d'un niveau`:`+${c.today.xp} XP`);return}
  if(b.id==='sim14'){const before=compute();for(let k=0;k<14;k++)advance('repos',74);save();const c=render();toast(`14 jours de repos : Forge ${before.forge}→${c.forge}, Stade ${before.stade}→${c.stade}`);return}
- if(b.dataset.crduel){const n=Math.min(SAGA?.nodes.length||20,faites()+1),e=ennemiDe(n,false),w=b.dataset.crduel==='1';return duel(w,w?'Victoire de test':'Défaite de test',e)}
+ if(b.dataset.crduel){const n=Math.min(SAGA?.nodes.length||20,faites()+1),e=ennemiDe(n,false);return combat(e,n,w=>w?'Combat de test gagné (sans récompense).':'Combat de test perdu.')}
  if(b.id==='crObjets'){const c=compute();for(let i=0;i<5;i++)tirerObjet(c,'de test');save();render();return toast('5 objets ajoutés à l\'inventaire')}
  if(b.id==='crCarte'){S.saga=SAGA?.nodes.length||20;save();render();return toast('Toute la carte est faite')}
  if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}
@@ -786,15 +826,14 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.coffre){document.querySelectorAll('.nd').forEach(x=>x.setAttribute('aria-pressed',false));document.getElementById('etape').innerHTML=vCoffre(compute(),+b.dataset.coffre);return}
  if(b.dataset.q||b.dataset.mimic){const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
   const e=mim?{nom:SHEETS.planches.mimic_ouvert?'mimic_ouvert':'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150);
-  const q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);
-  if(mim){if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c)+'-'+n);save();duel(true,`Mimic vaincu ! Le coffre était plein : +${gold} or`,e)}
-   else{save();duel(false,'Le mimic garde son trésor… reviens plus fort.',e)}return}
-  if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;let txt=`Victoire ! +${gold} or`;const dore=e.v==='shiny';
-   if(dore||butinDispo(c)>0){let r=Math.random()*100*(1-c.agora*.03)*(1-.05*tal('athena')),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
-    const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],o={id:++S.seq,s:e,n:SLOTS[e][0]+' '+z.de,r:k,p:0};S.inv.push(o);if(dore)q.shiny=true;else q.loot=true;txt+=` · ${o.n} (${RAR[k][0]})${dore?', offert par l\'ennemi doré':''}`}
-   else txt+=' · pas de butin sans nouvelle séance';
-   S.saga=Math.max(faites(),n);save();duel(true,txt,e)}
-  else{save();duel(false,'Retraite… le héros reviendra plus fort.',e)}return}});
+  const q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);save();
+  combat(e,n,win=>{const c2=compute();if(!win){save();return mim?'Le mimic garde son trésor… reviens plus fort.':'Le héros battra en retraite et reviendra plus fort.'}
+   q.win=true;
+   if(mim){const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);save();return`Le coffre était plein : +${gold} or`}
+   const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;let t=`+${gold} or`;const dore=e.v==='shiny';
+   if(dore||butinDispo(c2)>0){const o=tirerObjet(c2,z.de);if(dore)q.shiny=true;else q.loot=true;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
+   else t+=' · pas de butin sans nouvelle séance';
+   S.saga=Math.max(faites(),n);save();return t});return}});
 document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElementById('mErr').textContent=''});
 document.addEventListener('change',ev=>{const k=ev.target.dataset?.cr;if(!k||!createur())return;S.cr??={};const v=ev.target.value;
  if(k==='ennemi')S.cr.ennemi=v||null;else{const n=parseInt(v);S.cr[k]=n?Math.max(+ev.target.min,Math.min(+ev.target.max,n)):null}save();render();toast('Réglage appliqué')});
