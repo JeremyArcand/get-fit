@@ -132,7 +132,30 @@ body.aventure .app{display:none}
 .adv,.clouds{position:fixed;inset:0;max-width:440px;margin:0 auto;overflow:hidden}
 .adv{visibility:hidden;z-index:5;background:linear-gradient(#bfe3ff 0 55%,#c99e6a 55%)}
 .adv.show{visibility:visible}
-.world{position:absolute;inset:0;transform-origin:50% 62%;display:flex;justify-content:center;align-items:center;padding:70px 0 180px;background:linear-gradient(#f6d6a2 0 50%,#be9664 50%)}
+.world{position:absolute;inset:0;transform-origin:50% 45%;background:linear-gradient(#78c2f0,#bfe3ff 55%,#fde7c4)}
+.pan{position:absolute;inset:0;overflow:auto;scrollbar-width:none;cursor:grab;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.pan::-webkit-scrollbar{display:none}
+.pan.drag{cursor:grabbing}
+.ile{position:relative;width:920px;height:960px}
+.ile .ciel{position:absolute;image-rendering:pixelated;opacity:.85;pointer-events:none;animation:derive linear infinite}
+@keyframes derive{from{transform:translateX(-420px)}to{transform:translateX(1000px)}}
+.sol{position:absolute;left:120px;top:110px;width:680px;height:600px;background:url(assets/ile/ile.png) 0 0/680px 600px;image-rendering:pixelated;animation:flotte 6s ease-in-out infinite}
+@keyframes flotte{50%{transform:translateY(-7px)}}
+.sol>*{position:absolute}
+.sol img,.sol .hfig{image-rendering:pixelated;display:block;-webkit-user-drag:none}
+.bat{padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bat:focus-visible{outline:3px solid #fff;outline-offset:4px;border-radius:6px}
+.bat:active img{filter:brightness(1.12)}
+.plaque{position:absolute;left:50%;top:calc(100% - 6px);translate:-50% 0;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:4px;padding:1px 7px;font:12px/1.3 Figtree,sans-serif;white-space:nowrap;text-align:center;pointer-events:none}
+.plaque b{display:block;font:800 12px Cinzel,serif}
+.hfig{width:96px;height:128px;background:url(assets/ile/heros.png) 0 0/288px 128px;pointer-events:none}
+.hint{position:absolute;left:50%;top:76px;translate:-50% 0;background:#1b1410cc;color:#fff;border-radius:999px;padding:4px 12px;font:600 12px Figtree,sans-serif;pointer-events:none;transition:opacity .6s;z-index:1}
+@media (prefers-reduced-motion:reduce){.sol,.ile .ciel{animation:none}}
+.defi{padding:10px 0;border-top:1px solid #1b141022}
+.defi:first-of-type{border-top:0}
+.tal{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #1b141022}
+.rangs{display:flex;gap:3px;margin-top:3px}.rangs i{width:14px;height:6px;border-radius:2px;background:#e1cfb6}.rangs i.on{background:#c4623a}
+.btn.mini{padding:6px 10px;font-size:13px;min-height:36px}
 .advView{position:absolute;inset:0;overflow:auto;padding:84px 14px 90px;background:var(--bg)}
 .adv:not([data-tab=village]) .world,.adv:not([data-tab=village]) .heroCard,.adv[data-tab=village] .advView{display:none}
 .hud{position:absolute;left:0;right:0;top:0;padding:14px 12px 10px;display:flex;justify-content:space-between;align-items:center}
@@ -267,8 +290,8 @@ function compute(){
  const D=S.days,n=D.length;let xp=0,lvl=1,bank=0,rhr=68,fs=0,energy=60,compl=0;const F=Bld(),St=Bld(),A=Bld(),rh=[],log=[];
  for(let i=0;i<n;i++){const d=D[i],prev=i?D[i-1].sleep:75;
   d.etat=prev>=80?'Reposé':prev<60?'Fatigué':'Normal';
-  const cap=100+20*St.l;let g=0;
-  if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25;g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40))}}
+  const cap=100+20*St.l+10*tal('phidippides');let g=0;
+  if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25;g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
   else bank=Math.min(bank+40,120);
   if(d.etat==='Fatigué')energy=Math.max(0,energy-10);
   g+=Math.min(d.steps,12000)/1000*3;d.xp=Math.round(g);xp+=g;
@@ -283,7 +306,7 @@ function compute(){
   if(i%7===6&&D.slice(i-6,i+1).filter(x=>x.acts.length).length>=4)compl++;
   stepB(A,i,1+Math.min(9,Math.floor(Math.sqrt(compl*2))),d.acts.length>0)}
  const today=D[n-1];
- return{hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l,forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68}}
+ return{hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l+10*tal('phidippides'),forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68}}
 const dateOf=i=>{const t=new Date();t.setHours(12);t.setDate(t.getDate()-(HIST-1)+i);return t};
 const fmt=d=>d.toLocaleDateString('fr-CA',{weekday:'long',day:'numeric',month:'long'});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -365,17 +388,71 @@ function idleWarn(c,b,what){const idle=c.n-1-b.last;return idle>=7?`${idle} jour
 function semCompletes(){let k=0;for(let i=6;i<S.days.length;i+=7)if(S.days.slice(i-6,i+1).filter(d=>d.acts.length).length>=4)k++;return k}
 const muscu28=()=>S.days.slice(-28).filter(d=>d.acts.some(a=>a.t==='muscu')).length;
 const rang=c=>c.hero>=15?'Légendaire':c.hero>=5?'Hoplite':'Recrue';
-function vScene(c){const sg=Math.round(c.today.rhrAvg-c.rhr0),k=semCompletes(),lab=(id,pos,nom,txt)=>`<button class="lab" data-bat="${id}" style="${pos}"><b>${nom}</b>${txt}</button>`;
- return`<div class="scene">${DECO.filter(d=>S.deco.includes(d[0])).map(d=>d[3].map(p=>`<img class="deco" src="assets/deco/${d[0]}.png" alt="${esc(d[1])}" style="${p};width:${d[4]}%">`).join('')).join('')}
- ${lab('temple','left:50%;bottom:81.5%;translate:-50%',`Temple · ${c.today.etat}`,`Sommeil ${S.days[c.n-2]?.sleep??'—'}`)}
- ${lab('forge','left:1%;bottom:56.5%',`Forge niv. ${c.forge}`,`${muscu28()} muscu / 28 j`)}
- ${lab('stade','right:1%;top:79%',`Stade niv. ${c.stade}`,`FC repos ${Math.round(c.today.rhrAvg)} bpm, ${signe(sg)}`)}
- ${lab('agora','left:38.5%;bottom:1%',`Agora niv. ${c.agora}`,`${k} sem. complète${k>=2?'s':''}`)}</div>`}
-function ficheBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrAvg-c.rhr0,k=semCompletes();
- fiche({forge:()=>bCard('Forge','Force · régularité de la musculation',c.F,`${muscu28()} séances de muscu sur 28 jours`,idleWarn(c,c.F,'muscu')),
- stade:()=>bCard('Stade','Endurance · FC au repos et cardio',c.St,`FC au repos ${dec(c.today.rhrAvg)} bpm (${signe(dr,1)} depuis le départ)`,idleWarn(c,c.St,'cardio')),
- agora:()=>bCard('Agora','Discipline · semaines complètes',c.A,`${k} sem. complète${k>=2?'s':''} · objectif : 4 séances par semaine`,idleWarn(c,c.A,'séance')),
- temple:()=>`<div class="card"><div class="row sp"><h3>Temple</h3><span class="pill">${c.today.etat}</span></div><div class="mute">Récupération · score de sommeil, 14 dernières nuits</div><div class="sleep">${last.map(d=>`<i style="height:${d.sleep*.46}px;background:${d.sleep>=80?'var(--good)':d.sleep<60?'var(--bad)':'var(--clay2)'}" title="Score ${d.sleep}"></i>`).join('')}</div></div>`}[id]()+'<button class="lien" id="mFerme">Fermer</button>',id)}
+/* Village : île flottante qu'on glisse ; chaque bâtiment ouvre sa fiche. Coordonnées en px de l'île (×2 de la planche). */
+const BATS=[['temple','Temple',276,44,128,112],['bibliotheque','Bibliothèque',92,88,132,120],['colisee','Colisée',464,66,172,120],['forge','Forge',40,200,128,128],['stade','Stade',500,236,144,96],['agora','Agora',220,292,144,100]];
+const DECO_ILE={colonne:[[304,148],[376,148]],statue:[[236,128]],fontaine:[[300,210]]};
+let panXY=null;
+function plaqueBat(id,c){const k=semCompletes();return{temple:`${c.today.etat}`,forge:`Niv. ${c.forge}`,stade:`Niv. ${c.stade}`,agora:`Niv. ${c.agora}`,colisee:(()=>{const d=defisSemaine(c),f=d.filter(x=>x.fait).length;return`${f}/3 défis`})(),bibliotheque:ptsTal(c)?`${ptsTal(c)} point${ptsTal(c)>1?'s':''} à placer`:'Talents'}[id]}
+function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id;
+ return`<div class="pan" id="pan"><div class="ile">
+ ${[[40,90,'nuage1',38],[240,10,'nuage2',52],[620,60,'nuage3',44],[80,780,'nuage2',60],[500,820,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:200px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
+ <div class="sol">
+ ${DECO.filter(d=>S.deco.includes(d[0])).map(d=>DECO_ILE[d[0]].map(([x,y])=>`<img src="assets/deco/${d[0]}.png" alt="${esc(d[1])}" style="left:${x}px;top:${y}px;width:${{colonne:28,statue:44,fontaine:76}[d[0]]}px">`).join('')).join('')}
+ ${BATS.map(([id,nom,x,y,w,h])=>`<button class="bat" data-bat="${id}" style="left:${x}px;top:${y}px;width:${w}px" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${w}" height="${h}"><span class="plaque"><b>${nom}</b>${plaqueBat(id,c)}</span></button>`).join('')}
+ <div class="hfig" role="img" aria-label="Ton héros" style="left:404px;top:150px;background-position-x:${-96*f}px"></div>
+ </div></div></div>${S.vuIle?'':'<div class="hint" id="hint">Glisse pour explorer ton île</div>'}`}
+function initIle(){const p=$('pan');if(!p)return;
+ if(panXY){p.scrollLeft=panXY[0];p.scrollTop=panXY[1]}else{p.scrollLeft=460-p.clientWidth/2;p.scrollTop=Math.max(0,400-(p.clientHeight-170)/2)}
+ const x0=p.scrollLeft,y0=p.scrollTop;p.addEventListener('scroll',()=>{panXY=[p.scrollLeft,p.scrollTop];if(!S.vuIle&&Math.abs(p.scrollLeft-x0)+Math.abs(p.scrollTop-y0)>60){S.vuIle=1;save();const h=$('hint');if(h)h.style.opacity=0}},{passive:true});
+ p.addEventListener('dragstart',e=>e.preventDefault());p.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;glis={p,x:e.clientX,y:e.clientY,l:p.scrollLeft,t:p.scrollTop,m:0}})}
+let glis=null;
+addEventListener('pointermove',e=>{const d=glis;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){d.m=1;d.p.classList.add('drag')}if(d.m){d.p.scrollLeft=d.l-dx;d.p.scrollTop=d.t-dy}});
+['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{const d=glis;glis=null;if(!d)return;d.p.classList.remove('drag');if(d.m){d.p.dataset.glisse=1;setTimeout(()=>delete d.p.dataset.glisse,0)}}));
+/* --- Colisée : défis de la semaine, mesurés avec tes vraies données --- */
+const DEFIS=[
+ {id:'seances',t:'4 séances cette semaine',n:4,f:w=>w.filter(d=>d.acts.length).length,or:120},
+ {id:'muscu',t:'3 séances de musculation',n:3,f:w=>w.filter(d=>d.acts.some(a=>CAT[a.t]==='force')).length,or:100},
+ {id:'cardio',t:'2 séances de cardio',n:2,f:w=>w.filter(d=>d.acts.some(a=>CAT[a.t]==='cardio')).length,or:100},
+ {id:'minutes',t:'150 minutes actives',n:150,f:w=>w.reduce((s,d)=>s+d.acts.reduce((u,a)=>u+a.mins,0),0),or:120},
+ {id:'sommeil',t:'3 nuits avec un score de sommeil de 80 ou plus',n:3,f:w=>w.filter(d=>d.sleep>=80).length,or:80},
+ {id:'pas',t:'5 jours à 8 000 pas',n:5,f:w=>w.filter(d=>d.steps>=8000).length,or:80}];
+const semI=c=>Math.floor((c.n-1)/7);
+function defisSemaine(c){const k=semI(c),w=S.days.slice(k*7,c.n),pris=S.defis?.k===k?S.defis.pris:[];
+ return DEFIS.map((d,i)=>({d,o:rnd(k*101+i*7)})).sort((a,b)=>a.o-b.o).slice(0,3).map(({d})=>{const v=Math.min(d.n,d.f(w));return{...d,v,fait:v>=d.n,pris:pris.includes(d.id)}})}
+function tirerObjet(c,suffixe){let r=Math.random()*100*(1-c.agora*.03)*(1-.05*tal('athena')),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
+ const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],o={id:++S.seq,s:e,n:SLOTS[e][0]+' '+suffixe,r:k,p:0};S.inv.push(o);return o}
+/* --- Bibliothèque : talents. 1 point par niveau du héros ; chaque rang demande le bâtiment lié au niveau 2, 4 puis 6. --- */
+const TAL=[
+ {id:'heracles',b:'forge',nom:"Bras d'Héraclès",d:r=>`+${2*r} % de chances de victoire`},
+ {id:'forgeron',b:'forge',nom:'Maître forgeron',d:r=>`−${10*r} % sur le coût des améliorations`},
+ {id:'phidippides',b:'stade',nom:'Souffle de Phidippidès',d:r=>`+${10*r} énergie max`},
+ {id:'second',b:'stade',nom:'Second souffle',d:r=>`+${5*r} énergie par vraie séance`},
+ {id:'hermes',b:'agora',nom:"Bourse d'Hermès",d:r=>`+${10*r} % d'or par victoire`},
+ {id:'athena',b:'agora',nom:"Faveur d'Athéna",d:r=>`Butin plus rare (+${5*r} %)`}];
+const NOMB={forge:'Forge',stade:'Stade',agora:'Agora'};
+const tal=id=>(S.tal||{})[id]||0;
+const ptsTal=c=>Math.max(0,c.hero-1-Object.values(S.tal||{}).reduce((a,b)=>a+b,0));
+function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrAvg-c.rhr0,k=semCompletes(),btn=(attr,t,ok)=>`<button class="btn mini" ${attr} ${ok?'':'disabled'}>${t}</button>`;
+ return({forge:()=>{const max=Math.min(10,c.forge),L=[...S.inv].sort((a,b)=>porte(b)-porte(a)||b.r-a.r||b.p-a.p);
+  return bCard('Forge','Force · régularité de la musculation',c.F,`${muscu28()} séances de muscu sur 28 jours`,idleWarn(c,c.F,'muscu'))
+  +`<h3 style="margin-top:12px">Améliorer l'équipement</h3><div class="t12">Maximum +${max} : le niveau de la Forge. Tu as ${nb(S.gold)} or.</div>`
+  +(L.length?L.map(o=>`<div class="tal">${icObj(o.s,28)}<div style="flex:1"><b>${nomObj(o)}</b>${porte(o)?' <span class="pill g">porté</span>':''}<div class="t12">${txtStats(stats(o))}</div></div>${o.p>=max?'<span class="t12">max</span>':btn(`data-fp="${o.id}"`,`+1 · ${nb(coutPlus(o))} or`,S.gold>=coutPlus(o))}</div>`).join(''):'<div class="mute" style="margin-top:6px">Aucun objet. Gagne un combat après une vraie séance.</div>')},
+ stade:()=>bCard('Stade','Endurance · FC au repos et cardio',c.St,`FC au repos ${dec(c.today.rhrAvg)} bpm (${signe(dr,1)} depuis le départ)`,idleWarn(c,c.St,'cardio'))+`<div class="t13" style="margin-top:8px">Énergie max : <b>${c.cap}</b>. Chaque niveau du Stade ajoute 20 énergie.</div>`,
+ agora:()=>bCard('Agora','Discipline · semaines complètes',c.A,`${k} sem. complète${k>=2?'s':''} · objectif : 4 séances par semaine`,idleWarn(c,c.A,'séance'))
+  +`<h3 style="margin-top:12px">Marché</h3><div class="t12">Décorations pour ton île. Tu as ${nb(S.gold)} or.</div>`+DECO.map(d=>`<div class="tal"><img class="px" src="assets/deco/${d[0]}.png" alt="" height="36"><div style="flex:1"><b>${esc(d[1])}</b></div>${S.deco.includes(d[0])?'<span class="pill g">Sur l\'île</span>':btn(`data-deco="${d[0]}"`,`${nb(d[2])} or`,S.gold>=d[2])}</div>`).join(''),
+ temple:()=>`<div class="card"><div class="row sp"><h3>Temple</h3><span class="pill">${c.today.etat}</span></div><div class="mute">Récupération · score de sommeil, 14 dernières nuits</div><div class="sleep">${last.map(d=>`<i style="height:${d.sleep*.46}px;background:${d.sleep>=80?'var(--good)':d.sleep<60?'var(--bad)':'var(--clay2)'}" title="Score ${d.sleep}"></i>`).join('')}</div>
+  <div class="t13" style="margin-top:8px">${c.today.etat==='Reposé'?'Bien dormi : l\'XP des séances d\'aujourd\'hui compte ×1,25.':c.today.etat==='Fatigué'?'Nuit difficile : −10 énergie aujourd\'hui. Une bonne nuit efface tout.':'Nuit correcte : aucun effet aujourd\'hui. 80 ou plus au score de sommeil donne Reposé.'}</div></div>`,
+ colisee:()=>{const D=defisSemaine(c),reste=8-(c.n-semI(c)*7);
+  return`<div class="row sp"><h3>Colisée</h3><span class="pill">${D.filter(x=>x.fait).length}/3</span></div><div class="mute">Défis de la semaine, mesurés avec ta montre. Nouveaux défis dans ${reste} jour${reste>1?'s':''}.</div>`
+  +D.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px">${x.t}</b><span class="t12">${nb(x.v)} / ${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:6px"><span class="t12">+${x.or} or</span>${x.pris?'<span class="pill g">Réclamé</span>':btn(`data-defi="${x.id}"`,'Réclamer',x.fait)}</div></div>`).join('')
+  +`<div class="t12" style="margin-top:6px">Les 3 défis réclamés : un objet en prime.</div>`},
+ bibliotheque:()=>{const p=ptsTal(c);
+  return`<div class="row sp"><h3>Bibliothèque</h3><span class="pill ${p?'s':''}">${p} point${p>1?'s':''}</span></div><div class="mute">Un point de talent par niveau du héros. Chaque rang demande le bâtiment lié au niveau 2, 4 puis 6.</div>`
+  +TAL.map(t=>{const r=tal(t.id),need=2*(r+1),ok=r<3&&p>0&&c[t.b]>=need;
+   return`<div class="tal"><div style="flex:1"><b>${t.nom}</b><div class="t12">${r?t.d(r):t.d(1)+' au rang 1'}</div><div class="rangs">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div>${r<3&&c[t.b]<need?`<div class="t12">Rang ${r+1} : ${NOMB[t.b]} niv. ${need}</div>`:''}</div>${r>=3?'<span class="t12">max</span>':btn(`data-tal="${t.id}"`,'Apprendre',ok)}</div>`}).join('')
+  +(Object.keys(S.tal||{}).length?'<button class="lien" data-tal="reset">Réinitialiser les talents (gratuit)</button>':'')}}[id])()+'<button class="lien" id="mFerme">Fermer</button>'}
+function ficheBat(id){const d=fiche(contenuBat(id),BATS.find(x=>x[0]===id)[1]);d.dataset.bat=id;return d}
+function majFiche(b){const d=b.closest('dialog[data-bat]');render();if(d){const y=d.scrollTop;d.innerHTML=contenuBat(d.dataset.bat);d.scrollTop=y}}
 function fiche(html,nom){const d=document.createElement('dialog');d.className='fiche vase';d.setAttribute('aria-label',nom);d.innerHTML=html;d.addEventListener('close',()=>d.remove());document.body.append(d);d.showModal();return d}
 function vHeroCard(c){return`<img class="px" src="assets/icons/app-192.png" alt="Ton héros" width="56" height="56" style="border:2px solid #1b1410;border-radius:12px"><span style="flex:1;display:block"><span style="display:block;font:800 17px Cinzel,serif">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
 /* --- économie --- */
@@ -386,7 +463,7 @@ const stats=o=>Object.fromEntries(Object.entries(SLOTS[o.s][2]).map(([k,v])=>[k,
 const txtStats=t=>[['atk','attaque'],['def','défense'],['pv','PV']].filter(([k])=>t[k]).map(([k,l])=>`+${t[k]} ${l}`).join(', ');
 function totaux(){const t={atk:0,def:0,pv:0};for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[k,v]of Object.entries(stats(o)))t[k]+=v}return t}
 const bonusEq=()=>{const t=totaux();return(t.atk+t.def+t.pv/5)*.002};
-const coutPlus=o=>25*(o.p+1)*(o.r+1),coutFusion=o=>50*2**o.r,prixVente=o=>PRIX[o.r]+5*o.p;
+const coutPlus=o=>Math.round(25*(o.p+1)*(o.r+1)*(1-.1*tal('forgeron'))),coutFusion=o=>50*2**o.r,prixVente=o=>PRIX[o.r]+5*o.p;
 const semblables=o=>S.inv.filter(x=>x.n===o.n&&x.r===o.r&&!porte(x)).sort((a,b)=>a.p-b.p);
 /* Butin seulement après une vraie séance : une récompense par séance des 7 derniers jours. */
 const butinDispo=c=>Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.acts.length,0)-S.quests.filter(q=>q.loot&&q.day>=c.n-7).length);
@@ -398,7 +475,7 @@ function vHeros(c){const t=totaux(),f=c.hero>=15?2:c.hero>=5?1:0,gr={};
  return`<div class="card row"><div class="heroFig" style="background-position-x:${-154*f}px" role="img" aria-label="Héros ${rang(c)}"></div><div style="flex:1"><h3>${rang(c)}</h3><div class="mute">Niveau ${c.hero}</div><div class="stat" style="margin-top:8px;font-size:14px">Attaque <b style="display:inline;font-size:16px">+${t.atk}</b><br>Défense <b style="display:inline;font-size:16px">+${t.def}</b><br>PV <b style="display:inline;font-size:16px">+${t.pv}</b></div><div class="mute" style="margin-top:6px">Équipement : +${dec(bonusEq()*100)} % de victoire</div></div></div>
  <h2>Équipement porté</h2><div class="eq">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}">${icObj(k,32)}${nomObj(o)}${rar(o)}</button>`:`<div>${icObj(k,32)}${v[0]}<span class="mute" style="font-size:11px">vide</span></div>`}).join('')}</div>
  <h2>Inventaire</h2><div class="card">${L.length?L.map(g=>`<button class="it" data-obj="${g[0].id}">${icObj(g[0].s,32)}<span style="flex:1"><b>${nomObj(g[0])}</b>${g.length>1?` ×${g.length}`:''}<br><span class="mute">${txtStats(stats(g[0]))}</span></span>${rar(g[0])}</button>`).join(''):'<div class="mute">Aucun objet à ranger. Gagne un combat après une vraie séance.</div>'}</div>
- <h2>Décorations du village</h2><div class="card">${DECO.map(d=>`<div class="zone"><div class="row"><img class="px" src="assets/deco/${d[0]}.png" alt="" height="40"><div><b>${esc(d[1])}</b><div class="mute">Pour le plaisir des yeux</div></div></div>${S.deco.includes(d[0])?'<span class="pill g">Au village</span>':`<button class="btn" data-deco="${d[0]}" ${S.gold>=d[2]?'':'disabled'}>${nb(d[2])} or</button>`}</div>`).join('')}</div>`}
+ <div class="mute" style="margin-top:14px">Améliorer : à la Forge. Décorations : au marché de l'Agora.</div>`}
 function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(10,c.forge),sem=semblables(o),cp=coutPlus(o),cf=coutFusion(o),b=(a,t,ok,alt)=>`<button class="btnp ${alt?'alt':''}" data-act="${a}" data-id="${id}" ${ok?'':'disabled'}>${t}</button>`;
  const av=o.p>=max?`<div class="t12" style="margin-top:8px">Amélioration au maximum : ${max>=10?'+10':`Forge niv. ${c.forge}, donc +${max}. Ta musculation fait monter la Forge.`}</div>`:b('plus',`Améliorer à +${o.p+1} · ${nb(cp)} or`,S.gold>=cp,1);
  fiche(`<div class="tit">${icObj(o.s,32)}<div><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}</div></div><div class="t13" style="margin-top:6px">${txtStats(stats(o))} · tu as ${nb(S.gold)} or</div>
@@ -434,7 +511,7 @@ async function versSuivi(){const cl=$('clouds'),w=$('world'),hc=$('heroCard');
  mode('suivi');cl.style.transition='opacity .35s';cl.style.opacity='0';
  await wait(360);busy=false}
 const zoneDe=n=>{const y=SAGA.nodes[n-1].y,r=SAGA.regions.find(r=>y>=r.y0&&y<r.y1);return ZONES.find(z=>z.id===r.id)};
-const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()));
+const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
 const jouable=(c,n)=>n<=faites()+1&&zoneDe(n).req(c);
 const etatEtape=(c,n)=>n<=faites()?'fait':!zoneDe(n).req(c)?'verrou':n===faites()+1?'actuelle':'libre';
@@ -515,7 +592,7 @@ function render(){const c=compute(),t=onglet(),av=S.mode==='aventure';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
-  $('world').innerHTML=vScene(c);$('heroCard').innerHTML=vHeroCard(c);
+  if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
   $('advView').innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte')initMap(c)}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
@@ -527,10 +604,15 @@ function render(){const c=compute(),t=onglet(),av=S.mode==='aventure';
 function advance(choice,sleep){S.gold+=orPas(S.days[S.days.length-1]);const i=S.days.length,d=genDay(i,choice);d.sleep=sleep;S.days.push(d)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||busy)return;
  if(b.dataset.mode){if(b.dataset.mode!==S.mode)S.mode==='suivi'?versAventure():versSuivi();return}
- if(b.dataset.bat)return ficheBat(b.dataset.bat);
+ if(b.dataset.bat){if(b.closest('.pan')?.dataset.glisse)return;return ficheBat(b.dataset.bat)}
+ if(b.dataset.fp){const o=objet(+b.dataset.fp),c=compute();if(!o||S.gold<coutPlus(o)||o.p>=Math.min(10,c.forge))return;S.gold-=coutPlus(o);o.p++;save();majFiche(b);toast(`${o.n} +${o.p}`);return}
+ if(b.dataset.defi){const c=compute(),x=defisSemaine(c).find(x=>x.id===b.dataset.defi);if(!x||!x.fait||x.pris)return;const k=semI(c);if(S.defis?.k!==k)S.defis={k,pris:[]};S.defis.pris.push(x.id);S.gold+=x.or;let m=`Défi réussi : +${x.or} or`;
+  if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');m+=` · ${o.n} (${RAR[o.r][0]})`}save();majFiche(b);toast(m);return}
+ if(b.dataset.tal){const c=compute(),id=b.dataset.tal;if(id==='reset'){S.tal={};save();majFiche(b);toast('Talents réinitialisés');return}
+  const t=TAL.find(x=>x.id===id),r=tal(id);if(!t||r>=3||ptsTal(c)<1||c[t.b]<2*(r+1))return;(S.tal??={})[id]=r+1;save();majFiche(b);toast(`${t.nom} : rang ${r+1}`);return}
  if(b.dataset.obj)return ficheObjet(+b.dataset.obj);
  if(b.dataset.act)return agir(b);
- if(b.dataset.deco){const d=DECO.find(x=>x[0]===b.dataset.deco);if(S.gold<d[2]||S.deco.includes(d[0]))return;S.gold-=d[2];S.deco.push(d[0]);save();render();toast(`${d[1]} : au village !`);return}
+ if(b.dataset.deco){const d=DECO.find(x=>x[0]===b.dataset.deco);if(S.gold<d[2]||S.deco.includes(d[0]))return;S.gold-=d[2];S.deco.push(d[0]);save();majFiche(b);toast(`${d[1]} : sur ton île !`);return}
  if(b.dataset.per){per=b.dataset.per;render();return}
  if(b.dataset.filtre){filtre=b.dataset.filtre;tout=false;render();return}
  if(b.id==='histo'){tout=!tout;render();return}
@@ -551,10 +633,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.q||b.dataset.mimic){const mim=!!b.dataset.mimic,n=+(b.dataset.q||b.dataset.mimic),c=compute(),z=zoneDe(n);if(!jouable(c,n)||c.energy<20||mim&&!coffreIci(c,n))return;
   const e=mim?{nom:SHEETS.planches.mimic_ouvert?'mimic_ouvert':'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150);
   const q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);
-  if(mim){if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c)+'-'+n);save();duel(true,`Mimic vaincu ! Le coffre était plein : +${gold} or`,e)}
+  if(mim){if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c)+'-'+n);save();duel(true,`Mimic vaincu ! Le coffre était plein : +${gold} or`,e)}
    else{save();duel(false,'Le mimic garde son trésor… reviens plus fort.',e)}return}
-  if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4));S.gold+=gold;let txt=`Victoire ! +${gold} or`;const dore=e.v==='shiny';
-   if(dore||butinDispo(c)>0){let r=Math.random()*100*(1-c.agora*.03),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
+  if(Math.random()<proba(c,z)){q.win=true;const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;let txt=`Victoire ! +${gold} or`;const dore=e.v==='shiny';
+   if(dore||butinDispo(c)>0){let r=Math.random()*100*(1-c.agora*.03)*(1-.05*tal('athena')),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
     const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],o={id:++S.seq,s:e,n:SLOTS[e][0]+' '+z.de,r:k,p:0};S.inv.push(o);if(dore)q.shiny=true;else q.loot=true;txt+=` · ${o.n} (${RAR[k][0]})${dore?', offert par l\'ennemi doré':''}`}
    else txt+=' · pas de butin sans nouvelle séance';
    S.saga=Math.max(faites(),n);save();duel(true,txt,e)}
