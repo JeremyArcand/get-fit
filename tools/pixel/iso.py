@@ -1,8 +1,9 @@
 """Île flottante isométrique (tuiles 2:1) + bâtiments en volume. `python3 iso.py` → out/iso/ (+ positions.json)
 Projection : écran x = OX + (X - Y), y = OY + (X + Y)/2 - Z. Une tuile = 16 unités (losange 32×16)."""
-import os, math, random, json
+import os, sys, math, random, json
+OUT = sys.argv[1] if len(sys.argv) > 1 else 'out/iso3'
 from PIL import Image, ImageDraw
-os.makedirs('out/iso', exist_ok=True)
+os.makedirs(OUT, exist_ok=True)
 from sprites import P
 
 P.update({
@@ -25,9 +26,9 @@ P.update({
 })
 
 T = 16
-G = 15                    # grille 15×15
-OX, OY = G * T + 24, 40   # origine écran de la tuile (0,0)
-W, H = 2 * G * T + 48, int(2 * G * T * .6) + 360
+G = 27                    # grille 27×27
+OX, OY = G * T + 40, 40   # origine écran de la tuile (0,0)
+W, H = 2 * G * T + 80, int(2 * G * T * .6) + 420
 
 class C:
     def __init__(s, w=W, h=H):
@@ -74,7 +75,7 @@ def roof_y(s, x, y, z, w, d, rh, m, gable='marble'):
 def col(s, x, y, z, h, m='marble', r=1.5):
     bx(s, x - r, y - r, z, 2 * r, 2 * r, h, m)
 
-def outline(im, k='out'):
+def outline_im(im, k='out'):
     a = im.load(); w, h = im.size; add = []
     for y in range(h):
         for x in range(w):
@@ -102,14 +103,17 @@ def cylinder(s, cx, cy, z, r, h, left, right, top):
 # ---------------- île ----------------
 random.seed(11)
 CEN = (G - 1) / 2
+CW0 = CEN * T + T / 2            # centre monde
+def Rt(a): return 12.4 + .7 * math.sin(a * 3 + 1) + .4 * math.sin(a * 5) + .2 * math.sin(a * 8 + 2)   # rayon en tuiles
 def inside(i, j):
-    d = math.hypot(i - CEN, j - CEN)
-    a = math.atan2(j - CEN, i - CEN)
-    return d < 7.0 + .5 * math.sin(a * 3 + 1) + .35 * math.sin(a * 5)
+    d = math.hypot(i - CEN, j - CEN); a = math.atan2(j - CEN, i - CEN)
+    return d < Rt(a) - .55
 MASK = {(i, j) for i in range(G) for j in range(G) if inside(i, j)}
+def outline(z, k=1.0, n=160, wob=0):
+    return [pr(CW0 + Rt(a) * T * k * (1 + wob * math.sin(a * 7)) * math.cos(a), CW0 + Rt(a) * T * k * (1 + wob * math.sin(a * 7)) * math.sin(a), z) for a in [i * 2 * math.pi / n for i in range(n)]]
 
 SAND, WATER = set(), set()
-PLAZA = {(i, j) for i in (6, 7, 8) for j in (6, 7, 8)}
+PLAZA = {(i, j) for i in (12, 13, 14) for j in (12, 13, 14)}
 def chemin(a, b):
     (i, j), (k, l) = a, b
     while (i, j) != (k, l):
@@ -117,105 +121,159 @@ def chemin(a, b):
         if i != k: i += 1 if k > i else -1
         elif j != l: j += 1 if l > j else -1
     SAND.add((k, l))
-
-# bâtiments : (id, i0, j0, ni, nj, porte)
-BATS = {'temple': (4, 3, 3, 3, (5, 6)), 'bibliotheque': (2, 8, 3, 3, (5, 9)), 'colisee': (9, 3, 3, 3, (10, 6)),
-        'forge': (5, 11, 3, 3, (6, 10)), 'stade': (11, 7, 3, 3, (10, 8)), 'agora': (8, 10, 3, 3, (9, 9))}
-for k, (i0, j0, ni, nj, door) in BATS.items(): chemin((7, 7), door)
+BATS = {'temple': (11, 7, 3, 3, (12, 10)), 'bibliotheque': (6, 13, 3, 3, (9, 14)), 'colisee': (17, 6, 3, 3, (17, 9)),
+        'forge': (11, 18, 3, 3, (12, 17)), 'stade': (19, 12, 3, 3, (18, 13)), 'agora': (17, 17, 3, 3, (17, 16))}
+for k, (i0, j0, ni, nj, door) in BATS.items(): chemin((13, 13), door)
 SAND |= PLAZA
-WATER = {(12, 11), (13, 11), (12, 12)} & MASK
+WATER = set()
+POND = (21.0 * T, 19.6 * T, 1.9 * T, 1.3 * T)
+PONDT = {(i, j) for i in range(19, 24) for j in range(18, 22)}
 FOOT = {(i, j) for (i0, j0, ni, nj, _) in BATS.values() for i in range(i0, i0 + ni) for j in range(j0, j0 + nj)}
-
-def depth(i, j):
-    u = abs(i - j) / 10.5
-    return 14 + 112 * max(0, 1 - u) ** 1.6 + 9 * math.sin(i * 1.9 + j * 1.3) + 7 * math.sin(i * 3.7 - j * 2.1) + 6 * math.sin(i * 5.3 + j * 4.1)
-
-def face_band(s, pts_fn, z0, z1, k):
-    s.poly(pts_fn(z0, z1), k)
+NEAR = {(i + di, j + dj) for (i, j) in FOOT for di in (-1, 0, 1) for dj in (-1, 0, 1)} | PONDT
 
 def island():
     s = C()
-    # cône rocheux : couches empilées, de la pointe vers le haut
-    ccx = ccy = CEN * T + T / 2; NL = 64; Dm = 250
-    def Rr(a): return (7.0 + .5 * math.sin(a * 3 + 1) + .35 * math.sin(a * 5)) * T * .97
+    # cône + bord : couches empilées de la pointe jusqu'au gazon (contour lisse)
+    NL, Dm, RIM = 80, 320, 12
     for k in range(NL, -1, -1):
-        t = k / NL; z = -9 - Dm * t; sc = max(.015, (1 - t) ** .75 * (1 - .25 * t))
-        pts = []; mid = []; dark = []
-        for n in range(96):
-            a = n * 2 * math.pi / 96
-            r = Rr(a) * sc * (1 + .07 * math.sin(a * 7 + k * .9) + .05 * math.sin(a * 13 - k * 1.7))
-            p = pr(ccx + r * math.cos(a), ccy + r * math.sin(a), z); pts.append(p)
+        t = k / NL; z = -RIM - Dm * t; sc = max(.015, (1 - t) ** .75 * (1 - .25 * t))
+        pts, mid, dark = [], [], []
+        for n in range(120):
+            a = n * 2 * math.pi / 120
+            r = Rt(a) * T * sc * (1 + (.06 * math.sin(a * 7 + k * .9) + .05 * math.sin(a * 13 - k * 1.7)) * min(1, t * 6))
+            p = pr(CW0 + r * math.cos(a), CW0 + r * math.sin(a), z); pts.append(p)
             aa = ((a + math.pi) % (2 * math.pi)) - math.pi
             if -1.0 <= aa <= 1.25: mid.append(p)
             if -2.6 <= aa <= .1: dark.append(p)
         band = (k // 7) % 3
         L = (('rockH', 'rock', 'rockS'), ('rock', 'rockS', 'rockD'), ('rockH', 'rock', 'rockS'))[band]
-        s.spoly(pts, L[0])
-        if len(mid) > 2: s.spoly(mid + [pr(ccx, ccy, z)], L[1])
-        if len(dark) > 2: s.spoly(dark + [pr(ccx, ccy, z)], L[2])
-    for _ in range(300):
+        s.spoly(pts, L[0]); s.spoly(mid + [pr(CW0, CW0, z)], L[1]); s.spoly(dark + [pr(CW0, CW0, z)], L[2])
+    for z in range(-RIM, 1):
+        k3 = ('grassS', 'grassS', 'grassS') if z > -3 else (('dirt', 'dirtS', 'dirtS') if z > -9 else ('dirtS', 'dirtS', 'rockD'))
+        pts, mid, dark = [], [], []
+        for n in range(160):
+            a = n * 2 * math.pi / 160; r = Rt(a) * T
+            p = pr(CW0 + r * math.cos(a), CW0 + r * math.sin(a), z); pts.append(p)
+            aa = ((a + math.pi) % (2 * math.pi)) - math.pi
+            if -1.0 <= aa <= 1.25: mid.append(p)
+            if -2.6 <= aa <= .1: dark.append(p)
+        s.spoly(pts, k3[0]); s.spoly(mid + [pr(CW0, CW0, z)], k3[1]); s.spoly(dark + [pr(CW0, CW0, z)], k3[2])
+    for _ in range(900):
         x, y = random.randrange(W), random.randrange(H)
-        if s.im.getpixel((x, y))[3] and s.im.getpixel((x, y))[:3] in (P['rock'], P['rockS'], P['rockH']): s.px(x, y, random.choice(('rockD', 'rockS', 'rockH')))
-    order = sorted(MASK, key=lambda t: (t[0] + t[1], t[0]))
-    for (i, j) in order:
+        px = s.im.getpixel((x, y))
+        if px[3] and px[:3] in (P['rock'], P['rockS'], P['rockH']): s.px(x, y, random.choice(('rockD', 'rockS', 'rockH')))
+        elif px[3] and px[:3] in (P['dirt'], P['dirtS']): s.px(x, y, random.choice(('dirtS', 'dirt', 'rockD')))
+    # racines qui pendent sous le bord avant
+    for n in range(60):
+        a = -math.pi * .25 + n * math.pi * 1.0 / 59; r = Rt(a) * T * .995
+        X, Y = CW0 + r * math.cos(a), CW0 + r * math.sin(a); L = 5 + (n * 7) % 14
+        if n % 2: continue
+        for k in range(L): s.wpx(X + math.sin(k / 3) * 1.5, Y, -RIM - 1 - k, 'woodS')
+    # dessus : tuiles découpées dans le contour lisse
+    top = C(); 
+    for (i, j) in [(i, j) for i in range(-1, G + 1) for j in range(-1, G + 1)]:
         x, y = i * T, j * T
-        for (za, zb, kl, kr) in ((0, -3, 'grassS', 'grassS'), (-3, -9, 'dirt', 'dirtS'), (-9, -12, 'dirtS', 'rockD')):
-            s.poly([(x + T, y, zb), (x + T, y + T, zb), (x + T, y + T, za), (x + T, y, za)], kr)
-            s.poly([(x, y + T, zb), (x + T, y + T, zb), (x + T, y + T, za), (x, y + T, za)], kl)
-        # dessus
         if (i, j) in WATER: k = 'water'
         elif (i, j) in SAND: k = 'sand'
         else: k = 'grass' if (i * 7 + j * 3) % 5 else 'grass2'
-        s.poly([(x, y, 0), (x + T, y, 0), (x + T, y + T, 0), (x, y + T, 0)], k)
-        if k in ('grass', 'grass2'):
-            for _ in range(5):
-                s.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('grassH', 'grassS', 'grassH')))
-            if random.random() < .35 and (i, j) not in FOOT:
-                s.wpx(x + random.randrange(3, T - 2), y + random.randrange(3, T - 2), 0, random.choice(('flowR', 'flowY', 'flowW')))
+        top.poly([(x, y, 0), (x + T, y, 0), (x + T, y + T, 0), (x, y + T, 0)], k)
+        if k.startswith('grass'):
+            for _ in range(6): top.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('grassH', 'grassS', 'grassH')))
+            if random.random() < .4 and (i, j) not in NEAR:
+                for _ in range(random.randrange(1, 4)): top.wpx(x + random.randrange(3, T - 2), y + random.randrange(3, T - 2), 0, random.choice(('flowR', 'flowY', 'flowW')))
         elif k == 'sand':
-            for _ in range(4): s.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('sandS', 'sandH')))
-        else:
-            s.line((x + 4, y + 6, 0), (x + 9, y + 6, 0), 'waterH')
-    # bordures de sable (liseré)
+            for _ in range(5): top.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('sandS', 'sandH')))
+        else: top.line((x + 4, y + 6, 0), (x + 9, y + 6, 0), 'waterH')
     for (i, j) in SAND:
         x, y = i * T, j * T
-        for (di, dj, a, b) in ((0, -1, (x, y), (x + T, y)), (-1, 0, (x, y), (x, y + T))):
-            if (i + di, j + dj) not in SAND and (i + di, j + dj) in MASK: s.line(a + (0,), b + (0,), 'sandS')
-    for n in range(30):
-        a = -math.pi * .2 + n * math.pi * .9 / 29; r = (7.0 + .5 * math.sin(a * 3 + 1) + .35 * math.sin(a * 5)) * T * .96
-        X, Y = CEN * T + T / 2 + r * math.cos(a), CEN * T + T / 2 + r * math.sin(a)
-        L = 6 + (n * 7) % 13
-        for k in range(L): s.wpx(X + math.sin(k / 3) * 1.5, Y, -14 - k, 'woodS')
-    for (a, z) in ((.5, -70), (1.3, -120), (.1, -60), (.9, -190), (1.6, -60)):
-        t = (-z - 9) / 250; r = (1 - t) ** .75 * (1 - .25 * t) * 7 * T * .95
-        X, Y = CEN * T + T / 2 + r * math.cos(a), CEN * T + T / 2 + r * math.sin(a)
-        sx, sy = pr(X, Y, z); sx, sy = round(sx), round(sy)
-        s.spoly([(sx - 3, sy), (sx, sy - 8), (sx + 3, sy)], 'water'); s.px(sx, sy - 6, 'waterH'); s.spoly([(sx + 2, sy), (sx + 4, sy - 5), (sx + 6, sy)], 'water')
-    # cascade depuis l'étang
-    x, y = 13 * T + T, 11 * T
-    for zz in range(-2, -240, -1):
-        a = max(0, 1 - (-zz) / 240) ** .7
-        for t in range(0, T - 4):
-            X, Y = x, y + 2 + t
-            px, py = pr(X, Y, zz)
+        for (di, dj, a2, b2) in ((0, -1, (x, y), (x + T, y)), (-1, 0, (x, y), (x, y + T)), (0, 1, (x, y + T), (x + T, y + T)), (1, 0, (x + T, y), (x + T, y + T))):
+            if (i + di, j + dj) not in SAND and (i + di, j + dj) not in WATER: top.line(a2 + (0,), b2 + (0,), 'sandS')
+    # étang + ruisseau jusqu'au bord, puis cascade
+    pcx, pcy, prx, pry = POND
+    a = math.atan2(pcy - CW0, pcx - CW0); ex, ey = CW0 + Rt(a) * T * math.cos(a), CW0 + Rt(a) * T * math.sin(a)
+    for k in range(0, 31):
+        t = k / 30; X = pcx + (ex - pcx) * t; Y = pcy + (ey - pcy) * t; x, y = pr(X, Y, 0)
+        top.d.ellipse([x - 6, y - 4, x + 6, y + 4], fill=top.c('waterS'))
+    for k in range(0, 31):
+        t = k / 30; X = pcx + (ex - pcx) * t; Y = pcy + (ey - pcy) * t; x, y = pr(X, Y, 0)
+        top.d.ellipse([x - 4, y - 2.5, x + 4, y + 2.5], fill=top.c('water'))
+    ring = lambda k: [pr(pcx + prx * k * math.cos(t), pcy + pry * k * math.sin(t), 0) for t in [i * 2 * math.pi / 48 for i in range(48)]]
+    top.spoly(ring(1.12), 'sandS'); top.spoly(ring(1.0), 'waterS'); top.spoly(ring(.9), 'water')
+    for (dx, dy, L) in ((-8, -3, 7), (6, 4, 5), (-2, 8, 4)):
+        x, y = pr(pcx + dx, pcy + dy, 0); top.d.line([(x - L, y), (x + L, y)], fill=top.c('waterH'))
+    for (dx, dy) in ((-20, 6), (14, -10), (22, 8)):
+        x, y = pr(pcx + dx, pcy + dy, 0); top.d.line([(x, y), (x, y - 5)], fill=top.c('leafS')); top.d.line([(x + 1, y), (x + 2, y - 4)], fill=top.c('leaf'))
+    mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).polygon(outline(0), fill=255)
+    top.im.putalpha(Image.composite(top.im.split()[3], Image.new('L', (W, H), 0), mask))
+    s.im.alpha_composite(top.im)
+    o = outline(0); s.d.line(o + [o[0]], fill=s.c('grassH'))
+    for zz in range(0, -300, -1):
+        al = max(0, 1 - (-zz) / 300) ** .7
+        for t in range(-5, 6):
+            X, Y = ex + t * .7, ey - t * .7
+            px, py = pr(X, Y, zz); ix, iy = round(px), round(py)
             c = P['waterH'] if (t + zz // 3) % 6 == 0 else P['water']
-            ix, iy = round(px), round(py)
-            if 0 <= ix < W and 0 <= iy < H: s.im.putpixel((ix, iy), c + (int(255 * a),))
-    # rochers flottants
-    for (X, Y, r) in ():
-        cx, cy = pr(X, Y, -60)
-        s.spoly([(cx - r, cy), (cx + r, cy), (cx + 1, cy + r * 2.4)], 'rockS'); s.spoly([(cx - r, cy), (cx, cy - r / 2), (cx + r, cy), (cx, cy + r / 2)], 'grass')
+            if 0 <= ix < W and 0 <= iy < H: s.im.putpixel((ix, iy), c + (int(255 * al),))
     return s
 
-def tree(s, i, j, big=1.0):
-    X, Y = i * T + 8, j * T + 8
-    bx(s, X - 1, Y - 1, 0, 2, 2, 7 * big, 'wood')
-    cx, cy = pr(X, Y, 11 * big); r = 7 * big
-    s.d.ellipse([cx - r, cy - r * .9, cx + r, cy + r * .9], fill=s.c('leafS'))
-    s.d.ellipse([cx - r + 1, cy - r * .9, cx + r - 2, cy + r * .6], fill=s.c('leaf'))
-    s.d.ellipse([cx - r + 3, cy - r * .8, cx + 1, cy - 1], fill=s.c('leafH'))
+# ---------------- végétation et rochers (sprites séparés, triés par profondeur) ----------------
+def spr(fn, w=40, h=48):
+    global OX, OY
+    sv = (OX, OY); OX, OY = w // 2, h - 8
+    s = C(w, h); fn(s); OX, OY = sv
+    outline_im(s.im); b = s.im.getbbox(); return s.im.crop(b), (b[0] - w // 2, b[1] - (h - 8))
 
-TREES = [(1, 6, 1), (1, 7, .8), (3, 2, 1), (7, 1, .9), (8, 2, .8), (13, 4, 1), (14, 6, .8), (2, 12, .9), (4, 14, 1), (13, 9, .8), (11, 13, 1), (8, 14, .9), (1, 9, .8), (2, 4, .7), (3, 6, .8), (12, 14, .8), (14, 8, .9)]
+def t_olivier(s, sz=1.0):
+    bx(s, -1, -1, 0, 2, 2, 7 * sz, 'wood')
+    cx, cy = pr(0, 0, 12 * sz); r = 7 * sz
+    s.d.ellipse([cx - r, cy - r * .85, cx + r, cy + r * .85], fill=s.c('leafS')); s.d.ellipse([cx - r + 1, cy - r * .85, cx + r - 2, cy + r * .55], fill=s.c('leaf'))
+    s.d.ellipse([cx - r + 3, cy - r * .75, cx + 1, cy - 1], fill=s.c('leafH'))
+def t_cypres(s, sz=1.0):
+    bx(s, -1, -1, 0, 2, 2, 3, 'wood')
+    cx, cy = pr(0, 0, 0); h = 26 * sz; w = 5 * sz
+    s.spoly([(cx - w, cy - 3), (cx, cy - h), (cx + w, cy - 3), (cx, cy)], 'leafS'); s.spoly([(cx - w, cy - 3), (cx, cy - h), (cx, cy)], 'leaf')
+    s.spoly([(cx - w + 2, cy - 6), (cx - 1, cy - h + 4), (cx - 1, cy - 6)], 'leafH')
+def t_pin(s, sz=1.0):
+    bx(s, -1, -1, 0, 2, 2, 13 * sz, 'wood')
+    cx, cy = pr(0, 0, 16 * sz); w = 10 * sz
+    s.d.ellipse([cx - w, cy - 4 * sz, cx + w, cy + 3 * sz], fill=s.c('leafS')); s.d.ellipse([cx - w + 1, cy - 5 * sz, cx + w - 2, cy + 1], fill=s.c('leaf'))
+    s.d.ellipse([cx - w + 3, cy - 5 * sz, cx + 2, cy - 1], fill=s.c('leafH'))
+def t_buisson(s, sz=1.0):
+    cx, cy = pr(0, 0, 3); r = 4 * sz
+    s.d.ellipse([cx - r - 2, cy - r + 1, cx + 2, cy + r], fill=s.c('leafS')); s.d.ellipse([cx - 1, cy - r, cx + r + 2, cy + r], fill=s.c('leaf'))
+    s.d.ellipse([cx - r, cy - r, cx + 1, cy], fill=s.c('leafH'))
+def t_rocher(s, sz=1.0):
+    cx, cy = pr(0, 0, 0); r = 6 * sz
+    pts = [(cx - r, cy), (cx - r * .7, cy - r * .9), (cx - r * .1, cy - r * 1.3), (cx + r * .7, cy - r * .8), (cx + r, cy), (cx + r * .2, cy + r * .4), (cx - r * .5, cy + r * .35)]
+    s.spoly(pts, 'stoneS'); s.spoly([pts[0], pts[1], pts[2], (cx, cy - r * .2), pts[6]], 'stone'); s.spoly([pts[1], pts[2], (cx - r * .05, cy - r * .6)], 'stoneH')
+def t_rochers(s, sz=1.0):
+    global OX, OY
+    t_rocher(s, sz * .8); OX += 7; OY += 3; t_rocher(s, sz * .55); OX -= 12; OY += 2; t_rocher(s, sz * .45); OX += 5; OY -= 5
+
+VEG = {'olivier': t_olivier, 'cypres': t_cypres, 'pin': t_pin, 'buisson': t_buisson, 'rocher': t_rocher, 'rochers': t_rochers}
+
+def plants():
+    random.seed(5); out = []
+    zones = [((7, 7), 'cypres'), ((7, 20), 'pin'), ((22, 8), 'olivier'), ((4, 11), 'olivier'), ((15, 23), 'pin'), ((12, 3), 'cypres'), ((23, 14), 'pin')]
+    cand = [(i, j) for (i, j) in MASK if (i, j) not in NEAR and (i, j) not in SAND and (i, j) not in WATER
+            and math.hypot(i - CEN, j - CEN) < Rt(math.atan2(j - CEN, i - CEN)) - 1.2]
+    random.shuffle(cand); used = set()
+    for (i, j) in cand:
+        if (i, j) in used: continue
+        dz = min(math.hypot(i - zi, j - zj) for (zi, zj), _ in zones)
+        p = .7 if dz < 3 else .3
+        if random.random() > p: continue
+        kind = min(zones, key=lambda z: math.hypot(i - z[0][0], j - z[0][1]))[1] if dz < 3 else random.choice(('olivier', 'olivier', 'buisson', 'cypres', 'pin', 'rocher', 'buisson', 'olivier'))
+        if random.random() < .12: kind = random.choice(('rocher', 'buisson'))
+        sz = random.choice((.8, .9, 1.0, 1.1)); X, Y = i * T + random.randrange(4, 12), j * T + random.randrange(4, 12)
+        out.append((kind, sz, X, Y)); used |= {(i + di, j + dj) for di in (0, 1) for dj in (0, 1)} if kind not in ('buisson', 'cypres') else {(i, j)}
+    # rochers au bord
+    for n in range(14):
+        a = n * 2 * math.pi / 14 + .2; r = (Rt(a) - 1.0) * T
+        X, Y = CW0 + r * math.cos(a), CW0 + r * math.sin(a); i, j = int(X // T), int(Y // T)
+        if (i, j) in NEAR or (i, j) in SAND or (i, j) in WATER: continue
+        out.append((('rocher', 'rochers')[n % 2], random.choice((.8, 1.0, 1.2)), X, Y))
+    return out
 
 # ---------------- bâtiments ----------------
 def temple(s, i0, j0):
@@ -367,37 +425,39 @@ def hero_mini(tier):
     d.rectangle([6, 0, 9, 3], fill=c('crest')); d.point((8, 8), fill=c('out'))
     d.ellipse([0, 11, 7, 19], fill=c('shield')); d.ellipse([2, 13, 5, 17], fill=c('goldH' if tier == 3 else 'broS'))
     if tier == 3: d.polygon([(11, 11), (14, 12), (13, 21), (11, 20)], fill=c('blueD'))
-    outline(im); return im
+    outline_im(im); return im
 
+VOFF = {}
 if __name__ == '__main__':
     base = island()
-    for (i, j, b) in TREES:
-        if (i, j) in MASK and (i, j) not in FOOT and (i, j) not in SAND:
-            tree(base, i, j, b)
-    outline(base.im)
+    outline_im(base.im)
     bb = base.im.getbbox(); base.im = base.im.crop(bb); ox, oy = bb[0], bb[1]
-    base.im.resize((base.im.width * 2, base.im.height * 2), Image.NEAREST).save('out/iso/ile.png')
-    pos = {'ile': [base.im.width * 2, base.im.height * 2]}
+    base.im.save(OUT + '/ile.png')
+    pos = {'ile': [base.im.width, base.im.height]}
+    def depthkey(X, Y): return round(X + Y)
     draws = {k: (lambda k: (lambda s: {'temple': temple, 'bibliotheque': bibliotheque, 'colisee': colisee, 'stade': stade, 'agora': agora}[k](s, BATS[k][0], BATS[k][1])))(k) for k in ('temple', 'bibliotheque', 'colisee', 'stade', 'agora')}
     for lv in (1, 2, 3): draws[f'forge{lv}'] = (lambda l: (lambda s: forge(s, BATS['forge'][0], BATS['forge'][1], l)))(lv)
     for k, f in draws.items():
-        s = C(); f(s); outline(s.im); b = s.im.getbbox(); im = s.im.crop(b)
-        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(f'out/iso/{k}.png')
-        key = 'forge' if k.startswith('forge') else k
-        i0, j0 = BATS[key][0], BATS[key][1]
-        pos[k] = [(b[0] - ox) * 2, (b[1] - oy) * 2, im.width * 2, im.height * 2, i0 + j0 + BATS[key][2]]
-    def depthkey(X, Y): return round(X + Y)
-    for k, f, X, Y in (('colonne', d_colonne, 5 * T - 3, 6 * T + 5), ('colonne2', d_colonne, 6 * T + 3, 6 * T + 5), ('statue', d_statue, 6 * T + 2, 8 * T + 12), ('fontaine', d_fontaine, 7.5 * T, 7.5 * T)):
-        s = C(); f(s, X, Y); outline(s.im); b = s.im.getbbox(); im = s.im.crop(b)
-        im.resize((im.width * 2, im.height * 2), Image.NEAREST).save(f'out/iso/d_{k.rstrip("2")}.png')
-        pos['d_' + k] = [(b[0] - ox) * 2, (b[1] - oy) * 2, im.width * 2, im.height * 2, depthkey(X, Y)]
-    for k in [k for k in pos if k in BATS or k.startswith('forge')]:
+        s = C(); f(s); outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b); im.save(f'{OUT}/{k}.png')
         key = 'forge' if k.startswith('forge') else k; i0, j0, ni, nj, _ = BATS[key]
-        pos[k][4] = depthkey((i0 + ni / 2) * T, (j0 + nj / 2) * T)
+        pos[k] = [b[0] - ox, b[1] - oy, im.width, im.height, depthkey((i0 + ni / 2) * T, (j0 + nj / 2) * T)]
+    for k, f, X, Y in (('d_colonne', d_colonne, 12 * T - 3, 12 * T - 3), ('d_colonne2', d_colonne, 12 * T - 3, 15 * T + 3), ('d_statue', d_statue, 15 * T + 3, 12 * T - 3), ('d_fontaine', d_fontaine, 13.5 * T, 13.5 * T)):
+        s = C(); f(s, X, Y); outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b)
+        if not k.endswith('2'): im.save(f'{OUT}/{k}.png')
+        pos[k] = [b[0] - ox, b[1] - oy, im.width, im.height, depthkey(X, Y)]
+    # végétation : une image par sorte et taille
+    veg = []
+    for (kind, sz, X, Y) in plants():
+        name = f'v_{kind}_{int(sz * 10)}'
+        if not os.path.exists(f'{OUT}/{name}.png'):
+            im, off = spr(lambda s, kind=kind, sz=sz: VEG[kind](s, sz)); im.save(f'{OUT}/{name}.png'); VOFF[name] = (off, im.size)
+        (offx, offy), (w, h) = VOFF[name]
+        sx, sy = pr(X, Y, 0); veg.append([name, round(sx + offx - ox), round(sy + offy - oy), w, h, depthkey(X, Y)])
+    pos['veg'] = veg
     hs = Image.new('RGBA', (48, 26))
     for t in (1, 2, 3): hs.alpha_composite(hero_mini(t), (16 * (t - 1), 0))
-    hs.resize((96, 52), Image.NEAREST).save('out/iso/heros.png')
-    HX, HY = 8 * T + 10, 8 * T + 2
-    hx, hy = pr(HX, HY, 0); pos['heros'] = [round((hx - ox - 8) * 2), round((hy - oy - 25) * 2), 32, 52, depthkey(HX, HY)]
-    json.dump(pos, open('out/iso/positions.json', 'w'), indent=1)
-    print(json.dumps(pos))
+    hs.save(OUT + '/heros.png')
+    HX, HY = 14 * T + 10, 14 * T + 2
+    hx, hy = pr(HX, HY, 0); pos['heros'] = [round(hx - ox - 8), round(hy - oy - 25), 16, 26, depthkey(HX, HY)]
+    json.dump(pos, open(OUT + '/positions.json', 'w'))
+    print(len(veg), 'plantes', pos['ile'])

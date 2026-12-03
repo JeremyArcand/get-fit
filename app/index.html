@@ -133,13 +133,17 @@ body.aventure .app{display:none}
 .adv{visibility:hidden;z-index:5;background:linear-gradient(#bfe3ff 0 55%,#c99e6a 55%)}
 .adv.show{visibility:visible}
 .world{position:absolute;inset:0;transform-origin:50% 45%;background:linear-gradient(#78c2f0,#bfe3ff 55%,#fde7c4)}
-.pan{position:absolute;inset:0;overflow:auto;scrollbar-width:none;cursor:grab;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
+.pan{position:absolute;inset:0;overflow:auto;display:grid;touch-action:pan-x pan-y;scrollbar-width:none;cursor:grab;overscroll-behavior:contain;-webkit-user-select:none;user-select:none}
 .pan::-webkit-scrollbar{display:none}
 .pan.drag{cursor:grabbing}
-.ile{position:relative;width:938px;height:1150px}
+.ile{position:relative;margin:auto}
+.monde{position:absolute;left:0;top:0;width:873px;height:885px;transform-origin:0 0}
+.etiq{position:absolute;inset:0;pointer-events:none;animation:flotte 6s ease-in-out infinite}
+.zv{bottom:calc(178px + env(safe-area-inset-bottom));z-index:3}
+.sol .veg{pointer-events:none}
 .ile .ciel{position:absolute;image-rendering:pixelated;opacity:.85;pointer-events:none;animation:derive linear infinite}
 @keyframes derive{from{transform:translateX(-420px)}to{transform:translateX(1000px)}}
-.sol{position:absolute;left:130px;top:120px;width:678px;height:830px;background:url(assets/ile/ile.png) 0 0/678px 830px;image-rendering:pixelated;animation:flotte 6s ease-in-out infinite}
+.sol{position:absolute;left:150px;top:130px;width:573px;height:605px;background:url(assets/ile/ile.png) 0 0/573px 605px;image-rendering:pixelated;animation:flotte 6s ease-in-out infinite}
 @keyframes flotte{50%{transform:translateY(-7px)}}
 .sol>*{position:absolute}
 .sol img,.sol .hfig{image-rendering:pixelated;display:block;-webkit-user-drag:none}
@@ -148,7 +152,7 @@ body.aventure .app{display:none}
 .bat:active img{filter:brightness(1.12)}
 .plaque{position:absolute;translate:-50% -100%;z-index:2000;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:4px;padding:1px 7px;font:12px/1.3 Figtree,sans-serif;white-space:nowrap;text-align:center;pointer-events:none}
 .plaque b{display:block;font:800 12px Cinzel,serif}
-.hfig{width:32px;height:52px;background:url(assets/ile/heros.png) 0 0/96px 52px;pointer-events:none}
+.hfig{width:16px;height:26px;background:url(assets/ile/heros.png) 0 0/48px 26px;pointer-events:none}
 .hint{position:absolute;left:50%;top:76px;translate:-50% 0;background:#1b1410cc;color:#fff;border-radius:999px;padding:4px 12px;font:600 12px Figtree,sans-serif;pointer-events:none;transition:opacity .6s;z-index:1}
 @media (prefers-reduced-motion:reduce){.sol,.ile .ciel{animation:none}}
 .defi{padding:10px 0;border-top:1px solid #1b141022}
@@ -390,22 +394,41 @@ const muscu28=()=>S.days.slice(-28).filter(d=>d.acts.some(a=>a.t==='muscu')).len
 const rang=c=>c.hero>=15?'Légendaire':c.hero>=5?'Hoplite':'Recrue';
 /* Village : île flottante qu'on glisse ; chaque bâtiment ouvre sa fiche. Coordonnées en px de l'île (×2 de la planche). */
 /* Île isométrique : positions en px de l'île (tools/pixel/iso.py → positions.json) : [gauche, haut, largeur, hauteur, profondeur] */
-const ISO={"temple":[296,16,182,158,160],"bibliotheque":[72,66,182,166,208],"colisee":[478,118,136,138,240],"stade":[414,244,166,128,336],"agora":[212,238,174,136,336],"forge1":[88,196,154,136,304],"forge2":[88,176,154,156,304],"forge3":[84,162,162,172,304],"d_colonne":[292,88,30,62,178],"d_colonne2":[336,114,30,62,200],"d_statue":[252,158,38,66,238],"d_fontaine":[322,178,64,56,240],"heros":[354,198,32,52,268]};
+const ISO={"temple":[314,71,91,80,336],"bibliotheque":[138,77,91,83,352],"colisee":[437,122,68,70,416],"stade":[373,204,83,64,544],"agora":[256,230,87,69,592],"forge1":[146,181,77,68,512],"forge2":[146,171,77,78,512],"forge3":[144,164,81,86,512],"d_colonne":[288,122,15,31,378],"d_colonne2":[234,155,15,30,432],"d_statue":[340,153,19,34,432],"d_fontaine":[279,163,32,27,432],"heros":[295,172,16,26,460]};
+const VEG=[["v_cypres_8",261,26,11,25,211],["v_cypres_10",417,78,13,30,306],["v_cypres_11",339,44,14,33,255],["v_olivier_10",207,54,17,21,252],["v_rocher_11",274,101,16,14,317],["v_buisson_10",365,44,15,11,219],["v_olivier_9",240,191,16,19,477],["v_olivier_9",77,228,16,19,538],["v_buisson_8",111,147,14,9,389],["v_rocher_9",277,45,14,13,221],["v_cypres_11",396,63,14,33,286],["v_pin_10",43,170,23,23,449],["v_cypres_10",310,10,13,30,193],["v_pin_11",92,195,25,25,493],["v_olivier_8",453,204,14,17,495],["v_pin_9",172,270,21,21,611],["v_cypres_11",445,75,14,33,307],["v_olivier_9",143,59,16,19,256],["v_olivier_11",176,54,18,22,254],["v_olivier_11",221,45,18,22,239],["v_cypres_11",425,25,14,33,223],["v_olivier_9",450,108,16,19,339],["v_pin_11",108,260,25,25,601],["v_olivier_8",482,207,14,17,500],["v_pin_8",417,180,19,19,459],["v_pin_11",378,276,25,25,629],["v_pin_8",162,162,19,19,428],["v_cypres_11",450,53,14,33,270],["v_pin_11",462,282,25,25,639],["v_pin_8",76,171,19,19,444],["v_olivier_8",95,91,14,17,307],["v_pin_9",204,265,21,21,603],["v_cypres_9",255,57,12,28,268],["v_olivier_8",52,116,14,17,348],["v_buisson_9",298,65,14,11,254],["v_olivier_11",512,183,18,22,468],["v_pin_9",478,258,21,21,591],["v_cypres_10",291,56,13,30,270],["v_olivier_8",212,40,14,17,222],["v_pin_11",424,264,25,25,609],["v_pin_8",100,163,19,19,430],["v_cypres_11",417,33,14,33,237],["v_rocher_11",476,246,16,14,559],["v_olivier_8",529,174,14,17,445],["v_olivier_9",312,10,16,19,175],["v_pin_11",137,266,25,25,612],["v_buisson_11",77,123,16,11,350],["v_cypres_10",436,83,13,30,315],["v_buisson_10",336,43,15,11,216],["v_cypres_8",275,72,11,25,289],["v_pin_8",129,161,19,19,427],["v_cypres_10",323,56,13,30,270],["v_pin_11",42,147,25,25,413],["v_cypres_8",244,35,11,25,226],["v_olivier_11",384,23,18,22,202],["v_cypres_10",465,63,13,30,282],["v_olivier_8",503,233,14,17,543],["v_pin_8",58,200,19,19,492],["v_cypres_11",288,72,14,33,302],["v_rocher_8",370,160,12,11,411],["v_buisson_11",367,69,16,11,260],["v_cypres_8",463,54,11,25,259],["v_cypres_11",413,14,14,33,205],["v_pin_8",370,271,19,19,610],["v_pin_11",78,126,25,25,379],["v_pin_11",407,290,25,25,652],["v_cypres_8",423,63,11,25,273],["v_cypres_8",388,63,11,25,274],["v_buisson_10",253,94,15,11,301],["v_pin_10",224,139,23,23,396],["v_rocher_9",127,96,14,13,307],["v_pin_10",106,189,23,23,480],["v_cypres_9",350,38,12,28,237],["v_cypres_9",290,5,12,28,181],["v_pin_9",126,261,21,21,597],["v_olivier_9",399,139,16,19,390],["v_rocher_8",443,312,12,11,665],["v_rocher_8",218,305,12,11,653],["v_rochers_10",105,286,21,16,622],["v_rocher_12",43,224,18,15,524],["v_rochers_8",16,160,20,13,408],["v_rocher_8",63,92,12,11,298],["v_rochers_8",158,58,20,13,238],["v_rocher_8",254,18,12,11,175],["v_rochers_12",369,14,22,17,171],["v_rocher_8",470,58,12,11,242],["v_rochers_10",519,119,21,16,344],["v_rocher_12",534,182,18,15,454],["v_rochers_10",504,250,21,16,562]];
 const BATS=[['temple','Temple'],['bibliotheque','Bibliothèque'],['colisee','Colisée'],['forge','Forge'],['stade','Stade'],['agora','Agora']];
 const DECO_ILE={colonne:['d_colonne','d_colonne2'],statue:['d_statue'],fontaine:['d_fontaine']};
-let panXY=null;
-function plaqueBat(id,c){const k=semCompletes();return{temple:`${c.today.etat}`,forge:`Niv. ${c.forge}`,stade:`Niv. ${c.stade}`,agora:`Niv. ${c.agora}`,colisee:(()=>{const d=defisSemaine(c),f=d.filter(x=>x.fait).length;return`${f}/3 défis`})(),bibliotheque:ptsTal(c)?`${ptsTal(c)} point${ptsTal(c)>1?'s':''} à placer`:'Talents'}[id]}
+const ILE_W=873,ILE_H=885,ILE_PX=445,ILE_PY=306,ZOOMS=[.5,.75,1,1.5,2,3];
+let panXY=null,zIle=1.5;
+function plaqueBat(id,c){return{temple:`${c.today.etat}`,forge:`Niv. ${c.forge}`,stade:`Niv. ${c.stade}`,agora:`Niv. ${c.agora}`,colisee:(()=>{const d=defisSemaine(c),f=d.filter(x=>x.fait).length;return`${f}/3 défis`})(),bibliotheque:ptsTal(c)?`${ptsTal(c)} point${ptsTal(c)>1?'s':''} à placer`:'Talents'}[id]}
 function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id,at=k=>{const[x,y,w,h,d]=ISO[k];return`left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}`};
- return`<div class="pan" id="pan"><div class="ile">
- ${[[40,90,'nuage1',38],[300,10,'nuage2',52],[640,60,'nuage3',44],[80,880,'nuage2',60],[520,940,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:200px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
+ return`<div class="pan" id="pan"><div class="ile" id="ileBox" style="width:${ILE_W*zIle}px;height:${ILE_H*zIle}px"><div class="monde" id="monde" style="transform:scale(${zIle})">
+ ${[[20,60,'nuage1',38],[330,0,'nuage2',52],[700,50,'nuage3',44],[60,900,'nuage2',60],[560,980,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
  <div class="sol">
+ ${VEG.map(([n,x,y,w,h,d])=>`<img class="veg" src="assets/ile/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}">`).join('')}
  ${DECO.filter(d=>S.deco.includes(d[0])).map(d=>DECO_ILE[d[0]].map(k=>`<img src="assets/ile/${k.replace(/2$/,'')}.png" alt="${esc(d[1])}" style="${at(k)}">`).join('')).join('')}
- ${BATS.map(([id,nom])=>`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button><span class="plaque" aria-hidden="true" style="left:${ISO[img(id)][0]+ISO[img(id)][2]/2}px;top:${ISO[img(id)][1]+(id==='colisee'||id==='stade'?14:6)}px"><b>${nom}</b>${plaqueBat(id,c)}</span>`).join('')}
- <div class="hfig" role="img" aria-label="Ton héros" style="${at('heros')};background-position-x:${-32*f}px"></div>
- </div></div></div>${S.vuIle?'':'<div class="hint" id="hint">Glisse pour explorer ton île</div>'}`}
-function initIle(){const p=$('pan');if(!p)return;
- if(panXY){p.scrollLeft=panXY[0];p.scrollTop=panXY[1]}else{p.scrollLeft=484-p.clientWidth/2;p.scrollTop=Math.max(0,266-(p.clientHeight-170)/2)}
+ ${BATS.map(([id,nom])=>`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button>`).join('')}
+ <div class="hfig" role="img" aria-label="Ton héros" style="${at('heros')};background-position-x:${-16*f}px"></div>
+ </div></div>
+ <div class="etiq" id="etiq">${BATS.map(([id,nom])=>{const[x,y,w]=ISO[img(id)],X=150+x+w/2,Y=130+y+2;return`<span class="plaque" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${nom}</b>${plaqueBat(id,c)}</span>`}).join('')}</div>
+ </div></div>
+ <div class="zoomer zv"><button id="zvPlus" aria-label="Zoom avant">+</button><button id="zvMoins" aria-label="Zoom arrière">−</button></div>
+ ${S.vuIle?'':'<div class="hint" id="hint">Glisse pour explorer · pince pour zoomer</div>'}`}
+function majZv(){const a=$('zvPlus'),b=$('zvMoins');if(a){a.disabled=zIle>=3;b.disabled=zIle<=.5}}
+function zoomIle(nz,fx,fy){const p=$('pan'),box=$('ileBox'),m=$('monde');if(!p)return;nz=Math.max(.5,Math.min(3,nz));
+ if(fx==null){fx=p.clientWidth/2;fy=(p.clientHeight-170)/2+40}
+ const wx=(p.scrollLeft+fx)/zIle,wy=(p.scrollTop+fy)/zIle;zIle=nz;
+ box.style.width=ILE_W*nz+'px';box.style.height=ILE_H*nz+'px';m.style.transform=`scale(${nz})`;
+ document.querySelectorAll('#etiq .plaque').forEach(e=>{e.style.left=e.dataset.x*nz+'px';e.style.top=e.dataset.y*nz+'px'});
+ p.scrollLeft=wx*nz-fx;p.scrollTop=wy*nz-fy;panXY=[p.scrollLeft,p.scrollTop];majZv()}
+function initIle(){const p=$('pan');if(!p)return;majZv();
+ if(panXY){p.scrollLeft=panXY[0];p.scrollTop=panXY[1]}else{p.scrollLeft=ILE_PX*zIle-p.clientWidth/2;p.scrollTop=Math.max(0,ILE_PY*zIle-(p.clientHeight-170)/2-40)}
  const x0=p.scrollLeft,y0=p.scrollTop;p.addEventListener('scroll',()=>{panXY=[p.scrollLeft,p.scrollTop];if(!S.vuIle&&Math.abs(p.scrollLeft-x0)+Math.abs(p.scrollTop-y0)>60){S.vuIle=1;save();const h=$('hint');if(h)h.style.opacity=0}},{passive:true});
+ p.addEventListener('wheel',e=>{if(!e.ctrlKey)return;e.preventDefault();const r=p.getBoundingClientRect();zoomIle(zIle*Math.exp(-e.deltaY*.01),e.clientX-r.left,e.clientY-r.top)},{passive:false});
+ let pin=null;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+ p.addEventListener('touchstart',e=>{if(e.touches.length===2)pin={d:dist(e.touches),z:zIle}},{passive:true});
+ p.addEventListener('touchmove',e=>{if(!pin||e.touches.length!==2)return;e.preventDefault();const r=p.getBoundingClientRect(),t=e.touches;zoomIle(pin.z*dist(t)/pin.d,(t[0].clientX+t[1].clientX)/2-r.left,(t[0].clientY+t[1].clientY)/2-r.top)},{passive:false});
+ p.addEventListener('touchend',e=>{if(e.touches.length<2)pin=null},{passive:true});
  p.addEventListener('dragstart',e=>e.preventDefault());p.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button)return;glis={p,x:e.clientX,y:e.clientY,l:p.scrollLeft,t:p.scrollTop,m:0}})}
 let glis=null;
 addEventListener('pointermove',e=>{const d=glis;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.abs(dx)+Math.abs(dy)>6){d.m=1;d.p.classList.add('drag')}if(d.m){d.p.scrollLeft=d.l-dx;d.p.scrollTop=d.t-dy}});
@@ -607,6 +630,8 @@ function advance(choice,sleep){S.gold+=orPas(S.days[S.days.length-1]);const i=S.
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||busy)return;
  if(b.dataset.mode){if(b.dataset.mode!==S.mode)S.mode==='suivi'?versAventure():versSuivi();return}
  if(b.dataset.bat){if(b.closest('.pan')?.dataset.glisse)return;return ficheBat(b.dataset.bat)}
+ if(b.id==='zvPlus')return zoomIle(ZOOMS.find(z=>z>zIle+.01)??3);
+ if(b.id==='zvMoins')return zoomIle([...ZOOMS].reverse().find(z=>z<zIle-.01)??.5);
  if(b.dataset.fp){const o=objet(+b.dataset.fp),c=compute();if(!o||S.gold<coutPlus(o)||o.p>=Math.min(10,c.forge))return;S.gold-=coutPlus(o);o.p++;save();majFiche(b);toast(`${o.n} +${o.p}`);return}
  if(b.dataset.defi){const c=compute(),x=defisSemaine(c).find(x=>x.id===b.dataset.defi);if(!x||!x.fait||x.pris)return;const k=semI(c);if(S.defis?.k!==k)S.defis={k,pris:[]};S.defis.pris.push(x.id);S.gold+=x.or;let m=`Défi réussi : +${x.or} or`;
   if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');m+=` · ${o.n} (${RAR[o.r][0]})`}save();majFiche(b);toast(m);return}
