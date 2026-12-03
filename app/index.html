@@ -83,7 +83,7 @@ dialog.duel{width:min(100vw,410px);max-width:100vw;border:2px solid #1b1410;bord
 dialog.duel::backdrop{background:#000a}
 .arena{position:relative;width:390px;height:300px;zoom:var(--k,1);overflow:hidden;background:url(assets/scenes/combat_base.png) 0 0/390px 300px;border-radius:8px}
 .hero,.harpy{position:absolute;background-repeat:no-repeat}
-.hero{left:20px;top:160px;width:184px;height:128px;background-image:url(assets/sprites/hero_attack.png);background-size:920px 128px;transition:transform .25s ease-out}
+.hero{left:20px;top:160px;width:184px;height:128px;background-image:url(assets/sprites/hero_attack.png);background-size:920px 128px;image-rendering:pixelated;transition:transform .25s ease-out}
 .harpy{left:216px;top:44px;width:168px;height:168px;background-image:url(assets/sprites/harpy_fly.png);background-size:672px 168px;animation:vol .6s steps(4) infinite;transition:transform .35s ease-in,opacity .6s}
 @keyframes vol{to{background-position-x:-672px}}
 @keyframes lance{to{background-position-x:-920px}}
@@ -189,10 +189,14 @@ body.aventure .app{display:none}
 .clouds{z-index:7;pointer-events:none;opacity:0}
 .clouds img{position:absolute;width:70.3%;image-rendering:pixelated}
 nav{z-index:6}.toast{z-index:8}
-.eq{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .eq button,.eq div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:84px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:11px/1.25 Figtree,sans-serif;text-align:center}
 .eq button,.it{cursor:pointer}.eq div img{opacity:.3}
-.heroFig{width:154px;height:192px;background:url(assets/sprites/hero_sheet.png) 0 0/924px 192px;image-rendering:pixelated;flex:none}
+.heroFig{width:144px;height:192px;background:no-repeat 0 0/288px 192px;image-rendering:pixelated;flex:none;animation:respire 1.6s infinite}
+@keyframes respire{0%,49.9%{background-position-x:0}50%,100%{background-position-x:-144px}}
+.portrait{width:56px;height:56px;flex:none;border:2px solid #1b1410;border-radius:12px;background:#cfe7f7 no-repeat -20px -8px/192px 128px;image-rendering:pixelated}
+.ico{display:inline-block;flex:none;background-image:url(assets/heros/icones.png);background-repeat:no-repeat;image-rendering:pixelated}
+.banniere .ico.bimg{display:block}
 .it{display:flex;width:100%;align-items:center;gap:10px;padding:8px 0;min-height:52px;border:0;border-bottom:1px dashed var(--line);background:none;color:inherit;font:14px/1.3 Figtree,sans-serif;text-align:left}
 .it:last-child{border:0}
 .rr{font-weight:800}.r0{color:var(--mute)}.r1{color:light-dark(#1d5fa8,#7db8f0)}.r2{color:light-dark(#7a2ca8,#c79bff)}.r3{color:light-dark(#a3321c,#ee8a6e)}.r4{color:light-dark(#7a5200,#ffcf3a)}
@@ -285,6 +289,7 @@ dialog.fiche h3{margin-bottom:10px}
 <img src="assets/ui/nuage1.png" alt="" data-dx="0" data-dy="1" style="left:13.5%;top:64.9%">
 </div>
 <div class="toast" id="toast"></div>
+<script src="poupee.js"></script>
 <script>
 {
 const MET={autre:5,muscu:5,course:9,hockey:8,soccer:7,basket:6.5,natation:7,escalade:7.5,ski:6,velo:7,volley:4,tennis:7.3,boxe:9};
@@ -306,7 +311,17 @@ const CHEF={volcan:'talos',crete:'minotaure',olympe:'meduse',enfers:'cerbere'};
 const NOM_E={harpie:'Une harpie',satyre:'Un satyre',sanglier:'Le sanglier d\'Érymanthe',lion:'Un lion de Némée',cyclope:'Le cyclope',talos:'Talos',minotaure:'Le Minotaure',meduse:'Méduse',cerbere:'Cerbère',mimic:'Un mimic'};
 const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:'doré'};
 const RAR=[['Commun',70],['Rare',22],['Ultra-rare',6],['Mythique',1.8],['Légendaire',.2]];
-const SLOTS={arme:['Glaive','glaive',{atk:5}],bouclier:['Bouclier','bouclier',{def:5}],casque:['Casque','casque',{def:3,pv:10}],armure:['Armure','armure',{def:3,pv:20}],amulette:['Amulette','amulette',{atk:2,pv:10}]};
+const SLOTS={arme:['Arme','glaive'],bouclier:['Bouclier','bouclier'],casque:['Casque','casque'],armure:['Armure','armure'],cape:['Cape','cape'],amulette:['Amulette','amulette']};
+/* modèles : [nom, stats de base, deux mains]. L'ordre suit les lignes de assets/heros/icones.png. */
+const MOD={arme:{glaive:['Glaive',{atk:5}],epee:['Épée',{atk:6}],lance:['Lance',{atk:5,def:1}],hache:['Hache',{atk:7}],arc:['Arc',{atk:9},1]},
+ bouclier:{parma:['Parma',{atk:1,def:4}],scutum:['Scutum',{def:6}],hoplon:['Hoplon',{def:5,pv:10}]},
+ casque:{cuir:['Casque de cuir',{def:2,pv:8}],mirmillon:['Casque de mirmillon',{def:3,pv:10}],corinthien:['Casque corinthien',{def:4,pv:12}]},
+ armure:{cuir:['Plastron de cuir',{def:2,pv:18}],ecailles:["Cotte d'écailles",{def:3,pv:22}],cuirasse:['Cuirasse',{def:4,pv:20}]},
+ cape:{courte:['Cape courte',{pv:10}],longue:['Grande cape',{def:1,pv:14}],lion:['Peau de lion',{atk:2,def:2,pv:8}]},
+ amulette:{amulette:['Amulette',{atk:2,pv:10}]}};
+const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m));
+const MDEF={arme:o=>/^Lance/.test(o.n)?'lance':'glaive',bouclier:o=>o.r>=2?'hoplon':'parma',casque:o=>['cuir','mirmillon','corinthien'][Math.min(2,o.r)],armure:o=>['cuir','ecailles','cuirasse'][Math.min(2,o.r)],cape:()=>'courte',amulette:()=>'amulette'};
+const modId=o=>MOD[o.s]?.[o.m]?o.m:(MDEF[o.s]||(()=>'amulette'))(o),modele=o=>(MOD[o.s]||MOD.amulette)[modId(o)],deuxMains=o=>!!modele(o)[2];
 const MULT=[1,1.6,2.5,4,6],PRIX=[8,25,80,250,800];
 const DECO=[['colonne','Colonnes doriques',150,['left:27.7%;bottom:55.3%','left:66.3%;bottom:55.3%'],7.2],['statue','Statue d\'Athéna',300,['left:74.5%;bottom:44.5%'],11.3],['fontaine','Fontaine',500,['left:77%;bottom:.5%'],19.5]];
 const rnd=s=>{let x=Math.sin(s*9301+49297)*233280;return x-Math.floor(x)};
@@ -316,6 +331,7 @@ S.mode??='suivi';S.tabS??='jour';S.tabA??='village';if(S.source!=='garmin')S.sou
 S.seq??=0;S.eq??={};S.deco??=[];
 /* anciennes sauvegardes : objets {n, r:'Rare'} → {id, s:emplacement, n, r:0-4, p:amélioration} */
 S.inv=S.inv.map(o=>o.id?o:{id:++S.seq,s:{Glaive:'arme',Lance:'arme',Bouclier:'bouclier',Casque:'casque',Cnémides:'armure',Amulette:'amulette'}[o.n.split(' ')[0]]||'amulette',n:o.n.replace(" de d'"," d'"),r:Math.max(0,RAR.findIndex(x=>x[0]===o.r)),p:0});
+S.inv.forEach(o=>{if(!MOD[o.s])o.s='amulette';o.m=modId(o)});
 let per='8s',filtre='tout',tout=false;
 const onglet=()=>S.mode==='aventure'?S.tabA:S.tabS;
 function fresh(){const days=[];for(let i=0;i<HIST;i++)days.push(genDay(i,null));return{days,quests:[],inv:[],gold:0}}
@@ -479,7 +495,7 @@ function vCreateur(c){if(!createur())return'';const k=S.cr||{},num=(id,lab,min,m
  <div class="crg">${num('hero','Niveau du héros',1,60,k.hero)}${num('forge','Forge',1,10,k.forge)}${num('stade','Stade',1,10,k.stade)}${num('agora','Agora',1,10,k.agora)}</div>
  <label class="crl" style="margin-top:8px"><span>Ennemi forcé sur la carte</span><select data-cr="ennemi"><option value="">Selon l'étape</option>${ens.map(e=>`<option value="${e}" ${k.ennemi===e?'selected':''}>${e.replace('_',' · ')}</option>`).join('')}</select></label>
  <div class="row" style="gap:8px;margin-top:10px"><button class="btn mini" data-crduel="1">Combat de test</button></div>
- <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn mini" id="crObjets">+5 objets</button><button class="btn mini" id="crCarte">Toute la carte faite</button><button class="btn mini" id="crRaz">Remettre à zéro</button></div></div>`}
+ <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn mini" id="crObjets">+5 objets</button><button class="btn mini" id="crTout">Tout l'équipement</button><button class="btn mini" id="crCarte">Toute la carte faite</button><button class="btn mini" id="crRaz">Remettre à zéro</button></div></div>`}
 function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=semCompletes();
  const bat=(ic,nom,b,txt,quoi)=>{const w=idleWarn(c,b,quoi);return`<div class="lig">${ui(ic,32)}<div style="flex:1"><div class="row sp"><b>${nom}</b><span style="font:12px Silkscreen,monospace">NIV ${b.l}${b.rec>b.l?` · RECORD ${b.rec}`:''}</span></div>${blocs(b.l-1,9,'#c4623a','#eadbc4',8,2)}<div class="t12" style="margin-top:3px">${txt}</div>${w?`<div class="t12 ko">${w}</div>`:''}</div></div>`};
  return`<div class="sv"><div class="vase row" style="gap:12px"><img class="px" src="assets/icons/app-192.png" alt="Ton héros" width="64" height="64" style="border:2px solid #1b1410;border-radius:12px"><div style="flex:1"><div style="font:800 18px Cinzel,serif">Jérémy</div><div class="t13">${rang(c)} · niveau ${c.hero} · ${nb(c.xp)} / ${nb(c.need)} XP</div>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}<div class="t12" style="margin-top:4px">Bonus de repos : ${nb(Math.round(c.bank))} XP en réserve</div></div></div>
@@ -550,7 +566,7 @@ const semI=c=>Math.floor((c.n-1)/7);
 function defisSemaine(c){const k=semI(c),w=S.days.slice(k*7,c.n),pris=S.defis?.k===k?S.defis.pris:[];
  return DEFIS.map((d,i)=>({d,o:rnd(k*101+i*7)})).sort((a,b)=>a.o-b.o).slice(0,3).map(({d})=>{const v=Math.min(d.n,d.f(w));return{...d,v,fait:v>=d.n,pris:pris.includes(d.id)}})}
 function tirerObjet(c,suffixe){let r=Math.random()*100*(1-c.agora*.03)*(1-.05*tal('athena')),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
- const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],o={id:++S.seq,s:e,n:SLOTS[e][0]+' '+suffixe,r:k,p:0};S.inv.push(o);return o}
+ const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],ms=Object.keys(MOD[e]),m=ms[Math.floor(Math.random()*ms.length)],o={id:++S.seq,s:e,m,n:MOD[e][m][0]+' '+suffixe,r:k,p:0};S.inv.push(o);return o}
 /* --- Bibliothèque : talents. 1 point par niveau du héros ; chaque rang demande le bâtiment lié au niveau 2, 4 puis 6. --- */
 const TAL=[
  {id:'heracles',b:'forge',nom:"Bras d'Héraclès",d:r=>`+${2*r} % de chances de victoire`},
@@ -566,7 +582,7 @@ function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrA
  return({forge:()=>{const max=Math.min(10,c.forge),L=[...S.inv].sort((a,b)=>porte(b)-porte(a)||b.r-a.r||b.p-a.p);
   return bCard('Forge','Force · régularité de la musculation',c.F,`${muscu28()} séances de muscu sur 28 jours`,idleWarn(c,c.F,'muscu'))
   +`<h3 style="margin-top:12px">Améliorer l'équipement</h3><div class="t12">Maximum +${max} : le niveau de la Forge. Tu as ${nb(S.gold)} or.</div>`
-  +(L.length?L.map(o=>`<div class="tal">${icObj(o.s,28)}<div style="flex:1"><b>${nomObj(o)}</b>${porte(o)?' <span class="pill g">porté</span>':''}<div class="t12">${txtStats(stats(o))}</div></div>${o.p>=max?'<span class="t12">max</span>':btn(`data-fp="${o.id}"`,`+1 · ${nb(coutPlus(o))} or`,S.gold>=coutPlus(o))}</div>`).join(''):'<div class="mute" style="margin-top:6px">Aucun objet. Gagne un combat après une vraie séance.</div>')},
+  +(L.length?L.map(o=>`<div class="tal">${icO(o,28)}<div style="flex:1"><b>${nomObj(o)}</b>${porte(o)?' <span class="pill g">porté</span>':''}<div class="t12">${txtStats(stats(o))}</div></div>${o.p>=max?'<span class="t12">max</span>':btn(`data-fp="${o.id}"`,`+1 · ${nb(coutPlus(o))} or`,S.gold>=coutPlus(o))}</div>`).join(''):'<div class="mute" style="margin-top:6px">Aucun objet. Gagne un combat après une vraie séance.</div>')},
  stade:()=>bCard('Stade','Endurance · FC au repos et cardio',c.St,`FC au repos ${dec(c.today.rhrAvg)} bpm (${signe(dr,1)} depuis le départ)`,idleWarn(c,c.St,'cardio'))+`<div class="t13" style="margin-top:8px">Énergie max : <b>${c.cap}</b>. Chaque niveau du Stade ajoute 20 énergie.</div>`,
  agora:()=>bCard('Agora','Discipline · semaines complètes',c.A,`${k} sem. complète${k>=2?'s':''} · objectif : 4 séances par semaine`,idleWarn(c,c.A,'séance'))
   +`<h3 style="margin-top:12px">Marché</h3><div class="t12">Décorations pour ton île. Tu as ${nb(S.gold)} or.</div>`+DECO.map(d=>`<div class="tal"><img class="px" src="assets/deco/${d[0]}.png" alt="" height="36"><div style="flex:1"><b>${esc(d[1])}</b></div>${S.deco.includes(d[0])?'<span class="pill g">Sur l\'île</span>':btn(`data-deco="${d[0]}"`,`${nb(d[2])} or`,S.gold>=d[2])}</div>`).join(''),
@@ -600,13 +616,13 @@ const imgBat=(id,c)=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id;
 function banBat(id){const c=compute(),k=imgBat(id,c),[,,w,h]=ISO[k],z=Math.max(1,Math.min(2.5,Math.floor(126/h*2)/2)),nom=BATS.find(x=>x[0]===id)[1];
  return`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bnu" src="assets/ui/nuage2.png" alt="" style="right:60px;top:26px;width:90px;animation-delay:-9s"><img class="bimg" src="assets/ile/${k}.png" alt="" width="${Math.round(w*z)}" height="${Math.round(h*z)}"></div>`}
 const FONDS=[['#f4ead8','#d9c7a6'],['#d8ecff','#7fb0e0'],['#efdcff','#a77bd6'],['#ffe3d2','#e0805c'],['#fff3c4','#e3b23c']];
-const banObj=o=>`<div class="banniere obj" style="--hal:${FONDS[o.r][0]};--fond:${FONDS[o.r][1]}"><img class="bimg" src="assets/icons/ic_${SLOTS[o.s][1]}.png" alt=""></div>`;
-function vHeroCard(c){return`<img class="px" src="assets/icons/app-192.png" alt="Ton héros" width="56" height="56" style="border:2px solid #1b1410;border-radius:12px"><span style="flex:1;display:block"><span style="display:block;font:800 17px Cinzel,serif">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
+const banObj=o=>`<div class="banniere obj" style="--hal:${FONDS[o.r][0]};--fond:${FONDS[o.r][1]}">${icO(o,64,'bimg')}</div>`;
+function vHeroCard(c){return`<span class="portrait" data-poupee="face" role="img" aria-label="Ton héros"></span><span style="flex:1;display:block"><span style="display:block;font:800 17px Cinzel,serif">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
 /* --- économie --- */
 const orPas=d=>Math.round(Math.min(d.steps,12000)/1000*3);
 const objet=id=>S.inv.find(o=>o.id===id);
 const porte=o=>S.eq[o.s]===o.id;
-const stats=o=>Object.fromEntries(Object.entries(SLOTS[o.s][2]).map(([k,v])=>[k,Math.round(v*MULT[o.r]*(1+o.p/10))]));
+const stats=o=>Object.fromEntries(Object.entries(modele(o)[1]).map(([k,v])=>[k,Math.round(v*MULT[o.r]*(1+o.p/10))]));
 const txtStats=t=>[['atk','attaque'],['def','défense'],['pv','PV']].filter(([k])=>t[k]).map(([k,l])=>`+${t[k]} ${l}`).join(', ');
 function totaux(){const t={atk:0,def:0,pv:0};for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[k,v]of Object.entries(stats(o)))t[k]+=v}return t}
 const bonusEq=()=>{const t=totaux();return(t.atk+t.def+t.pv/5)*.002};
@@ -615,26 +631,27 @@ const semblables=o=>S.inv.filter(x=>x.n===o.n&&x.r===o.r&&!porte(x)).sort((a,b)=
 /* Butin seulement après une vraie séance : une récompense par séance des 7 derniers jours. */
 const butinDispo=c=>createur()?99:Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.acts.length,0)-S.quests.filter(q=>q.loot&&q.day>=c.n-7).length);
 const icObj=(s,px)=>`<img class="px" src="assets/icons/ic_${SLOTS[s][1]}.png" alt="" width="${px}" height="${px}">`;
+const icO=(o,px,cl='')=>`<span class="ico ${cl}" style="width:${px}px;height:${px}px;background-size:${5*px}px auto;background-position:-${o.r*px}px -${Math.max(0,ICO_L.indexOf(o.s+'.'+modId(o)))*px}px"></span>`;
 const nomObj=o=>`${esc(o.n)}${o.p?` +${o.p}`:''}`,rar=o=>`<span class="rr r${o.r}">${RAR[o.r][0]}</span>`;
 function vHeros(c){const t=totaux(),f=c.hero>=15?2:c.hero>=5?1:0,gr={};
  for(const o of S.inv.filter(o=>!porte(o))){const k=[o.n,o.r,o.p].join('|');(gr[k]??=[]).push(o)}
  const L=Object.values(gr).sort((a,b)=>b[0].r-a[0].r||b[0].p-a[0].p||a[0].n.localeCompare(b[0].n));
- return`<div class="card row"><div class="heroFig" style="background-position-x:${-154*f}px" role="img" aria-label="Héros ${rang(c)}"></div><div style="flex:1"><h3>${rang(c)}</h3><div class="mute">Niveau ${c.hero}</div><div class="stat" style="margin-top:8px;font-size:14px">Attaque <b style="display:inline;font-size:16px">+${t.atk}</b><br>Défense <b style="display:inline;font-size:16px">+${t.def}</b><br>PV <b style="display:inline;font-size:16px">+${t.pv}</b></div><div class="mute" style="margin-top:6px">Équipement : +${dec(bonusEq()*100)} % de victoire</div></div></div>
- <h2>Équipement porté</h2><div class="eq">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}">${icObj(k,32)}${nomObj(o)}${rar(o)}</button>`:`<div>${icObj(k,32)}${v[0]}<span class="mute" style="font-size:11px">vide</span></div>`}).join('')}</div>
- <h2>Inventaire</h2><div class="card">${L.length?L.map(g=>`<button class="it" data-obj="${g[0].id}">${icObj(g[0].s,32)}<span style="flex:1"><b>${nomObj(g[0])}</b>${g.length>1?` ×${g.length}`:''}<br><span class="mute">${txtStats(stats(g[0]))}</span></span>${rar(g[0])}</button>`).join(''):'<div class="mute">Aucun objet à ranger. Gagne un combat après une vraie séance.</div>'}</div>
+ return`<div class="card row"><div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div><div style="flex:1"><h3>${rang(c)}</h3><div class="mute">Niveau ${c.hero}</div><div class="stat" style="margin-top:8px;font-size:14px">Attaque <b style="display:inline;font-size:16px">+${t.atk}</b><br>Défense <b style="display:inline;font-size:16px">+${t.def}</b><br>PV <b style="display:inline;font-size:16px">+${t.pv}</b></div><div class="mute" style="margin-top:6px">Équipement : +${dec(bonusEq()*100)} % de victoire</div></div></div>
+ <h2>Équipement porté</h2><div class="eq">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}">${icO(o,32)}${nomObj(o)}${rar(o)}</button>`:`<div>${icObj(k,32)}${v[0]}<span class="mute" style="font-size:11px">vide</span></div>`}).join('')}</div>
+ <h2>Inventaire</h2><div class="card">${L.length?L.map(g=>`<button class="it" data-obj="${g[0].id}">${icO(g[0],32)}<span style="flex:1"><b>${nomObj(g[0])}</b>${g.length>1?` ×${g.length}`:''}<br><span class="mute">${txtStats(stats(g[0]))}</span></span>${rar(g[0])}</button>`).join(''):'<div class="mute">Aucun objet à ranger. Gagne un combat après une vraie séance.</div>'}</div>
  <div class="mute" style="margin-top:14px">Améliorer : à la Forge. Décorations : au marché de l'Agora.</div>`}
 function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(10,c.forge),sem=semblables(o),cp=coutPlus(o),cf=coutFusion(o),b=(a,t,ok,alt)=>`<button class="btnp ${alt?'alt':''}" data-act="${a}" data-id="${id}" ${ok?'':'disabled'}>${t}</button>`;
  const av=o.p>=max?`<div class="t12" style="margin-top:8px">Amélioration au maximum : ${max>=10?'+10':`Forge niv. ${c.forge}, donc +${max}. Ta musculation fait monter la Forge.`}</div>`:b('plus',`Améliorer à +${o.p+1} · ${nb(cp)} or`,S.gold>=cp,1);
- fiche(`<div class="tit">${icObj(o.s,32)}<div><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}</div></div><div class="t13" style="margin-top:6px">${txtStats(stats(o))} · tu as ${nb(S.gold)} or</div>
+ fiche(`<div class="tit">${icO(o,32)}<div><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}</div></div><div class="t13" style="margin-top:6px">${txtStats(stats(o))}${deuxMains(o)?' · à deux mains (pas de bouclier)':''} · tu as ${nb(S.gold)} or</div>
  ${eq?b('retirer','Retirer',1,1):b('equiper','Équiper',1)}${av}
  ${o.r<4?b('fusion',`Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${nb(cf)} or`,sem.length>=3&&S.gold>=cf,1)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
  ${eq?'':b('vendre',`Vendre · +${nb(prixVente(o))} or`,1,1)}`,o.n,banObj(o))}
 function agir(b){const o=objet(+b.dataset.id),a=b.dataset.act,c=compute(),oter=x=>S.inv=S.inv.filter(y=>y!==x);let m,garde;if(!o)return;
- if(a==='equiper'){S.eq[o.s]=o.id;m=`Équipé : ${o.n}`}
+ if(a==='equiper'){S.eq[o.s]=o.id;m=`Équipé : ${o.n}`;const w=objet(S.eq.arme);if(o.s==='arme'&&deuxMains(o)&&S.eq.bouclier){delete S.eq.bouclier;m+=' · bouclier rangé (arc à deux mains)'}else if(o.s==='bouclier'&&w&&deuxMains(w)){delete S.eq.arme;m+=' · arc rangé'}}
  else if(a==='retirer'){delete S.eq[o.s];m=`Retiré : ${o.n}`}
  else if(a==='plus'){const k=coutPlus(o);if(S.gold<k||o.p>=Math.min(10,c.forge))return;S.gold-=k;o.p++;m=`${o.n} +${o.p}`;garde=o.id}
  else if(a==='vendre'){if(porte(o))return;S.gold+=prixVente(o);m=`Vendu : +${prixVente(o)} or`;oter(o)}
- else if(a==='fusion'){const k=coutFusion(o),l=semblables(o).slice(0,3);if(S.gold<k||l.length<3||o.r>=4)return;S.gold-=k;l.forEach(oter);const x={id:++S.seq,s:o.s,n:o.n,r:o.r+1,p:0};S.inv.push(x);m=`Fusion : ${x.n}, ${RAR[x.r][0]}`;garde=x.id}
+ else if(a==='fusion'){const k=coutFusion(o),l=semblables(o).slice(0,3);if(S.gold<k||l.length<3||o.r>=4)return;S.gold-=k;l.forEach(oter);const x={id:++S.seq,s:o.s,m:modId(o),n:o.n,r:o.r+1,p:0};S.inv.push(x);m=`Fusion : ${x.n}, ${RAR[x.r][0]}`;garde=x.id}
  save();b.closest('dialog').close();render();if(garde)ficheObjet(garde);toast(m)}
 /* --- passage Suivi ↔ Aventure (repris de demo-portail.html) --- */
 let busy=false;
@@ -763,18 +780,21 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  d.addEventListener('cancel',ev=>{if(!fini)ev.preventDefault()});
  d.addEventListener('close',()=>{d.remove();mapSel=null;render()});
  d.showModal();maj();annonce();
+ Poupee.charger().then(()=>{const u=Poupee.url('profil',eqVis());if(u)d.querySelector('.hero').style.backgroundImage=`url(${u})`});
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */
 function duel(win,txt,e){combat(e,Math.min(SAGA?.nodes.length||20,faites()+1),()=>txt)}
 function vCarte(c){const k=butinDispo(c);
  return`<div class="card"><p class="mute" style="margin:0">Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
+const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[modId(o),o.r]}return e};
+function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees);const eq=eqVis();document.querySelectorAll('[data-poupee]').forEach(el=>{const u=Poupee.url(el.dataset.poupee,eq);if(u)el.style.backgroundImage=`url(${u})`})}
 function render(){if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=`<span class="chip">${nb(S.gold)} or</span><span class="chip">${c.energy} énergie</span>`;
   if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
-  $('advView').innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte')initMap(c)}
+  $('advView').innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte')initMap(c);majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
   $('ttl').textContent=TABS.suivi.find(x=>x[0]===t)[1];$('niv').textContent='NIV '+c.hero;
@@ -810,6 +830,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   toast(c.hero>before.hero?`Niveau ${c.hero} atteint !`:ups.length?`${ups.join(', ')} monte d'un niveau`:`+${c.today.xp} XP`);return}
  if(b.id==='sim14'){const before=compute();for(let k=0;k<14;k++)advance('repos',74);save();const c=render();toast(`14 jours de repos : Forge ${before.forge}→${c.forge}, Stade ${before.stade}→${c.stade}`);return}
  if(b.dataset.crduel){const n=Math.min(SAGA?.nodes.length||20,faites()+1),e=ennemiDe(n,false);return combat(e,n,w=>w?'Combat de test gagné (sans récompense).':'Combat de test perdu.')}
+ if(b.id==='crTout'){for(const[e,l]of Object.entries(MOD))for(const[m,v]of Object.entries(l))for(let r=0;r<5;r++)if(!S.inv.some(o=>o.s===e&&modId(o)===m&&o.r===r))S.inv.push({id:++S.seq,s:e,m,n:v[0]+' '+RAR[r][0].toLowerCase(),r,p:0});save();render();return toast('Un objet de chaque modèle et de chaque rareté ajouté')}
  if(b.id==='crObjets'){const c=compute();for(let i=0;i<5;i++)tirerObjet(c,'de test');save();render();return toast('5 objets ajoutés à l\'inventaire')}
  if(b.id==='crCarte'){S.saga=SAGA?.nodes.length||20;save();render();return toast('Toute la carte est faite')}
  if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}

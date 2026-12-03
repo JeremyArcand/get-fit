@@ -16,6 +16,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;font-family:Figtr
 <div class="zone" id="zone"></div>
 <div class="nav"><button id="hau" aria-label="Étape suivante">▲</button><button id="bas" aria-label="Étape précédente">▼</button></div>
 <button class="go" id="go">Combattre</button>
+<script src="poupee.js"></script>
 <script src="route.js"></script>
 <script>
 const MONSTRE=[,'harpie','satyre','satyre','satyre','sanglier','lion','lion','lion','lion','cyclope','cyclope','talos','talos','talos','minotaure','minotaure','minotaure','meduse','meduse','cerbere'];
@@ -27,6 +28,10 @@ const q=new URLSearchParams(location.search),act=+(q.get('e')||4);
 R=RouteAventure(document.getElementById('route'),{base:'',actuelle:act,faites:act-1,verrou:act+2,monstres:MONSTRE,noms:NOMM,stats:statsM,rang:0,
  surEtape:n=>{document.getElementById('go').style.opacity=n<act||n>act+2?.35:1},
  surZone:z=>{const e=document.getElementById('zone');e.style.opacity=0;setTimeout(()=>{e.innerHTML=`${z.nom}<small>Étapes ${z.de}–${z.a}</small>`;e.style.opacity=1},250)}});
+/* ton héros avec l'équipement porté dans l'app (même appareil) */
+Poupee.charger().then(()=>{let S={};try{S=JSON.parse(localStorage.getItem('getfit-proto'))||{}}catch(e){}
+ const eq={};for(const[s,id]of Object.entries(S.eq||{})){const o=(S.inv||[]).find(o=>o.id===id);if(o&&o.m)eq[s]=[o.m,o.r]}
+ R.maj({heros:Poupee.planche('dos',eq)})});
 document.getElementById('hau').onclick=()=>R.suivante();document.getElementById('bas').onclick=()=>R.precedente();
 document.getElementById('go').onclick=()=>alert('Combat : étape '+R.selection);
 </script></body></html>
