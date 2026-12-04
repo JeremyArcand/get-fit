@@ -2,7 +2,7 @@
    Couches : ciel → collines dans la brume → lisière → structures (contour, ombrage, fissures, mousse) → ombres portées → pavé → ambiance."""
 import random, sys, json, math
 from PIL import Image, ImageDraw, ImageFilter
-APP = sys.argv[1] if len(sys.argv) > 1 else ''; OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp'; W, H = 195, 300
+APP = sys.argv[1] if len(sys.argv) > 1 else ''; OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp'; W, H = 195, 422
 def c(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 O = c('#1b1410')
 def couche(): im = Image.new('RGBA', (W, H)); return im, ImageDraw.Draw(im)

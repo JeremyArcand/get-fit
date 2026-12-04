@@ -526,11 +526,37 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .retourMonde{position:absolute;left:12px;top:calc(110px + env(safe-area-inset-top));z-index:9;padding:8px 12px}
 .swoosh{position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(115deg,#000 0 26px,#fff0 26px 52px);animation:swoosh .7s ease-in-out forwards}
 @keyframes swoosh{0%{clip-path:inset(0 100% 0 0)}45%{clip-path:inset(0 0 0 0);background-color:#fff}55%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
-.bataille{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#1b1410;animation:apparait .3s}
+.bataille{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#1b1410;animation:apparait .3s}
 body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:paused}
 .bataille.sort{animation:disparait .35s forwards}@keyframes disparait{to{opacity:0}}
-.bataille .scene{position:relative;width:390px;height:600px;margin:0 auto;flex:none;background:0 0/390px 600px no-repeat;image-rendering:pixelated;overflow:hidden}
-.bataille .scene{transform-origin:50% 0}
+.bataille .scene{position:relative;width:390px;height:844px;margin:0 auto;flex:none;background:0 0/390px 844px no-repeat;image-rendering:pixelated;overflow:hidden}
+.bataille .scene{transform-origin:50% 50%}
+.bataille .txtC{position:absolute;left:50%;top:536px;translate:-50% 0;max-width:330px;width:max-content;padding:7px 14px;border-radius:10px;background:#1b1410cc;color:#fff;font:600 13px/1.35 Figtree,sans-serif;text-align:center;z-index:5;min-height:0}
+.bataille .txtC b{color:#ffe08a}
+.bataille .icC{position:absolute;right:14px;top:612px;display:flex;flex-direction:column;gap:12px;z-index:6}
+.bataille .icC>button{width:52px;height:52px;border-radius:14px;border:3px solid #1b1410;background:#fffaf2;display:grid;place-items:center;cursor:pointer;box-shadow:0 3px 0 #1b1410;transition:background .2s,box-shadow .2s}
+.bataille .icC svg{width:28px;height:28px;fill:none;stroke:#1b1410;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.bataille #cVite{font:900 18px Figtree,sans-serif;color:#1b1410}.bataille #cVite.x4{background:#ffb020;box-shadow:0 3px 0 #1b1410,0 0 20px 6px #ffb020cc}.bataille #cFuir img{image-rendering:pixelated}
+.bataille .icC>button.on{background:#ffd54a;box-shadow:0 3px 0 #1b1410,0 0 16px 4px #ffd54acc}
+.bataille .confC{position:absolute;right:62px;top:62px;width:max-content;display:flex;flex-direction:column;gap:6px;padding:10px;border:3px solid #1b1410;border-radius:12px;background:#fffaf2;font:800 13px Figtree,sans-serif;color:#1b1410;box-shadow:0 3px 0 #1b1410}
+.bataille .confC[hidden]{display:none}.bataille .confC button{font:800 13px Figtree,sans-serif;padding:7px 12px;border-radius:8px;border:2px solid #1b1410;background:#fff;cursor:pointer}.bataille .confC #cOui{background:#c8612e;color:#fff}
+.bataille .spec{position:absolute;left:14px;right:80px;top:742px;display:flex;align-items:center;gap:10px;z-index:5}
+.bataille .dieu{width:52px;height:52px;flex:none;border-radius:50%;border:3px solid #1b1410;background:radial-gradient(circle at 40% 35%,#6fb4ff,#16348c);display:grid;place-items:center;box-shadow:0 3px 0 #1b1410}
+.bataille .dieu svg{width:28px;height:28px;fill:#fff6c0;stroke:#1b1410;stroke-width:1.2}
+.bataille .jaugeS{flex:1;color:#fff;font:800 12px Figtree,sans-serif;text-shadow:0 1px 0 #1b1410}
+.bataille .jS{position:relative;height:18px;margin-top:4px;border:3px solid #1b1410;border-radius:10px;background:#0d1a3a;overflow:hidden;box-shadow:0 3px 0 #1b1410}
+.bataille .jS i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s,background .3s}
+.bataille .jS.pleine{animation:surch .35s ease-in-out infinite alternate}
+@keyframes surch{from{box-shadow:0 3px 0 #1b1410,0 0 6px 2px #9fd2ff}to{box-shadow:0 3px 0 #1b1410,0 0 18px 7px #e8f6ff}}
+.bataille .jS .eclairs{position:absolute;inset:0;opacity:0;background:repeating-linear-gradient(115deg,transparent 0 14px,#ffffffcc 14px 16px,transparent 16px 30px);background-size:60px 100%}
+.bataille .jS.pleine .eclairs{opacity:1;animation:crepite .25s steps(3) infinite}@keyframes crepite{to{background-position:60px 0}}
+.bataille .jS.surcharge{animation:surch .08s infinite alternate}.bataille .jS.surcharge i{background:#fff!important}
+.bataille .actC{position:absolute;left:24px;right:24px;top:748px;display:none;z-index:6}.bataille .actC.on{display:flex}.bataille .actC .btn{flex:1;box-shadow:0 3px 0 #1b1410}
+.bataille .foudre{position:absolute;left:0;top:0;pointer-events:none;z-index:6;overflow:visible;animation:foudreC .6s steps(6) forwards}
+.bataille .foudre polyline{fill:none;stroke-linejoin:miter}.bataille .foudre .ha{stroke:#4aa0ff;stroke-width:26;opacity:.6;filter:blur(5px)}.bataille .foudre .co{stroke:#f4fbff;stroke-width:8}.bataille .foudre .co.fin{stroke-width:4}
+.bataille .foudre .imp{fill:#cfe9ff;opacity:.7;filter:blur(6px)}
+@keyframes foudreC{0%,30%,60%{opacity:1}15%,45%{opacity:.35}100%{opacity:0}}
+.bataille .flash.bleu{background:#9fd0ff}.bataille .flash.bleu.on{animation:flashB .5s ease-out}@keyframes flashB{0%{opacity:.55}100%{opacity:0}}
 .carteC{position:absolute;top:calc(16px + env(safe-area-inset-top));width:168px;padding:6px 9px 7px;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;box-shadow:3px 3px 0 #1b1410;font:800 12.5px Figtree,sans-serif;display:grid;grid-template-columns:1fr auto;row-gap:3px;z-index:5;animation:carteIn .5s ease-out}
 .carteC.cJ{left:10px}.carteC.cE{right:10px;animation-name:carteInD}
 .carteC small{color:#6b5a48;font-weight:700}.carteC .pvL{grid-column:1/-1;display:flex;align-items:center;gap:4px}.carteC .pvL em{font:900 10px Figtree,sans-serif;font-style:normal;color:#ffd54a;background:#1b1410;padding:0 3px}
@@ -553,7 +579,7 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .bataille .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}.bataille .flash.on{animation:flashC .45s ease-out}@keyframes flashC{0%{opacity:.9}100%{opacity:0}}
 .scene.secC{animation:secC .24s}@keyframes secC{25%{translate:4px 0}50%{translate:-4px 2px}75%{translate:2px -2px}}
 .degatC{position:absolute;font:900 22px/1 Figtree,sans-serif;color:#fff;-webkit-text-stroke:4px #1b1410;paint-order:stroke fill;white-space:nowrap;pointer-events:none;z-index:7;animation:monteI 1s ease-out forwards}
-.degatC.crit{color:#ffd54a;font-size:26px}.degatC.spe{color:#ffd54a;font-size:30px}.degatC.soin{color:#a6f0ff;font-size:18px}.degatC.or{color:#ffd54a;font-size:22px;animation-duration:1.8s}
+.degatC.crit{color:#ffd54a;font-size:26px}.degatC.spe{color:#cfe9ff;font-size:32px;-webkit-text-stroke:4px #16348c}.degatC.soin{color:#a6f0ff;font-size:18px}.degatC.or{color:#ffd54a;font-size:22px;animation-duration:1.8s}
 .coffreC{position:absolute;width:32px;height:32px;background:url(assets/ui/gui/icones.png) -608px 0/1120px 32px no-repeat;image-rendering:pixelated;animation:coffreI .6s cubic-bezier(.3,1.6,.5,1);z-index:4}
 .basC{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fffaf2;border-top:3px solid #1b1410;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}
 .txtC{min-height:38px;font-size:14px;color:#1b1410}.actC{display:flex;gap:8px}.actC .btn{flex:1}
@@ -1374,6 +1400,8 @@ function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.rou
  return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:Math.ceil(L)+(boss?1:0)}}
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
+const DIEUX=[{id:'zeus',nom:'Foudre de Zeus',ic:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></svg>',niv:1}];
+const DIEU=()=>DIEUX.find(x=>x.id===S.dieu)||DIEUX[0];
 /* ===== Arène du Colisée : 1 ticket par séance de gym ; chaque monstre a 3 défis (vétéran, corrompu, champion) ; finir les 3 donne un objet unique ===== */
 const ARENE=[['harpie','cape','Cape aux plumes de harpie'],['satyre','casque','Couronne du satyre'],['sanglier','armure','Cuirasse du sanglier'],['lion','bouclier','Bouclier du lion de Némée'],
  ['cyclope','arme','Massue du cyclope'],['talos','amulette','Cœur de bronze de Talos'],['minotaure','arme','Hache du Minotaure'],['meduse','bouclier','Égide de Méduse'],['cerbere','amulette','Collier de Cerbère']];
@@ -1596,15 +1624,19 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cM"></i></div></div><span id="cMt"></span></div>
   <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-54}px;top:${HY-122}px"></div>
   <div class="cMonW"><div class="cMon" id="cMon" style="left:${MX-fx*K}px;top:${MY-fy*K}px;width:${CW}px;height:${CH}px;scale:${K};background-image:url(${src})"></div></div>
-  <div class="flash" id="cFlash"></div></div>
-  <div class="basC"><div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
-  <div class="spec"><div class="jaugeS"><span>⚡ Coup spécial · se déclenche tout seul quand la jauge est pleine</span><div class="jS" id="cJb"><i id="cJ"></i></div></div></div>
-  <div class="actC"><button class="btn" id="cVite">Accélérer</button><button class="btn" id="cFuir">Fuir</button></div></div>`;
- document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
+  <div class="flash" id="cFlash"></div>
+  <div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
+  <div class="icC"><button id="cVite" aria-label="Vitesse du combat : 1×">1×</button>
+   <button id="cFuir" aria-label="Fuir le combat"><img src="assets/ui/porte.png" alt="" width="32" height="32"></button>
+   <div class="confC" id="cConf" hidden><span>Fuir le combat ?</span><button id="cOui">Fuir</button><button id="cNon">Rester</button></div></div>
+  <div class="spec"><div class="dieu" title="${DIEU().nom}">${DIEU().ic}</div><div class="jaugeS"><span>${DIEU().nom}</span><div class="jS" id="cJb"><i id="cJ"></i><b class="eclairs"></b></div></div></div>
+  <div class="actC"></div></div>`;
+ document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(innerWidth/390,innerHeight/844);sc0.style.scale=k0}
  const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
  const coul=(el,f)=>{el.style.width=Math.max(0,f*100)+'%';el.className=f>.5?'':f>.2?'jaune':'rouge'};
  const maj=()=>{coul($d('#cH'),hp/H.pv);coul($d('#cM'),mp/M.pv);$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
-  const j=$d('#cJ');if(j){j.style.width=jauge+'%';$d('#cJb').classList.toggle('pleine',jauge>=100)}};
+  const j=$d('#cJ');if(j){const f=jauge/100,mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),c1=f<.6?mix([22,52,140],[86,160,245],f/.6):mix([86,160,245],[232,246,255],(f-.6)/.4);
+   j.style.width=jauge+'%';j.style.background=`linear-gradient(90deg,#16348c,rgb(${c1}))`;$d('#cJb').classList.toggle('pleine',jauge>=100)}};
  const gain=v=>{jauge=Math.min(100,jauge+v);maj()};
  const bulle=(v,x,y,cl)=>{const b=document.createElement('span');b.className='degatC '+(cl||'');b.textContent=v;b.style.left=x+'px';b.style.top=y+'px';sc.append(b);setTimeout(()=>b.remove(),1000)};
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
@@ -1612,26 +1644,32 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const mobF=(row,k)=>{mEl.style.animation='none';if(cbm){mEl.style.backgroundPosition=`-${(k%2)*CW}px 0`;mEl.classList.toggle('blanc',row===2&&k===0);mEl.classList.toggle('rouge',row===2&&k===1);return}mEl.style.backgroundPosition=`-${k*CW}px -${row*CH}px`};
  const mobRepos=()=>{mEl.style.backgroundPosition='';mEl.style.animation='';mEl.classList.remove('blanc','rouge')};
  const sec=()=>{sc.classList.add('secC');setTimeout(()=>sc.classList.remove('secC'),240)};
- const flash=()=>{const f=$d('#cFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')};
+ const flash=(bleu)=>{const f=$d('#cFlash');f.classList.remove('on','bleu');void f.offsetWidth;f.classList.add('on');if(bleu)f.classList.add('bleu')};
+ // la foudre de Zeus tombe du ciel sur le monstre (éclair en zigzag, deux branches, flash bleu)
+ const foudre=()=>{const x1=MX,y1=MY-fh*K*.5,pts=[[x1+(Math.random()*60-30),-10]];for(let k=1;k<9;k++){const t=k/9;pts.push([x1+(Math.random()*44-22)*(1-t*.6),-10+(y1+10)*t])}pts.push([x1,y1]);
+  const br=pts.slice(3,4).concat([[pts[3][0]+40,pts[3][1]+50],[pts[3][0]+28,pts[3][1]+96]]),P=a=>a.map(p=>p.join(',')).join(' ');
+  sc.insertAdjacentHTML('beforeend',`<svg class="foudre" viewBox="0 0 390 844" width="390" height="844"><polyline points="${P(pts)}" class="ha"/><polyline points="${P(br)}" class="ha"/><polyline points="${P(pts)}" class="co"/><polyline points="${P(br)}" class="co fin"/><circle cx="${x1}" cy="${y1}" r="34" class="imp"/></svg>`);
+  const f=sc.querySelector('.foudre:last-of-type');setTimeout(()=>f.remove(),650);flash(1)};
  mEl.style.setProperty('--fin',`${-pm.images[0]*CW}px`);mEl.style.animationDuration=cbm?'1.3s':(pm.images[0]*.18)+'s';mEl.style.animationTimingFunction=`steps(${pm.images[0]})`;
- $d('#cVite').onclick=ev=>{vite=vite===1?2.5:1;ev.target.textContent=vite>1?'Vitesse ×2,5':'Accélérer'};
- $d('#cFuir').onclick=ev=>{if(fini||fuite)return;fuite=true;ev.target.textContent='Fuite à la fin du tour…';ev.target.disabled=true};
+ $d('#cVite').onclick=ev=>{vite=vite===1?2:vite===2?4:1;const b=ev.currentTarget;b.textContent=vite+'×';b.classList.toggle('on',vite>1);b.classList.toggle('x4',vite===4);b.setAttribute('aria-label',`Vitesse du combat : ${vite}×`)};
+ $d('#cFuir').onclick=()=>{if(fini||fuite)return;$d('#cConf').hidden=false};$d('#cNon').onclick=()=>$d('#cConf').hidden=true;
+ $d('#cOui').onclick=()=>{$d('#cConf').hidden=true;if(fini||fuite)return;fuite=true;$d('#cFuir').classList.add('on');txt('Tu cherches une issue… fuite à la fin du tour.')};
  Son.musique(M.boss?'boss':'combat');maj();
  const fermer=()=>{document.body.classList.remove('enCombat');d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
- const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();let t;
+ const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();$d('.icC')?.remove();let t;
   if(win){Son.sfx('victoire');mEl.classList.add('meurt');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
    if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
   else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
-  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('#cOk').onclick=()=>fermer()};
+  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');$d('#cOk').onclick=()=>fermer()};
  (async()=>{await T(1300);txt('Le combat commence !');
   while(!fini&&d.isConnected){tour++;const charge=tour%3===0;
    // le héros attaque (ou déclenche son coup spécial)
-   const sp2=jauge>=100;if(sp2){Son.sfx('fort');txt('<b>La jauge est pleine… COUP SPÉCIAL !</b>');hEl.classList.add('charge');await T(550);hEl.classList.remove('charge')}
+   const sp2=jauge>=100;if(sp2){Son.sfx('fort');txt(`<b>${DIEU().nom} !</b>`);hEl.classList.add('charge');$d('#cJb').classList.add('surcharge');await T(700);hEl.classList.remove('charge')}
    proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
    const r=sp2?{v:Math.max(1,Math.round((H.atk*2.5-M.def*.3)*(.95+Math.random()*.1))),crit:true}:coup(H.atk,M.def,1);
-   if(sp2){flash();sec();Son.sfx('crit');jauge=0}else Son.sfx(r.crit?'crit':'coup');
-   mobF(2,0);mEl.style.translate='6px 0';mp-=r.v;bulle((sp2?'SPÉCIAL ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
-   txt(sp2?`<b>Coup spécial !</b> −${r.v} PV`:`Tu frappes : −${r.v} PV`);if(!sp2)gain(14);else maj();
+   if(sp2){foudre();sec();Son.sfx('crit');jauge=0;$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
+   mobF(2,0);mEl.style.translate='6px 0';mp-=r.v;bulle((sp2?'⚡ ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
+   txt(sp2?`<b>${DIEU().nom}</b> : −${r.v} PV`:`Tu frappes : −${r.v} PV`);if(!sp2)gain(14);else maj();
    await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0);
    if(mp<=0){await terminer(true);break}
    if(fuite){await terminer(false);break}

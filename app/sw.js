@@ -1,8 +1,8 @@
-const CACHE = 'getfit-v54';
+const CACHE = 'getfit-v55';
 const FILES = ['./', 'index.html', 'son.js', 'poupee.js', ...['icones', 'cadre', 'fente', 'slot', 'tag', 'ruban', 'b_argile', 'b_or', 'b_vert', 'b_bleu', 'b_parchemin', 'b_pierre', 'b_rouge', 'carte_btn', 'boutique_btn', 'quetes_btn'].map(n => `assets/ui/gui/${n}.png`), 'route.js', 'assets/route/route.png', 'assets/route/route.json', ...['dos', 'face', 'profil', 'icones'].map(n => `assets/heros/${n}.png`), 'assets/heros/heros.json', 'assets/heros/persos.png', 'assets/ile/fontaine.png', 'assets/ile/animalerie.png', 'assets/ile/trophees.png', 'assets/ile/villageois.png', 'assets/ile/vie.png', 'assets/ile/vent.png', ...['temple', 'bibliotheque', 'colisee', 'forge', 'stade', 'agora', 'fontaine', 'animalerie', 'trophees'].map(n => `assets/ile/ruine_${n}.png`), ...['bibliotheque', 'colisee', 'forge', 'stade', 'agora', 'fontaine', 'animalerie', 'trophees', 'terrain3'].map(n => `assets/ile/chemin_${n}.png`), 'assets/heros/animaux.png', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
   'assets/scenes/village.png', 'assets/scenes/saga_base.png', 'assets/scenes/saga_nodes.json', 'assets/scenes/combat_base.png',
   'assets/sprites/hero_attack.png', 'assets/sprites/harpy_fly.png', 'assets/sprites/harpy_attack.png',
-  ...['coeur', 'lune', 'pas', 'haltere', 'flamme', 'batterie', 'chrono', 'forge', 'stade', 'agora', 'temple', 'nuage1', 'nuage2', 'nuage3', 'portail_sheet'].map(n => `assets/ui/${n}.png`),
+  ...['coeur', 'lune', 'pas', 'haltere', 'flamme', 'batterie', 'chrono', 'forge', 'stade', 'agora', 'temple', 'nuage1', 'nuage2', 'nuage3', 'portail_sheet', 'porte'].map(n => `assets/ui/${n}.png`),
   ...['glaive', 'bouclier', 'casque', 'armure', 'cape', 'amulette'].map(n => `assets/icons/ic_${n}.png`),
   ...['colonne', 'statue', 'fontaine'].map(n => `assets/deco/${n}.png`), 'assets/sprites/hero_sheet.png',
   'assets/sprites/ennemis/sheets.json',
