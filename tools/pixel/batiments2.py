@@ -78,6 +78,29 @@ def animalerie(s, i0, j0):
     s.d.ellipse([sx - 2, sy - 6, sx + 2, sy], fill=s.c('woodH')); s.px(sx - 1, sy - 4, 'goldH'); s.px(sx + 1, sy - 4, 'goldH')
 
 
+def trophees(s, i0, j0):
+    """Salle des trophées : petit temple de marbre à coupole dorée, portes de bronze, coupe géante et bannières"""
+    x, y = i0 * T + 3, j0 * T + 3; w = 3 * T - 6
+    bx(s, x, y, 0, w, w, 2, 'marble'); bx(s, x + 3, y + 3, 2, w - 6, w - 6, 2, 'marble')
+    bx(s, x + 6, y + 6, 4, w - 12, w - 16, 18, 'stone')
+    for k in range(4): col(s, x + 8 + k * (w - 16) / 3, y + w - 8, 4, 18)
+    for k in range(3): col(s, x + w - 6, y + 9 + k * (w - 20) / 2, 4, 18)
+    s.poly([(x + w / 2 - 4, y + w - 10, 4), (x + w / 2 + 4, y + w - 10, 4), (x + w / 2 + 4, y + w - 10, 16), (x + w / 2 - 4, y + w - 10, 16)], 'bro')   # portes
+    s.line((x + w / 2, y + w - 10, 4), (x + w / 2, y + w - 10, 16), 'broD')
+    bx(s, x + 4, y + 4, 22, w - 8, w - 8, 3, 'marble')
+    s.line((x + 4, y + w - 4, 24), (x + w - 4, y + w - 4, 24), 'red')
+    cylinder(s, x + w / 2, y + w / 2, 25, 11, 3, 'marble', 'marbleS', 'marbleH')
+    for zz in range(28, 36):                                       # coupole dorée
+        r = 10 * math.sqrt(max(0, 1 - ((zz - 28) / 8) ** 2)); cylinder(s, x + w / 2, y + w / 2, zz, r, 1, 'gold', 'bro', 'goldH')
+    sx, sy = pr(x + w / 2, y + w / 2, 37); sx, sy = round(sx), round(sy)
+    d = s.d; G, GH, GS = s.c('gold'), s.c('goldH'), s.c('bro')
+    d.rectangle([sx - 1, sy - 4, sx + 1, sy], fill=GS); d.polygon([(sx - 5, sy - 12), (sx + 5, sy - 12), (sx + 3, sy - 5), (sx - 3, sy - 5)], fill=G)   # coupe au sommet
+    d.rectangle([sx - 3, sy - 12, sx - 2, sy - 7], fill=GH); s.px(sx - 6, sy - 11, 'gold'); s.px(sx + 6, sy - 11, 'bro')
+    for X, c in ((x + 8, 'red'), (x + w - 14, 'blue')):           # bannières
+        s.poly([(X, y + w - 3, 14), (X + 5, y + w - 3, 14), (X + 5, y + w - 3, 6), (X + 2.5, y + w - 3, 8), (X, y + w - 3, 6)], c)
+        s.wpx(X + 2.5, y + w - 3, 12, 'gold')
+
+
 def bbox_rel(draw, n):
     i0, j0 = PLOTS[n]
     a = C(); random.seed(40 + n); chantier(a, i0, j0); outline_im(a.im); ba = a.im.getbbox()
@@ -86,10 +109,10 @@ def bbox_rel(draw, n):
 
 
 dec = {}
-for nom, fn, n in (('fontaine', fontaine, 0), ('animalerie', animalerie, 1)):
+for nom, fn, n in (('fontaine', fontaine, 0), ('animalerie', animalerie, 1), ('trophees', trophees, 2)):
     im, off = bbox_rel(fn, n); im.save(f'{OUT}/{nom}.png'); dec[nom] = {'plot': n, 'dx': off[0], 'dy': off[1], 'w': im.width, 'h': im.height}
 json.dump(dec, open(f'{OUT}/decalages.json', 'w'))
 print(dec)
 big = Image = None
 from PIL import Image
-im = Image.open(f'{OUT}/animalerie.png'); bg = Image.new('RGBA', im.size, (120, 170, 110, 255)); bg.alpha_composite(im); bg.resize((im.width * 4, im.height * 4), 0).save('/tmp/fontaine_bat.png')
+im = Image.open(f'{OUT}/trophees.png'); bg = Image.new('RGBA', im.size, (120, 170, 110, 255)); bg.alpha_composite(im); bg.resize((im.width * 4, im.height * 4), 0).save('/tmp/fontaine_bat.png')
