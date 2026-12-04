@@ -199,8 +199,7 @@ body.aventure .app{display:none}
 .back{border:2px solid #1b1410;background:#fffaf2;color:#1b1410;border-radius:12px;min-height:44px;padding:0 12px;font:800 13px Figtree;display:flex;gap:6px;align-items:center;cursor:pointer}
 .heroCard{position:absolute;left:12px;right:12px;bottom:calc(72px + env(safe-area-inset-bottom));background:#fffaf2;color:#1b1410;border:2px solid #1b1410;border-radius:16px;padding:12px;box-shadow:3px 3px 0 #1b1410;display:flex;gap:12px;align-items:center;text-align:left;font:16px/1.4 Figtree,sans-serif;cursor:pointer}
 .heroCard .blocs{margin-top:6px}
-.clouds{z-index:7;pointer-events:none;opacity:0}
-.clouds img{position:absolute;width:70.3%;image-rendering:pixelated}
+.rideau{position:fixed;inset:0;width:100%;height:100%;z-index:90;pointer-events:none;visibility:hidden;image-rendering:pixelated}.rideau.on{visibility:visible}
 nav{z-index:6}.toast{z-index:8}
 .eq{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
 .eq button,.eq div{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:84px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:inherit;font:11px/1.25 Figtree,sans-serif;text-align:center}
@@ -559,18 +558,7 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 <button class="heroCard" id="heroCard" data-tab="heros"></button>
 </section>
 <nav><div id="tabs"></div></nav>
-<div class="clouds" id="clouds" aria-hidden="true">
-<img src="assets/ui/nuage1.png" alt="" data-dx="-1" data-dy="-1" style="left:-16.2%;top:2.7%">
-<img src="assets/ui/nuage2.png" alt="" data-dx="1" data-dy="-1" style="left:45.9%;top:-1.4%">
-<img src="assets/ui/nuage3.png" alt="" data-dx="-1" data-dy="0" style="left:-24.3%;top:27.0%">
-<img src="assets/ui/nuage1.png" alt="" data-dx="1" data-dy="0" style="left:48.6%;top:32.4%">
-<img src="assets/ui/nuage2.png" alt="" data-dx="-1" data-dy="0" style="left:5.4%;top:48.6%">
-<img src="assets/ui/nuage3.png" alt="" data-dx="1" data-dy="1" style="left:43.2%;top:63.5%">
-<img src="assets/ui/nuage1.png" alt="" data-dx="-1" data-dy="1" style="left:-18.9%;top:75.7%">
-<img src="assets/ui/nuage2.png" alt="" data-dx="1" data-dy="1" style="left:40.5%;top:86.5%">
-<img src="assets/ui/nuage3.png" alt="" data-dx="0" data-dy="0" style="left:16.2%;top:14.9%">
-<img src="assets/ui/nuage1.png" alt="" data-dx="0" data-dy="1" style="left:13.5%;top:64.9%">
-</div>
+<canvas class="rideau" id="rideau" aria-hidden="true"></canvas>
 <div class="toast" id="toast"></div>
 <script src="son.js"></script>
 <script src="poupee.js"></script>
@@ -1224,11 +1212,11 @@ function ficheTerrain(){const[,,w,h]=ISO.chantier||[0,0,PLOTS[0][2],PLOTS[0][3]]
  `<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bimg" src="assets/ile/chantier.png" alt="" width="${w*2}" height="${h*2}"></div>`)}
 async function versCarte(){if(busy)return;Son.sfx('portail');const w=$('world'),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches;
  if(!reduit){busy=true;const p=$('pan'),[x,y,pw,ph]=ISO.portail,cx=150+x+pw/2,cy=130+y+ph/2,z0=zIle,t0=performance.now();
-  await new Promise(ok=>{const f=now=>{const t=Math.min(1,(now-t0)/700),e=t*t,z=z0+(3-z0)*e;zIle=z;const box=$('ileBox'),m=$('monde');box.style.width=ILE_W*z+'px';box.style.height=ILE_H*z+'px';m.style.transform=`scale(${z})`;
+  await new Promise(ok=>{const f=now=>{const t=Math.min(1,(now-t0)/600),e=t*t,z=z0+(2.4-z0)*e;zIle=z;const box=$('ileBox'),m=$('monde');box.style.width=ILE_W*z+'px';box.style.height=ILE_H*z+'px';m.style.transform=`scale(${z})`;
    document.querySelectorAll('#etiq .plaque').forEach(el=>{el.style.left=el.dataset.x*z+'px';el.style.top=el.dataset.y*z+'px'});p.scrollLeft=cx*z-p.clientWidth/2;p.scrollTop=cy*z-(p.clientHeight-170)/2;
-   w.style.filter=`brightness(${1+e*1.5}) saturate(${1-e*.5})`;if(t<1)requestAnimationFrame(f);else ok()};requestAnimationFrame(f)});
+   if(t<1)requestAnimationFrame(f);else ok()};requestAnimationFrame(f)});
   zIle=z0;panXY=null}
- S.tabA='carte';mapSel=null;save();render();$('advView').scrollTop=0;w.style.filter='';busy=false}
+ await rideau(true,380);await wait(60);S.tabA='carte';vueCarte='monde';mapSel=null;save();render();$('advView').scrollTop=0;w.style.filter='';busy=false;await new Promise(deuxImages);await rideau(false,800)}
 const imgBat=(id,c)=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id;
 function banBat(id){const c=compute(),k=imgBat(id,c),[,,w,h]=ISO[k],z=Math.max(1,Math.min(2.5,Math.floor(126/h*2)/2)),nom=BATS.find(x=>x[0]===id)[1];
  return`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bnu" src="assets/ui/nuage2.png" alt="" style="right:60px;top:26px;width:90px;animation-delay:-9s"><img class="bimg" src="assets/ile/${k}.png" alt="" width="${Math.round(w*z)}" height="${Math.round(h*z)}"></div>`}
@@ -1305,7 +1293,23 @@ function agir(b){const o=objet(+b.dataset.id),a=b.dataset.act,c=compute(),oter=x
 /* --- passage Suivi ↔ Aventure (repris de demo-portail.html) --- */
 let busy=false;
 const $=id=>document.getElementById(id),wait=ms=>new Promise(r=>setTimeout(r,ms)),deuxImages=f=>requestAnimationFrame(()=>requestAnimationFrame(f));
-function nuages(out,ms){document.querySelectorAll('#clouds img').forEach(c=>{c.style.transition=`transform ${ms}ms cubic-bezier(.2,.7,.2,1), opacity ${ms}ms`;c.style.transform=out?`translate(${c.dataset.dx*320}px, ${c.dataset.dy*260}px) scale(1.6)`:'none';c.style.opacity=out?'0':'1'})}
+const RID={r:0,P:null};
+function rideauDessin(r){const cv=$('rideau'),PX=3,w=Math.ceil(innerWidth/PX),h=Math.ceil(innerHeight/PX);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h;RID.P=null}
+ const g=cv.getContext('2d'),cx=w/2,cy=h/2,D=Math.hypot(cx,cy);g.clearRect(0,0,w,h);if(r<=0)return;
+ if(!RID.P){let a=11;const rnd=()=>(a=(a*16807)%2147483647)/2147483647,P=[];
+  for(let gy=-1;gy<=Math.ceil(h/26)+1;gy++)for(let gx=-1;gx<=Math.ceil(w/30)+1;gx++){const hx=gx*30+(gy%2?15:0)+rnd()*8-4,hy=gy*26+rnd()*4-2;let dx=hx-cx,dy=hy-cy,l=Math.hypot(dx,dy);if(l<8){dx=rnd()-.5;dy=rnd()-.5;l=Math.hypot(dx,dy)}
+   for(let k=0;k<1;k++)P.push({x:hx+rnd()*6-3,y:hy+rnd()*6-3,r:19+rnd()*6,ux:dx/l,uy:dy/l,v:.93+rnd()*.14})}
+  RID.P=P.sort((p,q)=>p.y-q.y)}
+ const ouv=(1-r),H=ouv*(D+45);
+ if(r>.9){g.globalAlpha=Math.min(1,(r-.9)/.08);g.fillStyle='#fff';g.fillRect(0,0,w,h);g.globalAlpha=1}
+ for(const[c,o,dr]of[['#a6c0e3',0,1],['#cddff3',0,0],['#e9f1fb',-.2,0],['#fff',-.42,-.5]])for(const p of RID.P){const R0=Math.hypot(p.x-cx,p.y-cy),k=Math.sqrt(R0*R0+(H*p.v)**2)/Math.max(R0,.001),x=cx+(p.x-cx)*k,y=cy+(p.y-cy)*k,rr=p.r*(1+ouv*.2);
+  if(x<-rr-2||x>w+rr+2||y<-rr-2||y>h+rr+2)continue;g.fillStyle=c;g.beginPath();g.arc(x,y+o*rr,Math.max(0,rr+dr),0,7);g.fill()}
+ g.globalCompositeOperation='source-atop';for(let i=0;i<RID.P.length;i+=2){const p=RID.P[i],R0=Math.hypot(p.x-cx,p.y-cy),k=Math.sqrt(R0*R0+(H*p.v)**2)/Math.max(R0,.001),x=cx+(p.x-cx)*k+p.r*.15,y=cy+(p.y-cy)*k+p.r*.2,rr=p.r*(1+ouv*.2)*.62;
+  if(x<-rr||x>w+rr||y<-rr||y>h+rr)continue;g.fillStyle='#e3edf9';g.beginPath();g.arc(x,y,rr,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x,y-rr*.28,rr*1.02,0,7);g.fill()}g.globalCompositeOperation='source-over'}
+function rideau(fermer,ms){const cv=$('rideau');if(!cv)return wait(0);cv.classList.add('on');const id=RID.id=(RID.id||0)+1,r0=RID.r,r1=fermer?1:0,t0=performance.now();
+ return new Promise(ok=>{const f=now=>{if(RID.id!==id)return ok();const t=Math.min(1,(now-t0)/ms),e=fermer?(t<.5?2*t*t:1-(-2*t+2)**2/2):1-(1-t)**3;RID.r=r0+(r1-r0)*e;rideauDessin(RID.r);
+  if(t<1)requestAnimationFrame(f);else{if(!fermer)cv.classList.remove('on');ok()}};requestAnimationFrame(f)})}
+async function nuee(f,{ms1=420,ms2=850,son=1}={}){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return f();busy=true;if(son)Son.sfx('portail');await rideau(true,ms1);await wait(80);f();busy=false;await new Promise(deuxImages);await rideau(false,ms2)}
 const mode=m=>{S.mode=m;mapSel=null;save();render();window.scrollTo(0,0)};
 /* zoom de l'île centré sur la place (transition des nuages) */
 function zoomCentre(z){const p=$('pan'),box=$('ileBox'),m=$('monde');if(!p)return;zIle=z;
@@ -1313,22 +1317,16 @@ function zoomCentre(z){const p=$('pan'),box=$('ileBox'),m=$('monde');if(!p)retur
  document.querySelectorAll('#etiq .plaque').forEach(e=>{e.style.left=e.dataset.x*z+'px';e.style.top=e.dataset.y*z+'px'});
  p.scrollLeft=ILE_PX*z-p.clientWidth/2;p.scrollTop=Math.max(0,ILE_PY*z-(p.clientHeight-170)/2-40);majZv()}
 function animZoom(z0,z1,ms,ease){return new Promise(ok=>{const t0=performance.now(),f=now=>{const t=Math.min(1,(now-t0)/ms);zoomCentre(z0+(z1-z0)*ease(t));if(t<1)requestAnimationFrame(f);else{const p=$('pan');if(p)panXY=[p.scrollLeft,p.scrollTop];ok()}};requestAnimationFrame(f)})}
-async function versAventure(){Son.sfx('portail');const cl=$('clouds'),w=$('world'),hc=$('heroCard');S.tabA='village';
+async function versAventure(){const hc=$('heroCard'),w=$('world');S.tabA='village';
  if(matchMedia('(prefers-reduced-motion:reduce)').matches){w.style.transform=hc.style.transform='none';return mode('aventure')}
- busy=true;nuages(true,0);cl.style.transition='opacity .3s';cl.style.opacity='1';deuxImages(()=>nuages(false,450));
- await wait(480);
- w.style.transition='none';w.style.transform='none';hc.style.transition='none';hc.style.transform='translateY(140%)';zIle=.25;panXY=null;mode('aventure');zoomCentre(.25);
- deuxImages(()=>{nuages(true,1600);animZoom(.25,1.5,2200,t=>1-(1-t)**3)});
- await wait(1900);
- hc.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';hc.style.transform='none';
- await wait(500);cl.style.opacity='0';busy=false}
-async function versSuivi(){Son.sfx('portail');const cl=$('clouds'),w=$('world'),hc=$('heroCard');
+ Son.sfx('portail');busy=true;await rideau(true,420);await wait(80);
+ w.style.transition='none';w.style.transform='none';hc.style.transition='none';hc.style.transform='translateY(140%)';zIle=.7;panXY=null;mode('aventure');zoomCentre(.7);
+ busy=false;await new Promise(deuxImages);animZoom(.7,1.5,1500,t=>1-(1-t)**3);await rideau(false,900);
+ hc.style.transition='transform .45s cubic-bezier(.2,1.4,.4,1)';hc.style.transform='none'}
+async function versSuivi(){const hc=$('heroCard');
  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return mode('suivi');
- busy=true;hc.style.transition='transform .3s ease-in';hc.style.transform='translateY(140%)';cl.style.transition='none';cl.style.opacity='1';nuages(true,0);
- deuxImages(()=>{nuages(false,900);animZoom(zIle,.25,950,t=>t*t)});
- await wait(950);
- mode('suivi');cl.style.transition='opacity .35s';cl.style.opacity='0';
- await wait(360);busy=false}
+ Son.sfx('portail');busy=true;hc.style.transition='transform .3s ease-in';hc.style.transform='translateY(140%)';animZoom(zIle,Math.max(.5,zIle*.6),450,t=>t*t);await rideau(true,420);await wait(80);
+ mode('suivi');busy=false;await new Promise(deuxImages);await rideau(false,800)}
 const zoneDe=n=>{const y=SAGA.nodes[n-1].y,r=SAGA.regions.find(r=>y>=r.y0&&y<r.y1);return ZONES.find(z=>z.id===r.id)};
 const VMULT={normal:1,veteran:1.3,corrompu:1.7,champion:2.2,shiny:1.5};
 const forceDe=x=>Math.round(x.pv/4+x.atk*2+x.def*2);
@@ -1798,10 +1796,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='zPlus')return zoom(1);
  if(b.id==='zMoins')return zoom(-1);
  if(ENC&&!b.closest('.duelBar'))return;
- if(b.dataset.vuemonde!==undefined){vueCarte='monde';document.querySelector('.mapov')?.remove();Son.sfx('carte');render();return}
+ if(b.dataset.vuemonde!==undefined){if(busy)return;nuee(()=>{vueCarte='monde';document.querySelector('.mapov')?.remove();render()});return}
  if(b.dataset.ilemonde){const k=b.dataset.ilemonde,c=compute(),e=etatIle(c,k);if(k==='village'){S.tabA='village';save();Son.sfx('portail');return render()}
   if(e==='verrou'){const z=ZONES.find(z=>z.id===k);return toast(`${z.nom} : il faut ${z.txt}`)}
-  if(e==='bientot')return toast('Bientôt !');Son.sfx('portail');b.classList.add('entre');setTimeout(()=>{if(k==='arcadie')vueCarte='ile';else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()},380);return}
+  if(e==='bientot')return toast('Bientôt !');if(busy)return;b.classList.add('entre');nuee(()=>{if(k==='arcadie')vueCarte='ile';else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()});return}
  if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;const n=+b.dataset.mob,sp=MW.spots?.find(s=>s.n===n);document.querySelector('.ficheN')?.remove();if(!sp||!allerVers(sp.h,{joueur:1,puis:()=>ficheNiveau(n)}))ficheNiveau(n);return}
  if(b.dataset.fermefiche!==undefined){document.querySelector('.ficheN')?.remove();return}
  if(b.dataset.portile){if(b.closest('.pan')?.dataset.glisse)return;const k=b.dataset.portile;allerVers(MW[k].porte,{joueur:1,puis:()=>{if(k==='entree'){S.tabA='village';save();Son.sfx('portail');render()}else{if(faites()<MW.spots[MW.spots.length-1].n)return toast('Bats tous les monstres de l\'île pour ouvrir ce portail');vueCarte='route';Son.sfx('portail');render()}}});return}
