@@ -11,18 +11,18 @@ from PIL import Image, ImageDraw
 os.makedirs(OUT, exist_ok=True)
 
 CONF = {'arcadie': dict(
-    niveaux=[1, 2, 3, 4, 5, 6], boss={5},
+    niveaux=list(range(1, 11)), boss={10},
     # entrée (portail 2×2, porte), clairières dans l'ordre, sortie
     entree=(25, 26), porte_e=(24, 27),
-    spots=[(20, 28), (12, 27), (7, 21), (8, 13), (15, 7), (24, 9)],
+    spots=[(20, 28), (14, 28), (9, 25), (6, 20), (6, 14), (10, 9), (15, 6), (20, 6), (25, 8), (23, 13)],
     sortie=(28, 14), porte_s=(27, 16),
     etang=(17.6, 18.4, 2.3, 1.6),
     rt=lambda a: 15.9 + 1.0 * math.sin(a * 2 + .6) + .5 * math.sin(a * 5 + 1) + .25 * math.sin(a * 9 + 3),
     veg=(('pin', 4), ('olivier', 3), ('cypres', 3), ('buisson', 2), ('rocher', 1)), densite=.62),
  'parnasse': dict(
-    niveaux=[7, 8, 9], boss=set(),
+    niveaux=list(range(11, 21)), boss={20},
     entree=(25, 26), porte_e=(24, 27),
-    spots=[(13, 27), (6, 17), (14, 7)],
+    spots=[(20, 28), (14, 28), (9, 25), (5, 20), (6, 14), (9, 8), (14, 5), (19, 5), (24, 7), (23, 12)],
     sortie=(28, 14), porte_s=(27, 16),
     etang=(21.5, 21.0, 1.9, 1.3),
     rt=lambda a: 15.7 + 1.2 * math.sin(a * 3 + 2.1) + .5 * math.sin(a * 7 + .4) + .3 * math.sin(a * 11 + 1),
@@ -153,7 +153,7 @@ for (i, j) in boss:
         X, Y = (i + .5 + di) * T, (j + .5 + dj) * T; h = (18, 13, 9, 15)[k]
         def f(s, X=X, Y=Y, h=h):
             s.ruiner(lambda x, y, h=h: h); iso.col(s, X, Y, 0, 24); s.ruine = None
-        cols.append([f'col_{k}', *sprite(f'col_{k}', f, X + Y), (int(X // T), int(Y // T))])
+        nc = (f'{REG}_' if REG in THEMES else '') + f'col_{k}'; cols.append([nc, *sprite(nc, f, X + Y), (int(X // T), int(Y // T))])
 
 # végétation : forêt dense hors chemins, clairières, étang, portails
 random.seed(7); veg = []

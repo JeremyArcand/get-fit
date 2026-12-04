@@ -429,7 +429,10 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .portrait.grand{width:72px;height:72px;background-size:240px 160px;background-position:-24px -10px}
 .portrait.grand.ok{background-size:240px 160px;background-position:-24px -10px}
 .chem{position:absolute;z-index:1;pointer-events:none;image-rendering:pixelated}
-.herosV{position:absolute;left:0;top:0;width:24px;height:36px;pointer-events:none;will-change:transform}
+.herosV{position:absolute;left:0;top:0;width:24px;height:36px;pointer-events:none;will-change:transform;--hs:1.35}
+#adv[data-tab=carte] .herosV{--hs:1.7}
+/* agrandir le héros sans toucher à son transform (posé par JS) : chaque calque grossit autour des pieds */
+.herosV>.hfig,.herosV>.hmar{scale:var(--hs);transform-origin:12px 30px}.herosV>.hdos{scale:var(--hs);transform-origin:12px 34px}.herosV>.hpro{scale:var(--hs);transform-origin:14px 30px}
 .herosV .hfig{position:absolute;left:0;top:4px}
 .herosV .hdos{position:absolute;left:0;top:0;width:24px;height:36px;background:no-repeat 0 0/96px 36px;image-rendering:pixelated;display:none;filter:drop-shadow(0 1px 0 #0003)}
 .herosV.dos .hdos.ok{display:block}.herosV.dos:has(.hdos.ok) .hfig{display:none}
@@ -586,7 +589,10 @@ const ZONES=[
 {id:'enfers',nom:'Les Enfers',de:'des Enfers',lvl:18,req:s=>s.forge>=8&&s.stade>=8&&s.agora>=8,txt:'Tous les bâtiments 8',now:s=>`Forge ${s.forge}, Stade ${s.stade}, Agora ${s.agora}`}];
 let SAGA=null,sagaErr=false,mapZ=2,mapSel=null,SHEETS=null;
 // Ennemis par étape (1 = harpie d'origine). Les donjons de fin de chapitre (dernière étape du Volcan, de la Crète, de l'Olympe et des Enfers) ont leur boss en version Champion.
-const MONSTRE=[,'harpie','satyre','satyre','satyre','sanglier','lion','lion','lion','lion','cyclope','cyclope','talos','talos','talos','minotaure','minotaure','minotaure','meduse','meduse','cerbere'];
+// 10 niveaux par île : Arcadie 1-10, Parnasse 11-20, Volcan 21-30, Crète 31-40, Olympe 41-50, Enfers 51-60 (le 10e est un boss)
+const MONSTRE=[,...'harpie harpie satyre satyre harpie satyre sanglier satyre sanglier sanglier'.split(' '),...'lion harpie lion satyre lion harpie lion satyre lion lion'.split(' '),
+ ...'cyclope lion cyclope cyclope talos cyclope talos cyclope talos talos'.split(' '),...'minotaure talos minotaure cyclope minotaure talos minotaure minotaure talos minotaure'.split(' '),
+ ...'meduse minotaure meduse talos meduse minotaure meduse meduse talos meduse'.split(' '),...'cerbere meduse cerbere minotaure cerbere meduse cerbere talos cerbere cerbere'.split(' ')];
 const CHEF={volcan:'talos',crete:'minotaure',olympe:'meduse',enfers:'cerbere'};
 const NOM_E={harpie:'Une harpie',satyre:'Un satyre',sanglier:'Le sanglier d\'Érymanthe',lion:'Un lion de Némée',cyclope:'Le cyclope',talos:'Talos',minotaure:'Le Minotaure',meduse:'Méduse',cerbere:'Cerbère',mimic:'Un mimic'};
 const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:'doré'};
@@ -1345,6 +1351,8 @@ function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.rou
  return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:Math.ceil(L)+(boss?1:0)}}
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
+const ANC=[0,1,2,3,4,5,6,11,12,13,21,22,23,31,32,33,41,42,43,51,52];
+function migrer10(){if(S.v10)return;S.v10=1;if(S.saga)S.saga=ANC[Math.min(20,S.saga)]||S.saga;(S.quests||[]).forEach(q=>{if(q.n&&q.n<=20)q.n=ANC[q.n]})}
 /* Modes d'une île : Normal, puis Héroïque (monstres vétérans) une fois l'île finie, puis Corrompu (île et monstres corrompus) */
 const MODES=[['normal','Normal'],['heroique','Héroïque'],['corrompu','Corrompu']],VARM={heroique:'veteran',corrompu:'corrompu'},GAINM={normal:1,heroique:1.6,corrompu:2.4};
 const ileDe=n=>Object.keys(RGS).find(k=>RGS[k].spots.some(s=>s.n===n));
@@ -1808,7 +1816,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.crduel){const n=Math.min(SAGA?.nodes.length||20,faites()+1),e=ennemiDe(n,false);return combat(e,n,w=>w?'Combat de test gagné (sans récompense).':'Combat de test perdu.')}
  if(b.id==='crTout'){for(const[e,l]of Object.entries(MOD))for(const[m,v]of Object.entries(l))for(let r=0;r<5;r++)if(!S.inv.some(o=>o.s===e&&modId(o)===m&&o.r===r))S.inv.push({id:++S.seq,s:e,m,n:v[0]+' '+RAR[r][0].toLowerCase(),r,p:0});save();render();return toast('Un objet de chaque modèle et de chaque rareté ajouté')}
  if(b.id==='crObjets'){const c=compute();for(let i=0;i<5;i++)tirerObjet(c,'de test');save();render();return toast('5 objets ajoutés à l\'inventaire')}
- if(b.id==='crCarte'){S.saga=SAGA?.nodes.length||20;save();render();return toast('Toute la carte est faite')}
+ if(b.id==='crCarte'){S.saga=SAGA?.nodes.length||60;save();render();return toast('Toute la carte est faite')}
  if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}
  if(b.id==='gxCo')return ficheGx();
  if(b.id==='gxGo')return connecterGx(b);
@@ -1856,7 +1864,7 @@ document.addEventListener('change',ev=>{const k=ev.target.dataset?.cr;if(!k||!cr
 render();
 const syncAuto=()=>{const G=gx();if(S.source==='garmin'&&G&&(!G.last||Date.now()-G.last>6e5))syncGarmin(false)};
 syncAuto();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAuto()});
-fetch('assets/scenes/saga_nodes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SAGA=j}).catch(()=>{sagaErr=true}).finally(()=>{if(onglet()==='carte')render()});
+fetch('assets/scenes/saga_nodes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SAGA=j;migrer10();save()}).catch(()=>{sagaErr=true}).finally(()=>{if(onglet()==='carte')render()});
 fetch('assets/sprites/ennemis/sheets.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SHEETS=j;if(onglet()==='carte'&&SAGA)render()}).catch(()=>{});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
 }
