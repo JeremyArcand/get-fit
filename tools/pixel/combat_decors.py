@@ -2,7 +2,7 @@
    Couches : ciel → collines dans la brume → lisière → structures (contour, ombrage, fissures, mousse) → ombres portées → pavé → ambiance."""
 import random, sys, json, math
 from PIL import Image, ImageDraw, ImageFilter
-APP = sys.argv[1]; OUT = sys.argv[2]; W, H = 195, 300
+APP = sys.argv[1] if len(sys.argv) > 1 else ''; OUT = sys.argv[2] if len(sys.argv) > 2 else '/tmp'; W, H = 195, 300
 def c(h, a=255): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5)) + (a,)
 O = c('#1b1410')
 def couche(): im = Image.new('RGBA', (W, H)); return im, ImageDraw.Draw(im)
@@ -198,10 +198,11 @@ def decor(kind, seed):
     for (fx, fy) in flammes: halo(bg, fx // 2, 178, 22, (255, 150, 60), 55)
     ambiance(bg, lum, 18)
     return bg, flammes
-meta = {}
-for kind in ('foret', 'ruines', 'sanctuaire', 'grotte'):
-    bg, fl = decor(kind, 7); bg.save(f'{OUT}/combat_arcadie_{kind}.png'); meta[kind] = {'flammes': fl}
-json.dump(meta, open(f'{OUT}/combat_decors.json', 'w'))
-pv = Image.new('RGBA', (W * 4 + 30, H), (255, 255, 255, 255))
-for i, kind in enumerate(meta): pv.alpha_composite(Image.open(f'{OUT}/combat_arcadie_{kind}.png'), (i * (W + 10), 0))
-pv.crop((0, 40, pv.width, 250)).resize(((W * 4 + 30) * 2, 420), Image.NEAREST).save('/tmp/decors.png'); print('ok')
+if __name__ == '__main__':
+    meta = {}
+    for kind in ('foret', 'ruines', 'sanctuaire', 'grotte'):
+        bg, fl = decor(kind, 7); bg.save(f'{OUT}/combat_arcadie_{kind}.png'); meta[kind] = {'flammes': fl}
+    json.dump(meta, open(f'{OUT}/combat_decors.json', 'w'))
+    pv = Image.new('RGBA', (W * 4 + 30, H), (255, 255, 255, 255))
+    for i, kind in enumerate(meta): pv.alpha_composite(Image.open(f'{OUT}/combat_arcadie_{kind}.png'), (i * (W + 10), 0))
+    pv.crop((0, 40, pv.width, 250)).resize(((W * 4 + 30) * 2, 420), Image.NEAREST).save('/tmp/decors.png'); print('ok')
