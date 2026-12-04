@@ -508,8 +508,9 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .bataille .scene{transform-origin:50% 0}
 .carteC{position:absolute;top:calc(16px + env(safe-area-inset-top));width:168px;padding:6px 9px 7px;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;box-shadow:3px 3px 0 #1b1410;font:800 12.5px Figtree,sans-serif;display:grid;grid-template-columns:1fr auto;row-gap:3px;z-index:5;animation:carteIn .5s ease-out}
 .carteC.cJ{left:10px}.carteC.cE{right:10px;animation-name:carteInD}
-.carteC small{color:#6b5a48;font-weight:700}.carteC .pvB{grid-column:1/-1;height:9px;background:#1b1410;border:1px solid #1b1410}.carteC .pvB i{display:block;height:100%;background:linear-gradient(#8ee08e,#3fae4a);transition:width .3s}
-.carteC .pvB.rouge i{background:linear-gradient(#ff8a7a,#d8342c)}.carteC span{grid-column:1/-1;font:700 11px Figtree,sans-serif;color:#6b5a48;text-align:right}
+.carteC small{color:#6b5a48;font-weight:700}.carteC .pvL{grid-column:1/-1;display:flex;align-items:center;gap:4px}.carteC .pvL em{font:900 10px Figtree,sans-serif;font-style:normal;color:#ffd54a;background:#1b1410;padding:0 3px}
+.carteC .pvB{flex:1;height:9px;background:#3a2e28;border:2px solid #1b1410}.carteC .pvB i{display:block;height:100%;background:linear-gradient(#8ee08e,#3fae4a);transition:width .4s}
+.carteC .pvB i.jaune{background:linear-gradient(#ffe27a,#e0a820)}.carteC .pvB i.rouge{background:linear-gradient(#ff8a7a,#d8342c)}.carteC span{grid-column:1/-1;font:700 11px Figtree,sans-serif;color:#6b5a48;text-align:right}
 @keyframes carteIn{from{translate:-200px 0}}@keyframes carteInD{from{translate:200px 0}}
 .cHeros{position:absolute;width:184px;height:128px;background:no-repeat 0 0/920px 128px;image-rendering:pixelated;transition:translate .12s ease-out,filter .1s;animation:entreH .7s ease-out;z-index:3}
 .cHeros.touche{filter:brightness(1.6) sepia(1) saturate(5) hue-rotate(-35deg)}.cHeros.ko{filter:grayscale(1) brightness(.7);rotate:-80deg;translate:0 50px}.cHeros.fuit{translate:-260px 0;transition:translate .8s ease-in}
@@ -527,6 +528,7 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .basC{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fffaf2;border-top:3px solid #1b1410;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}
 .txtC{min-height:38px;font-size:14px;color:#1b1410}.actC{display:flex;gap:8px}.actC .btn{flex:1}
 .spec{display:flex;gap:10px;align-items:center}.jaugeS{flex:1;font:800 11px Figtree,sans-serif;color:#6b5a48}.jS{height:12px;background:#1b1410;border:2px solid #1b1410;margin-top:3px}
+.jS.pleine{animation:pret .4s ease-in-out infinite alternate}.cHeros.charge{filter:drop-shadow(0 0 4px #ffd54a) drop-shadow(0 0 8px #ffd54a)}
 .jS i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffd54a 0 calc(25% - 2px),#1b1410 0 25%);transition:width .3s}
 .btn.frappe{background:#ce3c34;color:#fff;white-space:nowrap}.btn.frappe:disabled{opacity:.45}.btn.frappe.pret{animation:pret .6s ease-in-out infinite alternate}@keyframes pret{to{box-shadow:0 0 0 3px #ffd54a,3px 3px 0 #1b1410;scale:1.05}}
 .vil{position:absolute;left:0;top:0;width:14px;height:20px;padding:0;border:0;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform;transform-origin:7px 19px}
@@ -1510,18 +1512,19 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const K=cbm?2:Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
  const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
  d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${MW.id||'arcadie'}.png)">
-  <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvB"><i id="cH"></i></div><span id="cHt"></span></div>
-  <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvB rouge"><i id="cM"></i></div><span id="cMt"></span></div>
+  <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cH"></i></div></div><span id="cHt"></span></div>
+  <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cM"></i></div></div><span id="cMt"></span></div>
   <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-54}px;top:${HY-122}px"></div>
   <div class="cMonW"><div class="cMon" id="cMon" style="left:${MX-fx*K}px;top:${MY-fy*K}px;width:${CW}px;height:${CH}px;scale:${K};background-image:url(${src})"></div></div>
   <div class="flash" id="cFlash"></div></div>
   <div class="basC"><div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
-  <div class="spec"><div class="jaugeS"><span>Coup spécial</span><div class="jS"><i id="cJ"></i></div></div><button class="btn frappe" id="cSpe" disabled>⚡ FRAPPE !</button></div>
+  <div class="spec"><div class="jaugeS"><span>⚡ Coup spécial · se déclenche tout seul quand la jauge est pleine</span><div class="jS" id="cJb"><i id="cJ"></i></div></div></div>
   <div class="actC"><button class="btn" id="cVite">Accélérer</button><button class="btn" id="cFuir">Fuir</button></div></div>`;
  document.body.append(d);majPoupees();{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
  const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
- const maj=()=>{$d('#cH').style.width=Math.max(0,hp/H.pv*100)+'%';$d('#cM').style.width=Math.max(0,mp/M.pv*100)+'%';$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
-  $d('#cJ').style.width=jauge+'%';const b=$d('#cSpe');if(b){b.disabled=jauge<100||special;b.classList.toggle('pret',jauge>=100&&!special)}};
+ const coul=(el,f)=>{el.style.width=Math.max(0,f*100)+'%';el.className=f>.5?'':f>.2?'jaune':'rouge'};
+ const maj=()=>{coul($d('#cH'),hp/H.pv);coul($d('#cM'),mp/M.pv);$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
+  const j=$d('#cJ');if(j){j.style.width=jauge+'%';$d('#cJb').classList.toggle('pleine',jauge>=100)}};
  const gain=v=>{jauge=Math.min(100,jauge+v);maj()};
  const bulle=(v,x,y,cl)=>{const b=document.createElement('span');b.className='degatC '+(cl||'');b.textContent=v;b.style.left=x+'px';b.style.top=y+'px';sc.append(b);setTimeout(()=>b.remove(),1000)};
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
@@ -1533,7 +1536,6 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  mEl.style.setProperty('--fin',`${-pm.images[0]*CW}px`);mEl.style.animationDuration=cbm?'1.3s':(pm.images[0]*.18)+'s';mEl.style.animationTimingFunction=`steps(${pm.images[0]})`;
  $d('#cVite').onclick=ev=>{vite=vite===1?2.5:1;ev.target.textContent=vite>1?'Vitesse ×2,5':'Accélérer'};
  $d('#cFuir').onclick=ev=>{if(fini||fuite)return;fuite=true;ev.target.textContent='Fuite à la fin du tour…';ev.target.disabled=true};
- $d('#cSpe').onclick=()=>{if(jauge<100||fini)return;special=true;Son.sfx('fort');txt('<b>Tu concentres ta force…</b>');maj()};
  Son.musique(M.boss?'boss':'combat');maj();
  const fermer=()=>{d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
  const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();let t;
@@ -1545,7 +1547,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  (async()=>{await T(1300);txt('Le combat commence !');
   while(!fini&&d.isConnected){tour++;const charge=tour%3===0;
    // le héros attaque (ou déclenche son coup spécial)
-   const sp2=special;special=false;
+   const sp2=jauge>=100;if(sp2){Son.sfx('fort');txt('<b>La jauge est pleine… COUP SPÉCIAL !</b>');hEl.classList.add('charge');await T(550);hEl.classList.remove('charge')}
    proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
    const r=sp2?{v:Math.max(1,Math.round((H.atk*2.5-M.def*.3)*(.95+Math.random()*.1))),crit:true}:coup(H.atk,M.def,1);
    if(sp2){flash();sec();Son.sfx('crit');jauge=0}else Son.sfx(r.crit?'crit':'coup');
