@@ -45,6 +45,7 @@ const Son = (() => {
  /* ---------- bruitages ---------- */
  const SFX = {
   clic: t => note(t, 1320, .03, 'square', .08),
+  pas: t => { note(t, 392, .05, 'triangle', .09); note(t + .06, 523, .05, 'triangle', .07); },
   ouvrir: t => { note(t, 660, .05, 'square', .12); note(t + .05, 990, .07, 'square', .12); },
   fermer: t => { note(t, 880, .05, 'square', .1); note(t + .05, 587, .07, 'square', .1); },
   coup: t => { souffle(t, .09, .5, 'bandpass', 1400, busSfx, 500); note(t, 240, .09, 'square', .3, busSfx, 90); },

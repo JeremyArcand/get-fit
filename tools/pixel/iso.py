@@ -177,21 +177,9 @@ def island():
     top = C(); 
     for (i, j) in [(i, j) for i in range(-1, G + 1) for j in range(-1, G + 1)]:
         x, y = i * T, j * T
-        if (i, j) in WATER: k = 'water'
-        elif (i, j) in SAND: k = 'sand'
-        else: k = 'grass' if (i * 7 + j * 3) % 5 else 'grass2'
+        k = 'water' if (i, j) in WATER else 'grass'
         top.poly([(x, y, 0), (x + T, y, 0), (x + T, y + T, 0), (x, y + T, 0)], k)
-        if k.startswith('grass'):
-            for _ in range(6): top.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('grassH', 'grassS', 'grassH')))
-            if random.random() < .4 and (i, j) not in NEAR:
-                for _ in range(random.randrange(1, 4)): top.wpx(x + random.randrange(3, T - 2), y + random.randrange(3, T - 2), 0, random.choice(('flowR', 'flowY', 'flowW')))
-        elif k == 'sand':
-            for _ in range(5): top.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('sandS', 'sandH')))
-        else: top.line((x + 4, y + 6, 0), (x + 9, y + 6, 0), 'waterH')
-    for (i, j) in SAND:
-        x, y = i * T, j * T
-        for (di, dj, a2, b2) in ((0, -1, (x, y), (x + T, y)), (-1, 0, (x, y), (x, y + T)), (0, 1, (x, y + T), (x + T, y + T)), (1, 0, (x + T, y), (x + T, y + T))):
-            if (i + di, j + dj) not in SAND and (i + di, j + dj) not in WATER: top.line(a2 + (0,), b2 + (0,), 'sandS')
+    top.im = texture_herbe(top.im); top.d = ImageDraw.Draw(top.im)
     # étang + ruisseau jusqu'au bord, puis cascade
     pcx, pcy, prx, pry = POND
     a = math.atan2(pcy - CW0, pcx - CW0); ex, ey = CW0 + Rt(a) * T * math.cos(a), CW0 + Rt(a) * T * math.sin(a)
@@ -207,6 +195,8 @@ def island():
         x, y = pr(pcx + dx, pcy + dy, 0); top.d.line([(x - L, y), (x + L, y)], fill=top.c('waterH'))
     for (dx, dy) in ((-20, 6), (14, -10), (22, 8)):
         x, y = pr(pcx + dx, pcy + dy, 0); top.d.line([(x, y), (x, y - 5)], fill=top.c('leafS')); top.d.line([(x + 1, y), (x + 2, y - 4)], fill=top.c('leaf'))
+    details_sol(top, MASK - SAND - FOOT - PONDT)
+    pave(top, SAND, 1, grandes=PLAZA)
     mask = Image.new('L', (W, H), 0); ImageDraw.Draw(mask).polygon(outline(0), fill=255)
     top.im.putalpha(Image.composite(top.im.split()[3], Image.new('L', (W, H), 0), mask))
     s.im.alpha_composite(top.im)
@@ -221,7 +211,7 @@ def island():
     return s
 
 # ---------------- végétation et rochers (sprites séparés, triés par profondeur) ----------------
-def spr(fn, w=40, h=48):
+def spr(fn, w=60, h=64):
     global OX, OY
     sv = (OX, OY); OX, OY = w // 2, h - 8
     s = C(w, h); fn(s); OX, OY = sv
@@ -253,6 +243,190 @@ def t_rocher(s, sz=1.0):
 def t_rochers(s, sz=1.0):
     global OX, OY
     t_rocher(s, sz * .8); OX += 7; OY += 3; t_rocher(s, sz * .55); OX -= 12; OY += 2; t_rocher(s, sz * .45); OX += 5; OY -= 5
+
+VEG = {'olivier': t_olivier, 'cypres': t_cypres, 'pin': t_pin, 'buisson': t_buisson, 'rocher': t_rocher, 'rochers': t_rochers}
+# ---------------- détails du sol : herbe texturée, dalles, touffes ----------------
+P.update({'grassL': (132, 180, 80), 'grassD': (96, 144, 58), 'grassM': (110, 160, 66),
+ 'paveG': (150, 126, 92), 'pave': (218, 198, 156), 'paveL': (230, 214, 176), 'paveD': (200, 178, 136), 'paveH': (244, 234, 206), 'paveS': (178, 152, 112),
+ 'moss': (120, 150, 70), 'pebble': (190, 182, 168)})
+import numpy as np
+BAYER = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .5
+def bruit(XX, YY, cell, graine):
+    rng = np.random.default_rng(graine); n = 80; g = rng.random((n, n))
+    fx, fy = XX / cell + 7, YY / cell + 7; ix, iy = np.floor(fx).astype(int) % n, np.floor(fy).astype(int) % n
+    tx, ty = fx - np.floor(fx), fy - np.floor(fy); tx, ty = tx * tx * (3 - 2 * tx), ty * ty * (3 - 2 * ty)
+    a, b, c, d = g[iy, ix], g[iy, (ix + 1) % n], g[(iy + 1) % n, ix], g[(iy + 1) % n, (ix + 1) % n]
+    return (a * (1 - tx) + b * tx) * (1 - ty) + (c * (1 - tx) + d * tx) * ty
+def texture_herbe(im):
+    """remplace l'herbe unie par des nappes de vert tramées (coordonnées monde → motifs posés au sol)"""
+    A = np.array(im); h, w = A.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w]; u = xx - OX; v = (yy - OY) / YR; X = (u + v) / 2; Y = (v - u) / 2
+    n = .6 * bruit(X, Y, 46, 3) + .3 * bruit(X, Y, 15, 4) + .1 * bruit(X, Y, 5, 5) + BAYER[yy % 4, xx % 4] * .07
+    g = np.all(A[..., :3] == P['grass'], axis=-1) & (A[..., 3] > 0)
+    pal = [(.36, 'grassD'), (.47, 'grassM'), (.6, 'grass'), (.7, 'grassL'), (9, 'grassH')]
+    lo = 0
+    for (hi, k) in pal:
+        m = g & (n >= lo) & (n < hi); A[m, :3] = P[k]; lo = hi
+    rng = np.random.default_rng(9); sp = g & (rng.random((h, w)) < .035)
+    A[sp & (rng.random((h, w)) < .5), :3] = P['grassS']; A[sp & (rng.random((h, w)) < .4), :3] = P['grassH']
+    return Image.fromarray(A)
+GRASSES = {P[k] for k in ('grass', 'grassD', 'grassM', 'grassL', 'grassH', 'grassS', 'grass2')}
+def sur_herbe(im, x, y):
+    if 0 <= x < im.width and 0 <= y < im.height: p = im.getpixel((x, y)); return p[3] > 0 and p[:3] in GRASSES
+    return False
+def touffe(s, X, Y, k=1):
+    x, y = pr(X, Y, 0); x, y = round(x), round(y)
+    if not sur_herbe(s.im, x, y): return
+    for dx, hh in ((-2, 2), (-1, 3), (0, 4), (1, 3), (2, 2))[2 - k: 3 + k]:
+        for t in range(hh): s.px(x + dx, y - t, 'grassS' if t == 0 else ('grassH' if t == hh - 1 else 'grassD'))
+def fleurs(s, X, Y, coul):
+    for _ in range(random.randrange(3, 7)):
+        x, y = pr(X + random.uniform(-4, 4), Y + random.uniform(-4, 4), 0); x, y = round(x), round(y)
+        if not sur_herbe(s.im, x, y): continue
+        s.px(x, y + 1, 'grassS'); s.px(x, y, coul); s.px(x - 1, y, coul); s.px(x + 1, y, coul); s.px(x, y - 1, coul)
+        s.px(x, y, 'flowY' if coul != 'flowY' else 'bro')
+def caillou(s, X, Y):
+    x, y = pr(X, Y, 0); x, y = round(x), round(y)
+    if not sur_herbe(s.im, x, y): return
+    s.px(x, y, 'stoneS'); s.px(x + 1, y, 'stoneS'); s.px(x, y - 1, 'pebble'); s.px(x + 1, y - 1, 'stoneH')
+def details_sol(s, zones_libres, graine=21):
+    """touffes, fleurs en massifs et cailloux sur l'herbe"""
+    random.seed(graine); L = list(zones_libres)
+    for _ in range(1400):
+        i, j = random.choice(L); touffe(s, i * T + random.uniform(0, T), j * T + random.uniform(0, T), random.choice((0, 1, 1, 2)))
+    for _ in range(90):
+        i, j = random.choice(L); c = random.choice(('flowR', 'flowW', 'flowY', 'flowW', 'blueH'))
+        for _ in range(random.randrange(2, 5)): fleurs(s, i * T + random.uniform(0, T), j * T + random.uniform(0, T), c)
+    for _ in range(260):
+        i, j = random.choice(L); caillou(s, i * T + random.uniform(0, T), j * T + random.uniform(0, T))
+def pave(s, tiles, graine=1, grandes=frozenset(), bords=None):
+    """dalles posées sur une grille monde commune (les calques se raccordent sans couture)
+       grandes : tuiles en grandes dalles (place) ; bords : tuiles considérées comme chemin pour les bordures"""
+    bords = bords if bords is not None else tiles
+    def couleur(cx, cy):
+        r = random.Random(int(cx * 131 + cy * 977 + 7)); return r.choice(('pave', 'pave', 'paveL', 'paveD', 'paveD')), r
+    for (tl, sw, decal) in ((set(tiles) - set(grandes), 16 / 3, 16 / 6), (set(tiles) & set(grandes), 8, 4)):
+        if not tl: continue
+        ii = [t[0] for t in tl]; jj = [t[1] for t in tl]
+        r0, r1 = int(min(jj) * T / sw) - 1, int((max(jj) + 1) * T / sw) + 1
+        for r in range(r0, r1 + 1):
+            y = r * sw; off = decal if r % 2 else 0
+            for q in range(int(min(ii) * T / sw) - 2, int((max(ii) + 1) * T / sw) + 2):
+                x = q * sw + off; cx, cy = x + sw / 2, y + sw / 2
+                if (int(cx // T), int(cy // T)) not in tl: continue
+                k, rr = couleur(cx, cy); j = lambda: rr.uniform(-.35, .35); e = .55
+                pts = [(x + e + j(), y + e + j(), 0), (x + sw - e + j(), y + e + j(), 0), (x + sw - e + j(), y + sw - e + j(), 0), (x + e + j(), y + sw - e + j(), 0)]
+                g = [(x - .2, y - .2, 0), (x + sw + .2, y - .2, 0), (x + sw + .2, y + sw + .2, 0), (x - .2, y + sw + .2, 0)]
+                s.poly(g, 'paveG'); s.poly(pts, k)
+                s.line(pts[0], pts[1], 'paveH'); s.line(pts[0], pts[3], 'paveH')
+                s.line(pts[1], pts[2], 'paveS'); s.line(pts[3], pts[2], 'paveS')
+                if rr.random() < .25: s.wpx(cx + rr.uniform(-1, 1), cy + rr.uniform(-1, 1), 0, 'paveS')
+                if rr.random() < .06: s.wpx(cx, cy, 0, 'moss'); s.wpx(cx + 1, cy, 0, 'moss')
+    # bordure : herbe qui déborde sur les dalles et quelques pierres éparses
+    random.seed(graine)
+    for (i, j) in tiles:
+        x, y = i * T, j * T
+        for (di, dj) in ((0, -1), (-1, 0), (0, 1), (1, 0)):
+            if (i + di, j + dj) in bords: continue
+            for t in range(0, T, 2):
+                if random.random() < .55:
+                    d = random.uniform(-.5, 1.6)
+                    X = x + (t if dj else (0 if di < 0 else T) + (d if di < 0 else -d))
+                    Y = y + (t if di else (0 if dj < 0 else T) + (d if dj < 0 else -d))
+                    px, py = pr(X, Y, 0); px, py = round(px), round(py)
+                    for dx, hh in ((-1, 2), (0, 3), (1, 2))[random.randrange(0, 2):]:
+                        for k2 in range(hh): s.px(px + dx, py - k2, 'grassS' if k2 == 0 else ('grassH' if k2 == hh - 1 else 'grass'))
+
+# ---------------- végétation détaillée ----------------
+P.update({'oliv': (126, 152, 86), 'olivS': (88, 112, 64), 'olivD': (62, 82, 48), 'olivH': (168, 190, 118), 'olivL': (196, 210, 150),
+ 'pin': (64, 122, 70), 'pinS': (44, 92, 56), 'pinD': (30, 66, 44), 'pinH': (104, 160, 86),
+ 'cyp': (54, 108, 64), 'cypS': (38, 80, 52), 'cypD': (26, 58, 40), 'cypH': (88, 146, 78),
+ 'bui': (84, 144, 64), 'buiS': (58, 108, 48), 'buiD': (40, 80, 38), 'buiH': (130, 184, 86),
+ 'ecorce': (118, 84, 54), 'ecorceS': (84, 58, 38), 'ecorceH': (150, 112, 74),
+ 'roc': (164, 156, 146), 'rocS': (128, 120, 112), 'rocD': (96, 90, 86), 'rocH': (198, 192, 182), 'ombre': (20, 40, 20)})
+def ombre(s, rx, ry, dx=0):
+    cx, cy = pr(0, 0, 0); a = Image.new('RGBA', s.im.size); ImageDraw.Draw(a).ellipse([cx - rx + dx, cy - ry, cx + rx + dx, cy + ry], fill=(20, 40, 20, 70))
+    s.im.alpha_composite(a)
+def touffu(s, cx, cy, r, ks, graine, ry=.85):
+    """une masse de feuillage : base sombre, volume, reflets en petites grappes, texture tramée"""
+    D, S, M, H = ks; rnd = random.Random(graine)
+    s.d.ellipse([cx - r, cy - r * ry, cx + r, cy + r * ry], fill=s.c(D))
+    s.d.ellipse([cx - r, cy - r * ry, cx + r - 1, cy + r * ry - 1.5], fill=s.c(S))
+    s.d.ellipse([cx - r + 1, cy - r * ry, cx + r * .55, cy + r * ry * .4], fill=s.c(M))
+    for _ in range(int(r * 1.3)):                        # grappes de reflets en haut à gauche
+        a = rnd.uniform(math.pi * .9, math.pi * 1.7); d = rnd.uniform(.25, .75) * r
+        x, y = cx + math.cos(a) * d, cy + math.sin(a) * d * ry
+        s.d.ellipse([x - 1, y - 1, x + 1, y + .5], fill=s.c(H))
+    for _ in range(int(r * r * .5)):                     # trame de feuilles
+        x, y = cx + rnd.uniform(-r, r) * .85, cy + rnd.uniform(-r, r) * ry * .85
+        if (x - cx) ** 2 / r ** 2 + (y - cy) ** 2 / (r * ry) ** 2 < .8:
+            p = s.im.getpixel((round(x), round(y)))
+            if p[3]: s.px(x, y, D if p[:3] == P[S] else S)
+def tronc(s, pts, w, k=('ecorce', 'ecorceS', 'ecorceH')):
+    for (a, b) in zip(pts, pts[1:]):
+        s.d.line([a, b], fill=s.c(k[1]), width=w)
+        s.d.line([(a[0] - (w - 1) / 2, a[1]), (b[0] - (w - 1) / 2, b[1])], fill=s.c(k[0]), width=max(1, w - 1))
+    for (a, b) in zip(pts, pts[1:]): s.d.line([(a[0] - w / 2 + .5, a[1]), (b[0] - w / 2 + .5, b[1])], fill=s.c(k[2]))
+def t_olivier(s, sz=1.0):
+    ombre(s, 10 * sz, 4 * sz); cx, cy = pr(0, 0, 0)
+    tronc(s, [(cx, cy), (cx - 1, cy - 4 * sz), (cx + 1, cy - 7 * sz), (cx - 1, cy - 10 * sz)], 3)
+    tronc(s, [(cx + 1, cy - 6 * sz), (cx + 4 * sz, cy - 10 * sz)], 2)
+    tronc(s, [(cx, cy - 7 * sz), (cx - 4 * sz, cy - 11 * sz)], 2)
+    ks = ('olivD', 'olivS', 'oliv', 'olivH'); g = int(sz * 100)
+    for n, (dx, dy, r) in enumerate(((-5, -13, 5), (5, -14, 5), (0, -18, 6), (-6, -18, 4.5), (6, -19, 4.5), (0, -14, 4))):
+        touffu(s, cx + dx * sz, cy + dy * sz, r * sz, ks, g + n, .8)
+    rnd = random.Random(g)
+    for _ in range(8): s.px(cx + rnd.uniform(-8, 8) * sz, cy + rnd.uniform(-22, -12) * sz, 'olivL')   # reflets argentés
+def t_pin(s, sz=1.0):
+    ombre(s, 12 * sz, 4 * sz, 2); cx, cy = pr(0, 0, 0)
+    tronc(s, [(cx, cy), (cx + 1, cy - 8 * sz), (cx + 3, cy - 16 * sz), (cx + 4, cy - 20 * sz)], 3)
+    tronc(s, [(cx + 2, cy - 13 * sz), (cx - 4 * sz, cy - 19 * sz)], 2); tronc(s, [(cx + 3, cy - 16 * sz), (cx + 9 * sz, cy - 20 * sz)], 2)
+    ks = ('pinD', 'pinS', 'pin', 'pinH'); g = int(sz * 100) + 7
+    for n, (dx, dy, r) in enumerate(((-6, -21, 5.5), (10, -22, 5.5), (2, -22, 6.5), (-2, -25, 5), (7, -26, 5), (2, -27, 4))):
+        touffu(s, cx + dx * sz, cy + dy * sz, r * sz, ks, g + n, .55)
+def t_cypres(s, sz=1.0):
+    ombre(s, 5 * sz, 2.5 * sz); cx, cy = pr(0, 0, 0)
+    tronc(s, [(cx, cy), (cx, cy - 4)], 2)
+    ks = ('cypD', 'cypS', 'cyp', 'cypH'); g = int(sz * 100) + 13; h = 30 * sz
+    n = 9
+    for k in range(n):
+        t = k / (n - 1); y = cy - 4 - t * (h - 6); r = (4.6 * sz) * (1 - t * .78) + .8
+        touffu(s, cx + (math.sin(k * 1.7) * .6), y, r, ks, g + k, 1.05)
+    s.px(cx, cy - h, 'cypS'); s.px(cx, cy - h + 1, 'cyp')
+def t_buisson(s, sz=1.0):
+    ombre(s, 7 * sz, 3 * sz); cx, cy = pr(0, 0, 0); g = int(sz * 100) + 21
+    ks = ('buiD', 'buiS', 'bui', 'buiH')
+    for n, (dx, dy, r) in enumerate(((-3, -3, 3.6), (3, -3, 3.6), (0, -5, 4.2))): touffu(s, cx + dx * sz, cy + dy * sz, r * sz, ks, g + n, .85)
+    rnd = random.Random(g); c = rnd.choice(('flowR', 'flowW', 'red', None))
+    if c:
+        for _ in range(5): x, y = cx + rnd.uniform(-5, 5) * sz, cy + rnd.uniform(-8, -2) * sz; s.px(x, y, c); s.px(x + 1, y + 1, 'buiD')
+def rocher_forme(s, cx, cy, r, g):
+    rnd = random.Random(g); n = 9; pts = []
+    for k in range(n):
+        a = math.pi + k * math.pi / (n - 1); rr = r * rnd.uniform(.8, 1.08)
+        pts.append((cx + math.cos(a) * rr, cy + math.sin(a) * rr * 1.05))
+    base = [(cx + r * .95, cy), (cx + r * .55, cy + r * .38), (cx - r * .5, cy + r * .4), (cx - r * .95, cy)]
+    s.spoly(pts + base, 'rocD')
+    s.spoly(pts[:6] + [(cx + r * .1, cy - r * .1), (cx - r * .5, cy + r * .2), (cx - r * .95, cy)], 'roc')       # face éclairée
+    s.spoly(pts[1:5] + [(cx - r * .05, cy - r * .55)], 'rocH')                                              # dessus
+    s.spoly([pts[5], pts[6], pts[7], pts[8], (cx + r * .55, cy + r * .38), (cx + r * .1, cy - r * .1)], 'rocS')  # flanc ombré
+    s.d.line([(cx - r * .1, cy - r * .5), (cx + r * .1, cy - r * .1), (cx + r * .05, cy + r * .3)], fill=s.c('rocD'))  # fissure
+    for _ in range(int(r)):                                                                                  # mousse sur le dessus
+        x, y = cx + rnd.uniform(-.6, .4) * r, cy - rnd.uniform(.45, .85) * r
+        if s.im.getpixel((round(x), round(y)))[3]: s.px(x, y, rnd.choice(('moss', 'buiS', 'moss')))
+    for _ in range(int(r * .8)):
+        x, y = cx + rnd.uniform(-.8, .8) * r, cy + rnd.uniform(-.6, .3) * r
+        if s.im.getpixel((round(x), round(y)))[3]: s.px(x, y, rnd.choice(('rocH', 'rocS')))
+def t_rocher(s, sz=1.0):
+    ombre(s, 8 * sz, 3 * sz); cx, cy = pr(0, 0, 0); rocher_forme(s, cx, cy, 6.5 * sz, int(sz * 100))
+    touffe_spr(s, cx - 7 * sz, cy + 1); touffe_spr(s, cx + 6 * sz, cy + 2)
+def t_rochers(s, sz=1.0):
+    ombre(s, 12 * sz, 4 * sz); cx, cy = pr(0, 0, 0)
+    rocher_forme(s, cx + 6 * sz, cy - 1, 4 * sz, 3); rocher_forme(s, cx - 2 * sz, cy, 6 * sz, int(sz * 100)); rocher_forme(s, cx - 8 * sz, cy + 2, 3 * sz, 5)
+    touffe_spr(s, cx + 10 * sz, cy + 2)
+def touffe_spr(s, x, y):
+    for dx, hh in ((-1, 2), (0, 3), (1, 2)):
+        for t in range(hh): s.px(x + dx, y - t, 'grassS' if t == 0 else ('grassH' if t == hh - 1 else 'grassD'))
 
 VEG = {'olivier': t_olivier, 'cypres': t_cypres, 'pin': t_pin, 'buisson': t_buisson, 'rocher': t_rocher, 'rochers': t_rochers}
 

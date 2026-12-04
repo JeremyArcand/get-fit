@@ -5,7 +5,7 @@ import sys, os, json, random, math
 SRC = sys.argv[1] if len(sys.argv) > 1 else '../gtest/app/assets/ile'
 sys.argv = sys.argv[:1] + ['/tmp/_iso_inutile']
 import iso
-from iso import C, T, P, pr, outline_im
+from iso import C, T, P, pr, outline_im, pave
 from PIL import Image
 OUT = 'out/village'; os.makedirs(OUT, exist_ok=True)
 
@@ -88,16 +88,9 @@ ref = Image.open(f'{SRC}/ile.png'); assert im.size == ref.size, (im.size, ref.si
 pos = {}
 for k, tiles in paths.items():
     if k == 'temple': continue
-    s = C(); random.seed(hash(k) % 1000)
+    s = C(); random.seed(sum(map(ord, k)))
     allp = tiles | base | ALL0
-    for (i, j) in tiles:
-        x, y = i * T, j * T
-        s.poly([(x, y, 0), (x + T, y, 0), (x + T, y + T, 0), (x, y + T, 0)], 'sand')
-        for _ in range(5): s.wpx(x + random.randrange(1, T), y + random.randrange(1, T), 0, random.choice(('sandS', 'sandH')))
-    for (i, j) in tiles:
-        x, y = i * T, j * T
-        for (di, dj, a2, b2) in ((0, -1, (x, y), (x + T, y)), (-1, 0, (x, y), (x, y + T)), (0, 1, (x, y + T), (x + T, y + T)), (1, 0, (x + T, y), (x + T, y + T))):
-            if (i + di, j + dj) not in allp: s.line(a2 + (0,), b2 + (0,), 'sandS')
+    pave(s, tiles, sum(map(ord, k)), bords=allp)
     b = s.im.getbbox(); c = s.im.crop(b); c.save(f'{OUT}/chemin_{k}.png'); pos[k] = [b[0] - ox, b[1] - oy, c.width, c.height]
 
 # ---- itinéraires des villageois : place → porte, en suivant les dalles
@@ -114,7 +107,22 @@ for (kind, sz, X, Y) in retirer:
     name = f'v_{kind}_{int(sz * 10)}'
     if name not in VOFF: im2, off = iso.spr(lambda s, kind=kind, sz=sz: iso.VEG[kind](s, sz)); VOFF[name] = (off, im2.size)
     (offx, offy), _ = VOFF[name]; sx, sy = pr(X, Y, 0); rv.append([name, round(sx + offx - ox), round(sy + offy - oy)])
-json.dump({'chemins': pos, 'routes': routes, 'retirer': rv}, open(f'{OUT}/village.json', 'w'), separators=(',', ':'))
+veg_l = []
+for (kind, sz, X, Y) in veg:
+    name = f'v_{kind}_{int(sz * 10)}'
+    if name not in VOFF: im2, off = iso.spr(lambda s, kind=kind, sz=sz: iso.VEG[kind](s, sz)); VOFF[name] = (off, im2.size)
+    if not os.path.exists(f'{OUT}/{name}.png'): iso.spr(lambda s, kind=kind, sz=sz: iso.VEG[kind](s, sz))[0].save(f'{OUT}/{name}.png')
+    (offx, offy), (w2, h2) = VOFF[name]; sx, sy = pr(X, Y, 0); veg_l.append([name, round(sx + offx - ox), round(sy + offy - oy), w2, h2, round(X + Y)])
+# grille de marche : . bloqué · g herbe · p dalles ; tuiles des troncs bloquées (sauf si un chemin passe)
+pav = base | ALL0 | set().union(*paths.values())
+bloq = set(FOOT) | set(iso.PONDT)
+for (kind, sz, X, Y) in veg:
+    t = (int(X // T), int(Y // T))
+    if t not in pav: bloq.add(t)
+grille = [''.join('.' if (i, j) not in iso.MASK or (i, j) in bloq else ('p' if (i, j) in pav else 'g') for i in range(iso.G)) for j in range(iso.G)]
+portes = {k: list(v) for k, v in doors.items()}
+import iso as _i
+json.dump({'chemins': pos, 'routes': routes, 'retirer': rv, 'veg': veg_l, 'grille': grille, 'portes': portes, 'org': [round(_i.OX - ox), round(_i.OY - oy)]}, open(f'{OUT}/village.json', 'w'), separators=(',', ':'))
 print('chemins', {k: len(v) for k, v in paths.items()}, 'routes ok')
 
 # ---- ruines dessinées en volume : socle fissuré, colonnes brisées, tambours couchés, pans de mur, gravats
