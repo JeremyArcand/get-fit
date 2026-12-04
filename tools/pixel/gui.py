@@ -280,6 +280,38 @@ sheet.save(f'{OUT}/icones.png')
 
 
 # ---------------------------------------------------------------- bouton de carte (32×32)
+def bouton_boutique():
+    """étal de marchand : auvent rayé, comptoir, marchandises"""
+    f = Px(32, 32)
+    for x in (4, 27): f.r(x, 9, x + 1, 28, W1)                       # poteaux
+    f.r(3, 18, 28, 27, W2); f.r(3, 18, 28, 19, (206, 150, 90)); f.r(3, 26, 28, 27, W0)   # comptoir
+    for x in range(5, 27, 4): f.r(x, 21, x, 25, W1)
+    f.ell(9, 16, 2.5, 2.5, lambda d, x, y: R1 if x > 8 else R2)       # pomme
+    f.r(13, 13, 16, 17, P2); f.r(13, 13, 16, 13, P1); f.p(14, 12, W1)  # jarre
+    f.ell(21, 16, 3, 2, lambda d, x, y: G2 if y < 16 else G1); f.p(20, 15, G3)   # pièces
+    for y in range(3, 11):                                           # auvent rayé
+        x0 = 2 - (y - 3) // 3; x1 = 29 + (y - 3) // 3
+        for x in range(x0, x1 + 1): f.p(x, y, R1 if (x // 4) % 2 == 0 else BLANC)
+    for x in range(1, 31):
+        if x % 4 < 2: f.p(x, 11, R1 if (x // 4) % 2 == 0 else BLANC)
+    f.r(2, 3, 29, 3, R0)
+    return f.img(contour=True)
+
+
+def bouton_quetes():
+    """parchemin des quêtes du jour avec un sceau de cire"""
+    f = Px(32, 32)
+    for y in range(5, 28): f.r(6, y, 25, y, P2)
+    for y in range(7, 26, 3): f.r(9, y, 21 - (y % 2) * 3, y, (170, 140, 100))
+    for y in (3, 4, 5, 6): f.r(4, y, 27, y, W2 if y in (4, 5) else W1)
+    for y in (26, 27, 28, 29): f.r(4, y, 27, y, W2 if y in (27, 28) else W1)
+    f.r(3, 3, 3, 6, W0); f.r(28, 3, 28, 6, W0); f.r(3, 26, 3, 29, W0); f.r(28, 26, 28, 29, W0)
+    f.ell(21, 21, 4, 4, lambda d, x, y: R1 if d > .35 else R2)       # sceau
+    f.r(20, 19, 21, 21, (255, 220, 200)); f.p(20, 23, (255, 220, 200)); f.p(21, 23, (255, 220, 200))
+    f.r(19, 25, 20, 28, R0); f.r(22, 25, 23, 27, R0)                  # rubans
+    return f.img(contour=True)
+
+
 def bouton_carte():
     f = Px(32, 32)
     # parchemin déroulé, légèrement incliné
@@ -313,7 +345,7 @@ for n, im in [('cadre', cadre()), ('fente', fente()), ('slot', slot()), ('tag', 
               ('b_parchemin', bouton((243, 227, 192), (255, 246, 222), (214, 190, 146), (164, 132, 90))),
               ('b_pierre', bouton((160, 152, 144), (190, 184, 176), (128, 120, 112), (92, 86, 80))),
               ('b_rouge', bouton((206, 60, 52), (240, 110, 96), (160, 36, 34), (110, 20, 24))),
-              ('carte_btn', bouton_carte())]:
+              ('carte_btn', bouton_carte()), ('boutique_btn', bouton_boutique()), ('quetes_btn', bouton_quetes())]:
     im.save(f'{OUT}/{n}.png')
 json.dump([n for n, _ in ICONES], open(f'{OUT}/icones.json', 'w'))
 prev = Image.new('RGBA', (16 * len(ICONES), 16), (243, 227, 192, 255)); prev.alpha_composite(sheet)

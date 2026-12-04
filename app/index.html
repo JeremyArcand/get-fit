@@ -282,8 +282,8 @@ dialog.fiche h3{margin-bottom:10px}
 dialog.fiche .btnp{display:flex;width:100%;margin-top:8px;font-size:15px}
 .gb:active,dialog.fiche button.btn:active,dialog.fiche .btnp:active,.rpanel .btn:active,.mapov .btn:active{translate:0 2px}
 dialog.fiche .btn.alt,dialog.fiche .btnp.alt,.gb.alt{border-image-source:url(assets/ui/gui/b_parchemin.png);color:#3a2616;text-shadow:none}
-.gb.or,dialog.fiche [data-fp].btn,dialog.fiche [data-deco].btn,dialog.fiche [data-act=plus]{border-image-source:url(assets/ui/gui/b_or.png);color:#3a2616;text-shadow:0 1px 0 #fff6}
-.gb.vert,dialog.fiche [data-defi].btn,dialog.fiche [data-act=equiper]{border-image-source:url(assets/ui/gui/b_vert.png)}
+.gb.or,dialog.fiche [data-fp].btn,dialog.fiche [data-deco].btn,dialog.fiche [data-achat].btn,dialog.fiche [data-act=plus]{border-image-source:url(assets/ui/gui/b_or.png);color:#3a2616;text-shadow:0 1px 0 #fff6}
+.gb.vert,dialog.fiche [data-defi].btn,dialog.fiche [data-qj].btn,dialog.fiche [data-act=equiper]{border-image-source:url(assets/ui/gui/b_vert.png)}
 .gb.bleu,dialog.fiche [data-tal].btn,dialog.fiche [data-act=fusion],.mapov [data-voir]{border-image-source:url(assets/ui/gui/b_bleu.png)}
 .gb:disabled,dialog.fiche button.btn:disabled,dialog.fiche .btnp:disabled,.rpanel .btn:disabled,.mapov .btn:disabled{border-image-source:url(assets/ui/gui/b_pierre.png)!important;color:#e8e2da!important;text-shadow:0 1px 0 #0004!important;opacity:1;cursor:default;translate:none}
 dialog.fiche{border:12px solid transparent;border-radius:0;border-image:url(assets/ui/gui/cadre.png) 6 fill/12px stretch;background:none;box-shadow:none;filter:drop-shadow(0 8px 0 #0008);image-rendering:pixelated;width:min(calc(100vw - 20px),410px)}
@@ -351,6 +351,15 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 @keyframes cible{to{filter:drop-shadow(0 0 6px #fff6b0) brightness(1.08)}}
 .survol{outline:3px dashed #fff;outline-offset:-4px}
 .vitrine.survol{outline-offset:2px}
+.vbtns{position:absolute;left:8px;top:calc(112px + env(safe-area-inset-top));z-index:4;display:flex;flex-direction:column;gap:10px}
+.vbtn{position:relative;padding:0;border:0;background:none;box-shadow:none;cursor:pointer}
+.vbtn img{display:block;width:56px;height:56px;image-rendering:pixelated;filter:drop-shadow(0 3px 0 #0006);transition:filter .12s}
+.vbtn span{position:absolute;left:100%;top:50%;translate:4px -50%;padding:1px 7px;background:#1b1410;color:#fff;font:800 12px Figtree,sans-serif;border:2px solid #fff;white-space:nowrap;opacity:0;transition:opacity .12s;pointer-events:none}
+.vbtn:hover img,.vbtn:focus-visible img{filter:drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff)}
+.vbtn:hover span,.vbtn:focus-visible span{opacity:1}.vbtn:focus{outline:none}
+.pastille{position:absolute;right:-4px;top:-4px;min-width:20px;height:20px;padding:0 4px;border:2px solid #1b1410;border-radius:10px;background:#ce3c34;color:#fff;font:800 11px/16px Figtree,sans-serif;font-style:normal;text-align:center;animation:pastille 1s ease-in-out infinite alternate}
+@keyframes pastille{to{transform:scale(1.12)}}
+.adv:not([data-tab=village]) .vbtns{display:none}
 </style>
 </head>
 <body>
@@ -364,6 +373,7 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 <section class="adv" id="adv" aria-label="Mode Aventure">
 <div class="world" id="world"></div>
 <div class="advView" id="advView"></div>
+<div class="vbtns" id="vbtns"></div>
 <div class="hud"><button class="back" data-mode="suivi"><img class="px" src="assets/ui/coeur.png" alt="" width="18" height="18">Suivi</button><div class="row" style="gap:6px" id="chips"></div></div>
 <button class="heroCard" id="heroCard" data-tab="heros"></button>
 </section>
@@ -568,7 +578,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en'];
+const JEU=['quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -762,6 +772,7 @@ function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(1
  ${eq?b('retirer',`${ic('retirer')}Retirer`,1,1):b('equiper',`${ic('equiper')}Équiper`,1)}${av}
  ${o.r<4?b('fusion',`${ic('fusion')}Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${ic('or')}${nb(cf)}`,sem.length>=3&&S.gold>=cf)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
  ${eq?'':b('vendre',`${ic('sac')}Vendre · +${ic('or')}${nb(prixVente(o))}`,1,1)}`,o.n,banObj(o))}
+function compterUp(){const d=jourISO();if(S.jour?.d!==d)S.jour={d,up:0};S.jour.up++}
 function porterObj(o,on){let m;if(on){S.eq[o.s]=o.id;m=`Équipé : ${o.n}`;const w=objet(S.eq.arme);if(o.s==='arme'&&deuxMains(o)&&S.eq.bouclier){delete S.eq.bouclier;m+=' · bouclier rangé (arc à deux mains)'}else if(o.s==='bouclier'&&w&&deuxMains(w)){delete S.eq.arme;m+=' · arc rangé'}}else{delete S.eq[o.s];m=`Retiré : ${o.n}`}return m}
 /* Glisser-déposer dans l'onglet Héros : objet → case ou héros pour l'équiper, objet porté → inventaire pour le retirer.
    Souris : on glisse tout de suite. Doigt : appui long (0,25 s) puis on glisse, pour ne pas gêner le défilement. */
@@ -791,7 +802,7 @@ addEventListener('contextmenu',e=>{if(e.target.closest('.hv [data-obj]'))e.preve
 function agir(b){const o=objet(+b.dataset.id),a=b.dataset.act,c=compute(),oter=x=>S.inv=S.inv.filter(y=>y!==x);let m,garde;if(!o)return;
  if(a==='equiper')m=porterObj(o,true);
  else if(a==='retirer')m=porterObj(o,false);
- else if(a==='plus'){const k=coutPlus(o);if(S.gold<k||o.p>=Math.min(10,c.forge))return;S.gold-=k;o.p++;m=`${o.n} +${o.p}`;garde=o.id}
+ else if(a==='plus'){const k=coutPlus(o);if(S.gold<k||o.p>=Math.min(10,c.forge))return;S.gold-=k;o.p++;compterUp();m=`${o.n} +${o.p}`;garde=o.id}
  else if(a==='vendre'){if(porte(o))return;S.gold+=prixVente(o);m=`Vendu : +${prixVente(o)} or`;oter(o)}
  else if(a==='fusion'){const k=coutFusion(o),l=semblables(o).slice(0,3);if(S.gold<k||l.length<3||o.r>=4)return;S.gold-=k;l.forEach(oter);const x={id:++S.seq,s:o.s,m:modId(o),n:o.n,r:o.r+1,p:0};S.inv.push(x);m=`Fusion : ${x.n}, ${RAR[x.r][0]}`;garde=x.id}
  Son.sfx({equiper:'equiper',retirer:'retirer',plus:'marteau',vendre:'or',fusion:'talent'}[a]);save();b.closest('dialog').close();render();if(garde)ficheObjet(garde);toast(m)}
@@ -974,11 +985,46 @@ function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()
 function chipsHtml(c){const m=c.prochain?`${Math.floor(c.prochain/60)}:${String(c.prochain%60).padStart(2,'0')}`:'';
  return`<span class="chip" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" title="${c.prochain?`+${dec(c.taux)} dans ${m}`:'Énergie pleine'}" aria-label="${c.energy} énergie sur ${c.cap}">${ic('energie')}${c.energy}${c.prochain&&!createur()?`<small class="t11" style="color:#6b5a48">${m}</small>`:''}</span>${createur()?'<span class="chip test" title="Profil de test : tes vraies données sont dans Profil">TEST</span>':''}<button class="chip son" data-son aria-label="Son : ${{tout:'musique et sons',sons:'sons seulement',muet:'coupé'}[Son.mode()]}">${ic({tout:'note',sons:'son',muet:'muet'}[Son.mode()])}</button>`}
 setInterval(()=>{if(S.mode!=='aventure'||busy||document.hidden)return;const el=$('chips');if(el)el.innerHTML=chipsHtml(compute())},1000);
+
+/* ===== Quêtes du jour (parchemin) et Boutique du marchand ===== */
+const graine=d=>[...d].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7);
+const quetesJour=c=>S.quests.filter(q=>q.day===c.n-1);
+const QJ=[
+ {id:'pas',reel:1,n:8000,t:n=>`Faire ${nb(n)} pas aujourd'hui`,f:c=>c.today.steps||0,or:40,en:10,i:'pas'},
+ {id:'pas2',reel:1,n:12000,t:n=>`Faire ${nb(n)} pas aujourd'hui`,f:c=>c.today.steps||0,or:70,en:15,i:'pas'},
+ {id:'seance',reel:1,n:1,t:()=>'Faire une vraie séance',f:c=>c.today.acts.length,or:60,en:20,i:'haltere'},
+ {id:'sommeil',reel:1,n:75,t:()=>'Score de sommeil de 75 ou plus',f:c=>c.today.sleep??0,or:30,en:10,i:'lune'},
+ {id:'victoires',n:2,t:n=>`Gagner ${n} combats`,f:c=>quetesJour(c).filter(q=>q.win).length,or:40,en:0,i:'combat'},
+ {id:'quetes',n:3,t:n=>`Partir en ${n} quêtes`,f:c=>quetesJour(c).length,or:30,en:0,i:'carte'},
+ {id:'forge',n:1,t:()=>'Améliorer un objet à la Forge',f:()=>S.jour?.d===jourISO()?S.jour.up||0:0,or:30,en:0,i:'marteau'}];
+function quetesDuJour(c){const d=jourISO(),g=graine(d),R=QJ.filter(q=>q.reel),J=QJ.filter(q=>!q.reel),pris=S.qj?.d===d?S.qj.pris:[];
+ const a=R[g%R.length],b=R.filter(q=>q!==a&&q.id.slice(0,3)!==a.id.slice(0,3))[(g>>>3)%(R.length-2)]||R.find(q=>q!==a),k=J[(g>>>6)%J.length];
+ return[a,b,k].map(q=>{const v=Math.min(q.n,q.f(c));return{...q,v,fait:v>=q.n,pris:pris.includes(q.id)}})}
+const qjBonus=()=>S.qj?.d===jourISO()&&S.qj.bonus;
+const qjAReclamer=c=>{const L=quetesDuJour(c);return L.filter(x=>x.fait&&!x.pris).length+(L.every(x=>x.pris)&&!qjBonus()?1:0)};
+function vQuetes(c){const L=quetesDuJour(c),tous=L.every(x=>x.pris),h=new Date(),reste=24-h.getHours();
+ return`<div class="row sp"><h3>Quêtes du jour</h3><span class="pill">${ic('check')}${L.filter(x=>x.pris).length}/3</span></div><div class="lig t12">${ic('sablier')}Nouvelles quêtes dans ${reste} h. Deux se font avec ta montre, une dans le jeu.</div>`
+ +L.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px;display:flex;gap:6px;align-items:center">${ic(x.i)}${x.t(x.n)}</b><span class="t12" style="white-space:nowrap">${nb(x.v)}/${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:4px"><span class="lig" style="margin:0">${ic('or')}<b>+${x.or}</b>${x.en?` ${ic('energie')}<b>+${x.en}</b>`:''}</span>${x.pris?`<span class="pill">${ic('check')}Réclamé</span>`:`<button class="btn" data-qj="${x.id}" ${x.fait?'':'disabled'}>${ic('trophee')}Réclamer</button>`}</div></div>`).join('')
+ +`<div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre du jour</b><div class="t12">Les 3 quêtes réclamées : un objet au hasard.</div></div>${qjBonus()?`<span class="pill">${ic('check')}Ouvert</span>`:`<button class="btn" data-qj="bonus" ${tous?'':'disabled'}>${ic('coffre')}Ouvrir</button>`}</div>`}
+/* Boutique : offres renouvelées chaque jour, prix élevés pour que l'équipement reste précieux */
+const PRIX_B=[150,450,1400,4000,12000];
+function offresDuJour(){const d=jourISO(),g=graine(d+'b'),sl=Object.keys(SLOTS),L=[];
+ for(let i=0;i<3;i++){const h=graine(d+'o'+i),s=sl[h%sl.length],ms=Object.keys(MOD[s]),m=ms[(h>>>4)%ms.length],r=i===0?0:i===1?1:[0,1,2,2,1][(h>>>8)%5];L.push({k:'o'+i,s,m,r,prix:PRIX_B[r]})}return L}
+const achatsB=()=>S.bq?.d===jourISO()?S.bq.a:{};
+function vBoutique(c){const A=achatsB(),O=offresDuJour(),or=`<span class="t12" style="margin-left:auto">${ic('or')} ${nb(S.gold)}</span>`,btn=(k,prix,ok,t)=>`<button class="btn" data-achat="${k}" ${ok&&S.gold>=prix?'':'disabled'}>${t||''}${ic('or')}${nb(prix)}</button>`;
+ return`<div class="row sp"><h3>Boutique</h3>${or}</div><div class="lig t12">${ic('sablier')}Le marchand change ses objets chaque jour.</div>
+ <h3 class="rub">${ic('def')}Objets du jour</h3>`+O.map(o=>{const x={...o,n:MOD[o.s][o.m][0],p:0};return`<div class="tal row">${slotO(x)}<div style="flex:1;min-width:0"><b>${MOD[o.s][o.m][0]}</b> ${rar(x)}<div>${stIc(stats(x))}</div>${MOD[o.s][o.m][2]?'<div class="t12">À deux mains</div>':''}</div>${A[o.k]?`<span class="pill">${ic('check')}Acheté</span>`:btn(o.k,o.prix,1)}</div>`}).join('')
+ +`<h3 class="rub">${ic('sac')}Provisions</h3>
+ <div class="tal row">${ic('energie',1)}<div style="flex:1"><b>Potion d'énergie</b><div class="t12">+30 énergie tout de suite · ${2-(A.potion||0)}/2 aujourd'hui</div></div>${btn('potion',120,(A.potion||0)<2&&!createur())}</div>
+ <div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre mystère</b><div class="t12">Un objet au hasard, rareté selon la chance · 1 par jour</div></div>${A.coffre?`<span class="pill">${ic('check')}Acheté</span>`:btn('coffre',600,1)}</div>`}
+function panneau(id){const d=fiche(id==='quetes'?vQuetes(compute()):vBoutique(compute()),id==='quetes'?'Quêtes du jour':'Boutique',`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bimg" src="assets/ui/gui/${id}_btn.png" alt="" width="96" height="96"></div>`);d.dataset.panneau=id}
+function majPanneau(b){const d=b.closest('dialog[data-panneau]');render();if(d){const f=d.querySelector('.fin'),y=f.scrollTop;f.innerHTML=d.dataset.panneau==='quetes'?vQuetes(compute()):vBoutique(compute());f.scrollTop=y}}
+function vBoutonsVillage(c){const k=qjAReclamer(c);return`<button class="vbtn" data-panneau="quetes" aria-label="Quêtes du jour${k?`, ${k} à réclamer`:''}"><img src="assets/ui/gui/quetes_btn.png" alt=""><span>Quêtes</span>${k?`<i class="pastille">${k}</i>`:''}</button><button class="vbtn" data-panneau="boutique" aria-label="Boutique"><img src="assets/ui/gui/boutique_btn.png" alt=""><span>Boutique</span></button>`}
 function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=='aventure'?null:onglet()==='carte'?zoneRoute:'village');if(!S.days.length)S.days.push({date:jourISO(),acts:[],sleep:null,steps:0,rhrG:null,vide:1});if(createur())S.gold=Math.max(S.gold||0,999999);const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=chipsHtml(c);if(!createur()){if(S.nivVu&&c.hero>S.nivVu){Son.sfx('niveau');setTimeout(()=>toast(`Niveau ${c.hero} !`),50)}if(c.hero!==S.nivVu)S.nivVu=c.hero}
-  if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('heroCard').innerHTML=vHeroCard(c);
+  if(t==='village'){$('world').innerHTML=vScene(c);initIle()}$('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):'';$('heroCard').innerHTML=vHeroCard(c);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route';v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(rt)montrerRoute(c);else initMap(c)}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
@@ -989,7 +1035,16 @@ function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=
  return c}
 function advance(choice,sleep){S.gold+=orPas(S.days[S.days.length-1]);const i=S.days.length,d=genDay(i,choice);d.sleep=sleep;S.days.push(d)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||busy||sansClic)return;
- if(!b.matches('[data-q],[data-mimic],[data-act],[data-fp],[data-defi],[data-tal],[data-deco],[data-son],[data-carteov],[data-fermeov],[data-portail],[data-mode],[data-a],[data-ferme]'))Son.sfx('clic');
+ if(!b.matches('[data-q],[data-mimic],[data-act],[data-qj],[data-achat],[data-fp],[data-defi],[data-tal],[data-deco],[data-son],[data-carteov],[data-fermeov],[data-portail],[data-mode],[data-a],[data-ferme]'))Son.sfx('clic');
+ if(b.dataset.panneau&&!b.closest('dialog'))return panneau(b.dataset.panneau);
+ if(b.dataset.qj){const c=compute(),d=jourISO();if(S.qj?.d!==d)S.qj={d,pris:[],bonus:false};
+  if(b.dataset.qj==='bonus'){if(S.qj.bonus||!quetesDuJour(c).every(x=>x.pris))return;S.qj.bonus=true;const o=tirerObjet(c,'du parchemin');Son.sfx('butin',o.r);save();majPanneau(b);return toast(`Coffre du jour : ${o.n} (${RAR[o.r][0]})`)}
+  const x=quetesDuJour(c).find(x=>x.id===b.dataset.qj);if(!x||!x.fait||x.pris)return;S.qj.pris.push(x.id);S.gold+=x.or;if(x.en&&S.en)S.en.v=Math.min(c.cap,S.en.v+x.en);Son.sfx('defi');save();majPanneau(b);return toast(`Quête réussie : +${x.or} or${x.en?`, +${x.en} énergie`:''}`)}
+ if(b.dataset.achat){const c=compute(),d=jourISO(),k=b.dataset.achat;if(S.bq?.d!==d)S.bq={d,a:{}};const A=S.bq.a;let m;
+  if(k==='potion'){if((A.potion||0)>=2||S.gold<120||createur())return;S.gold-=120;A.potion=(A.potion||0)+1;S.en.v=Math.min(c.cap,S.en.v+30);m='+30 énergie';Son.sfx('talent')}
+  else if(k==='coffre'){if(A.coffre||S.gold<600)return;S.gold-=600;A.coffre=1;const o=tirerObjet(c,'du marchand');m=`Coffre mystère : ${o.n} (${RAR[o.r][0]})`;Son.sfx('butin',o.r)}
+  else{const o=offresDuJour().find(x=>x.k===k);if(!o||A[k]||S.gold<o.prix)return;S.gold-=o.prix;A[k]=1;const x={id:++S.seq,s:o.s,m:o.m,n:MOD[o.s][o.m][0]+' du marchand',r:o.r,p:0};S.inv.push(x);m=`Acheté : ${x.n} (${RAR[x.r][0]})`;Son.sfx('or')}
+  save();majPanneau(b);return toast(m)}
  if(b.dataset.son!==undefined){const m=Son.basculer();toast(m==='tout'?'Musique et sons activés':m==='sons'?'Musique coupée, sons gardés':'Son coupé');$('chips').innerHTML=chipsHtml(compute());if(m!=='muet')Son.sfx('clic');return}
  if(b.dataset.mode){if(b.dataset.mode!==S.mode)S.mode==='suivi'?versAventure():versSuivi();return}
  if(b.dataset.bat){if(b.closest('.pan')?.dataset.glisse)return;return ficheBat(b.dataset.bat)}
@@ -997,7 +1052,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.terrain!=null){if(b.closest('.pan')?.dataset.glisse)return;return ficheTerrain()}
  if(b.id==='zvPlus')return zoomIle(ZOOMS.find(z=>z>zIle+.01)??3);
  if(b.id==='zvMoins')return zoomIle([...ZOOMS].reverse().find(z=>z<zIle-.01)??.35);
- if(b.dataset.fp){const o=objet(+b.dataset.fp),c=compute();if(!o||S.gold<coutPlus(o)||o.p>=Math.min(10,c.forge))return;S.gold-=coutPlus(o);o.p++;Son.sfx('marteau');save();majFiche(b);toast(`${o.n} +${o.p}`);return}
+ if(b.dataset.fp){const o=objet(+b.dataset.fp),c=compute();if(!o||S.gold<coutPlus(o)||o.p>=Math.min(10,c.forge))return;S.gold-=coutPlus(o);o.p++;Son.sfx('marteau');compterUp();save();majFiche(b);toast(`${o.n} +${o.p}`);return}
  if(b.dataset.defi){const c=compute(),x=defisSemaine(c).find(x=>x.id===b.dataset.defi);if(!x||!x.fait||x.pris)return;const k=semI(c);if(S.defis?.k!==k)S.defis={k,pris:[]};S.defis.pris.push(x.id);Son.sfx('defi');S.gold+=x.or;let m=`Défi réussi : +${x.or} or`;
   if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');m+=` · ${o.n} (${RAR[o.r][0]})`}save();majFiche(b);toast(m);return}
  if(b.dataset.tal){const c=compute(),id=b.dataset.tal;if(id==='reset'){S.tal={};save();majFiche(b);toast('Talents réinitialisés');return}
