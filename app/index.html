@@ -382,6 +382,13 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .ani{display:inline-block;flex:none;background-image:url(assets/heros/animaux.png);background-repeat:no-repeat;background-position-x:var(--a);image-rendering:pixelated;animation:aniB 1s infinite}
 @keyframes aniB{0%,49.9%{background-position-x:var(--a)}50%,100%{background-position-x:var(--b)}}
 .ani.inconnu{filter:brightness(0) opacity(.35)}
+.ani.oeuf{animation:aniB 1.4s infinite}.ani.mystere{filter:brightness(.15) sepia(1) opacity(.7)}
+.ogrid{display:flex;flex-wrap:wrap;gap:10px;margin-top:8px}.ocase{display:flex;flex-direction:column;align-items:center;gap:4px}
+.eclo{position:relative;display:grid;place-items:center;height:150px;margin-top:8px;border:8px solid transparent;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;background:radial-gradient(#fff8d6,#f0d79a);background-clip:padding-box;image-rendering:pixelated}
+.eclo>*{grid-area:1/1}.eclo b{align-self:end;font:800 14px Cinzel,serif;color:#3a2616}
+.eclo .casse{animation:casse 1.3s forwards}.eclo .nait{opacity:0;animation:aniB 1s infinite,nait .6s 1.2s forwards}
+@keyframes casse{0%,60%{transform:rotate(0)}10%,30%,50%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}75%{transform:scale(1.25);filter:brightness(2.5)}100%{transform:scale(1.6);opacity:0;filter:brightness(4)}}
+@keyframes nait{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 .enclos{display:grid;place-items:center;height:120px;margin-top:8px;border:8px solid transparent;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;background:linear-gradient(#bfe3f5 55%,#8fbf5c 55%);background-clip:padding-box;image-rendering:pixelated}
 .anile{position:absolute;pointer-events:none;filter:drop-shadow(0 1px 0 #0003)}
 .anivit{position:absolute;right:2px;bottom:6px;z-index:2}
@@ -667,7 +674,7 @@ ISO.fontaine=[PLOTS[0][0]+(2),PLOTS[0][1]+(-4),87,66,PLOTS[0][4]];
 const DECO_ILE={colonne:['d_colonne','d_colonne2'],statue:['d_statue'],fontaine:['d_fontaine']};
 const ILE_W=1054,ILE_H=994,ILE_PX=540,ILE_PY=361,ZOOMS=[.35,.5,.75,1,1.5,2,3];
 let panXY=null,zIle=1.5;
-function plaqueBat(id,c){return{animalerie:(()=>{const a=animalActif();return a?`${ANIMAUX.find(x=>x[0]===a)[1].split(' ')[0]} · ${STADES[stadeAni(a)][0]}`:'Adopte un compagnon'})(),fontaine:(()=>{const k=(S.exp||[]).filter(x=>Date.now()>=x.fin).length;return k?`${k} expédition${k>1?'s':''} prête${k>1?'s':''}`:`${S.dr||0} drachme${(S.dr||0)>1?'s':''}`})(),portail:'Vers la carte',temple:`${c.today.etat}`,forge:`Niv. ${c.forge}`,stade:`Niv. ${c.stade}`,agora:`Niv. ${c.agora}`,colisee:(()=>{const d=defisSemaine(c),f=d.filter(x=>x.fait).length;return`${f}/3 défis`})(),bibliotheque:ptsTal(c)?`${ptsTal(c)} point${ptsTal(c)>1?'s':''} à placer`:'Talents'}[id]}
+function plaqueBat(id,c){return{animalerie:(()=>{const A=S.ani||{},a=animalActif();if(A.couv&&pasCouv()>=PAS_OEUF(A.couv.t))return'Œuf prêt à éclore !';if(A.couv)return`Œuf : ${Math.floor(100*pasCouv()/PAS_OEUF(A.couv.t))} %`;return a?`${nomA(a).split(' ')[0]} · ${STADES[stadeAni(a)][0]}`:A.mission?'Un œuf t\'attend':'Mission : un œuf'})(),fontaine:(()=>{const k=(S.exp||[]).filter(x=>Date.now()>=x.fin).length;return k?`${k} expédition${k>1?'s':''} prête${k>1?'s':''}`:`${S.dr||0} drachme${(S.dr||0)>1?'s':''}`})(),portail:'Vers la carte',temple:`${c.today.etat}`,forge:`Niv. ${c.forge}`,stade:`Niv. ${c.stade}`,agora:`Niv. ${c.agora}`,colisee:(()=>{const d=defisSemaine(c),f=d.filter(x=>x.fait).length;return`${f}/3 défis`})(),bibliotheque:ptsTal(c)?`${ptsTal(c)} point${ptsTal(c)>1?'s':''} à placer`:'Talents'}[id]}
 function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id,at=k=>{const[x,y,w,h,d]=ISO[k];return`left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}`};
  return`<div class="pan" id="pan"><div class="ile" id="ileBox" style="width:${ILE_W*zIle}px;height:${ILE_H*zIle}px"><div class="monde" id="monde" style="transform:scale(${zIle})">
  ${[[20,60,'nuage1',38],[330,0,'nuage2',52],[700,50,'nuage3',44],[60,900,'nuage2',60],[560,980,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
@@ -787,27 +794,61 @@ function vFontaine(c){const dr=S.dr||0,mes=PERSOS.filter(x=>etoiles(x[0])),tabs=
    else h+=`<div class="tal" style="display:block"><b>Place ${i+1} libre</b>${libres.length?`<div class="row" style="gap:6px;margin-top:6px">${EXP_D.map(([d,t])=>`<button class="mini2 ${expDuree===d?'on':''}" data-duree="${d}">${t}</button>`).join('')}</div><div class="pgrid petit">${libres.map(x=>`<button data-envoi="${x[0]}" aria-label="Envoyer ${x[1]}">${carteP(x[0])}</button>`).join('')}</div><div class="t12">Touche un personnage pour l'envoyer ${expDuree} h.</div>`:`<div class="t12">Aucun personnage libre. Invoque des héros (ceux de l'équipe ne partent pas).</div>`}</div>`}}
  return h}
 
-/* ===== Animalerie : un compagnon qui grandit avec tes vraies séances ===== */
-const ANIMAUX=[['chouette',"Chouette d'Athéna",{butin:3},'Porte chance : plus de butin après les combats.'],['chien','Chien de chasse',{def:3,pv:10},'Fidèle et protecteur : plus de défense et de PV.'],['pegase','Poulain ailé',{en:10},'Fils de Pégase : ton énergie se recharge plus vite.']];
-const STADES=[['Bébé',0],['Jeune',5],['Adulte',15],['Légendaire',35]],PRIX_ANI=500,PRIX_NOURRIR=25;
-const animalActif=()=>S.ani?.actif||null,liens=id=>S.ani?.liens?.[id]||0;
+/* ===== Animalerie : œufs qu'on fait éclore en marchant, compagnons qui grandissent avec les séances, élevage d'hybrides ===== */
+const ANIMAUX=[
+ ['chouette',"Chouette d'Athéna",{butin:3},'Porte chance : plus de butin.'],
+ ['chien','Chien de chasse',{def:3,pv:10},'Fidèle et protecteur.'],
+ ['poulain','Poulain',{en:10},'Ton énergie se recharge plus vite.'],
+ ['lionceau','Lionceau de Némée',{atk:3},'Petit mais féroce.'],
+ ['serpent','Serpent de Delphes',{esq:1},'Rapide comme l\'éclair.'],
+ ['griffon','Griffon',{atk:3,butin:3},'Chouette + Lionceau.'],
+ ['pegase','Pégase',{en:12,esq:1},'Chouette + Poulain.'],
+ ['orthros','Orthros',{atk:2,def:4,pv:15},'Chien + Serpent.'],
+ ['chimere','Chimère',{atk:5,esq:1},'Lionceau + Serpent.'],
+ ['hippocampe','Hippocampe',{or:5,en:8},'Poulain + Serpent.']];
+const BASE_A=['chouette','chien','poulain','lionceau','serpent'],HYBR={'chouette+lionceau':'griffon','chouette+poulain':'pegase','chien+serpent':'orthros','lionceau+serpent':'chimere','poulain+serpent':'hippocampe'};
+const STADES=[['Bébé',0],['Jeune',5],['Adulte',15],['Légendaire',35]],PRIX_NOURRIR=25,PRIX_ELEVAGE=300,PRIX_OEUF=1500;
+const PAS_OEUF=id=>BASE_A.includes(id)?15000:30000,nomA=id=>ANIMAUX.find(x=>x[0]===id)[1],hybride=id=>!BASE_A.includes(id);
+const animalActif=()=>S.ani?.actif||null,liens=id=>S.ani?.liens?.[id]||0,possede=id=>!!S.ani?.adoptes?.includes(id);
 const stadeAni=id=>{const l=liens(id);let k=0;STADES.forEach(([,m],i)=>{if(l>=m)k=i});return k};
+const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.ani.decouv??=[];S.ani.repos??={};return S.ani};
 function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0},a=animalActif();if(a){const st=stadeAni(a)+1;for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st}return b}
-const spriteAni=(id,px=32,cl='',st=stadeAni(id))=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani ${cl}" style="width:${px}px;height:${px}px;background-size:${8*px}px ${3*px}px;background-position-y:-${i*px}px;--a:-${st*2*px}px;--b:-${(st*2+1)*px}px"></span>`};
+const spriteAni=(id,px=32,cl='',st=stadeAni(id))=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${st*2*px}px;--b:-${(st*2+1)*px}px"></span>`};
+const spriteOeuf=(id,px=32,cl='')=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani oeuf ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${8*px}px;--b:-${9*px}px"></span>`};
 const stAni=b=>`<span class="sts">${Object.entries(b).filter(([,v])=>v).map(([k,v])=>`<span>${ic(k==='en'?'energie':ST_P[k][0])}+${v}${k==='en'||ST_P[k]?.[2]?' %':''}</span>`).join('')}</span>`;
-let aniSel=null;
-function vAnimalerie(c){const a=animalActif(),adoptes=ANIMAUX.filter(x=>liens(x[0])>0||S.ani?.adoptes?.includes(x[0])),nourri=S.ani?.nourri===jourISO();
+const oeufAuHasard=()=>BASE_A[Math.floor(Math.random()*BASE_A.length)];
+function donnerOeuf(id){ani0().nid.push(id);return`un œuf ${hybride(id)?'scintillant':'de '+nomA(id).split(' ')[0].toLowerCase()}`}
+/* pas faits depuis que l'œuf couve (les pas du jour de départ comptent à partir de ce moment) */
+function pasCouv(){const c=S.ani?.couv;if(!c)return 0;if(createur())return PAS_OEUF(c.t);let tot=0;
+ S.days.forEach((d,i)=>{if(d.date?d.date>=c.d0:i>=c.i0)tot+=d.steps||0});return Math.max(0,tot-c.p0)}
+const repos=id=>S.ani?.repos?.[id]&&S.ani.repos[id]>jourISO(),eligible=id=>possede(id)&&stadeAni(id)>=1&&!repos(id);
+let aniParents=[],eclosion=null;
+function vAnimalerie(c){const A=ani0(),a=animalActif(),nourri=A.nourri===jourISO(),wins=S.quests.filter(q=>q.win).length;
  let h=`<div class="row sp"><h3>Animalerie</h3><span class="t12">${ic('or')} ${nb(S.gold)}</span></div>`;
- if(!a)return h+`<div class="tal lig">${ic('info',1)}<span>Choisis ton premier compagnon, c'est gratuit. Il grandit à chaque vraie séance et donne un bonus à ton héros.</span></div>`
-  +ANIMAUX.map(x=>`<div class="tal row">${spriteAni(x[0],64,'',2)}<div style="flex:1;min-width:0"><b>${x[1]}</b><div class="t12">${x[3]}</div></div><button class="btn" data-adopte="${x[0]}">${ic('plus')}Adopter</button></div>`).join('');
- const x=ANIMAUX.find(y=>y[0]===a),st=stadeAni(a),l=liens(a),proch=STADES[st+1];
- h+=`<div class="enclos">${spriteAni(a,96)}</div><div class="row sp" style="margin-top:6px"><b style="font:800 16px Cinzel,serif">${x[1]}</b><span class="pill">${ic('etoile')}${STADES[st][0]}</span></div>
- <div class="lig t12">${ic('pv')}Lien : ${l}${proch?` / ${proch[1]} pour devenir ${proch[0]}`:' · stade maximum'}</div>${proch?bar(l-STADES[st][1],proch[1]-STADES[st][1]):''}
- <div class="lig">${ic('xp')}<span>Bonus : </span>${stAni(bonusAnimal())}</div>
- <div class="tal lig">${ic('haltere',1)}<span>+1 lien à chaque vraie séance. Tu peux aussi le nourrir une fois par jour.</span></div>
- <button class="btnp" data-nourrir ${!nourri&&S.gold>=PRIX_NOURRIR?'':'disabled'}>${ic('sac')}${nourri?'Déjà nourri aujourd\'hui':`Nourrir · +1 lien · ${ic('or')}${PRIX_NOURRIR}`}</button>
- <h3 class="rub">${ic('coffre')}Tes compagnons</h3>`
- +ANIMAUX.map(y=>{const own=adoptes.some(z=>z[0]===y[0]);return`<div class="tal row">${spriteAni(y[0],48,own?'':'inconnu',own?stadeAni(y[0]):2)}<div style="flex:1;min-width:0"><b>${y[1]}</b><div class="t12">${own?`${STADES[stadeAni(y[0])][0]} · lien ${liens(y[0])}`:y[3]}</div></div>${y[0]===a?`<span class="pill">${ic('check')}Avec toi</span>`:own?`<button class="btn" data-actif="${y[0]}">${ic('equiper')}Prendre</button>`:`<button class="btn" data-adopte="${y[0]}" ${S.gold>=PRIX_ANI?'':'disabled'}>${ic('or')}${PRIX_ANI}</button>`}</div>`}).join('');
+ if(eclosion)h+=`<div class="eclo">${spriteOeuf(eclosion.t,96,'casse')}${spriteAni(eclosion.t,96,'nait',0)}<b>${eclosion.msg}</b></div>`;
+ if(a){const st=stadeAni(a),l=liens(a),proch=STADES[st+1];
+  h+=`<div class="enclos">${spriteAni(a,96)}</div><div class="row sp" style="margin-top:6px"><b style="font:800 16px Cinzel,serif">${nomA(a)}</b><span class="pill">${ic('etoile')}${STADES[st][0]}</span></div>
+  <div class="lig t12">${ic('pv')}Lien : ${l}${proch?` / ${proch[1]} pour devenir ${proch[0]}`:' · stade maximum'}</div>${proch?bar(l-STADES[st][1],proch[1]-STADES[st][1]):''}
+  <div class="lig">${ic('xp')}<span>Bonus : </span>${stAni(bonusAnimal())}</div>
+  <button class="btnp" data-nourrir ${!nourri&&S.gold>=PRIX_NOURRIR?'':'disabled'}>${ic('sac')}${nourri?'Déjà nourri aujourd\'hui':`Nourrir · +1 lien · ${ic('or')}${PRIX_NOURRIR}`}</button>
+  <div class="lig t12">${ic('haltere')}+1 lien à chaque vraie séance.</div>`}
+ if(!A.mission)h+=`<h3 class="rub">${ic('parchemin')}Mission : le nid d'Arcadie</h3><div class="tal row">${spriteOeuf('chouette',48)}<div style="flex:1;min-width:0"><b>Un œuf abandonné attend un héros</b><div class="t12">Gagne 3 combats sur la carte pour le récupérer.</div>${bar(Math.min(3,wins),3)}</div><button class="btn" data-mission ${wins>=3?'':'disabled'}>${ic('coffre')}${Math.min(3,wins)}/3</button></div>`;
+ // couveuse
+ h+=`<h3 class="rub">${ic('pas')}Couveuse<small>éclot en marchant</small></h3>`;
+ if(A.couv){const need=PAS_OEUF(A.couv.t),v=Math.min(need,pasCouv());
+  h+=`<div class="tal row">${spriteOeuf(A.couv.t,64)}<div style="flex:1;min-width:0"><b>Œuf ${hybride(A.couv.t)?'scintillant':'ordinaire'}</b><div class="t12">${ic('pas')} ${nb(v)} / ${nb(need)} pas</div>${bar(v,need)}</div>${v>=need?`<button class="btn" data-eclore>${ic('etoile')}Éclore</button>`:''}</div>`}
+ else h+=`<div class="tal lig">${ic('info',1)}<span>${A.nid.length?'Mets un œuf à couver : il éclot avec tes pas de la montre.':'Aucun œuf. On en trouve avec la mission, en battant un boss pour la première fois, en expédition de 8 h, à la boutique ou par l\'élevage.'}</span></div>`;
+ if(A.nid.length)h+=`<div class="ogrid">${A.nid.map((t,i)=>`<div class="ocase">${spriteOeuf(t,48)}<button class="btn" data-couver="${i}" ${A.couv?'disabled':''}>${ic('pas')}Couver</button></div>`).join('')}</div>`;
+ // élevage
+ const el=ANIMAUX.filter(x=>eligible(x[0])).map(x=>x[0]);
+ h+=`<h3 class="rub">${ic('pv')}Élevage<small>${ic('or')}${PRIX_ELEVAGE}</small></h3>`;
+ if(el.length<2)h+=`<div class="tal lig">${ic('info',1)}<span>Il faut 2 compagnons au stade Jeune ou plus (5 liens). Unis-les pour obtenir un œuf ; certaines paires donnent une créature légendaire.</span></div>`;
+ else{aniParents=aniParents.filter(x=>el.includes(x));const [p1,p2]=aniParents,cle=p1&&p2?[p1,p2].sort().join('+'):null,res=cle&&HYBR[cle];
+  h+=`<div class="lig t12">Choisis 2 parents (repos de 3 jours après un élevage).</div><div class="pgrid petit">${el.map(id=>`<button data-parent="${id}" class="${aniParents.includes(id)?'sel':''}">${`<span class="slotI pslot ${aniParents.includes(id)?'equipe':''}">${spriteAni(id,48)}</span>`}</button>`).join('')}</div>
+  ${cle?`<div class="tal row">${res?spriteOeuf(res,48,A.decouv.includes(res)?'':'mystere'):spriteOeuf(p1,48)}<div style="flex:1;min-width:0"><b>${nomA(p1)} + ${nomA(p2)}</b><div class="t12">${res?(A.decouv.includes(res)?`Donne un œuf de ${nomA(res)}`:'Combinaison mystère…'):'Donne un œuf de l\'un des parents'}</div></div><button class="btn" data-elever ${S.gold>=PRIX_ELEVAGE?'':'disabled'}>${ic('pv')}Unir</button></div>`:''}`}
+ // collection
+ h+=`<h3 class="rub">${ic('coffre')}Compagnons<small>${A.adoptes.length}/${ANIMAUX.length}</small></h3><div class="pgrid">${ANIMAUX.map(x=>{const own=possede(x[0]);return`<button ${own?`data-actif="${x[0]}"`:'disabled'} class="${x[0]===a?'sel':''}" aria-label="${own?x[1]:'Compagnon inconnu'}"><span class="slotI pslot ${x[0]===a?'equipe':''}">${spriteAni(x[0],48,own?'':'inconnu',own?stadeAni(x[0]):2)}</span><span class="t11" style="margin-top:8px;text-align:center">${own?x[1].split(' ')[0]:hybride(x[0])?(A.decouv.includes(x[0])?x[3]:'Hybride ?'):'?'}</span></button>`}).join('')}</div>
+ <div class="lig t12">${ic('info')}Touche un compagnon pour qu'il t'accompagne. Seul celui-là donne son bonus.</div>`;
  return h}
 function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrAvg-c.rhr0,k=semCompletes(),btn=(attr,t,ok)=>`<button class="btn" ${attr} ${ok?'':'disabled'}>${t}</button>`,or=`<span class="t12" style="margin-left:auto">${ic('or')} ${nb(S.gold)}</span>`;
  return({forge:()=>{const max=Math.min(10,c.forge),L=[...S.inv].sort((a,b)=>porte(b)-porte(a)||b.r-a.r||b.p-a.p);
@@ -1128,6 +1169,7 @@ function vBoutique(c){const A=achatsB(),O=offresDuJour(),or=`<span class="t12" s
  <h3 class="rub">${ic('def')}Objets du jour</h3>`+O.map(o=>{const x={...o,n:MOD[o.s][o.m][0],p:0};return`<div class="tal row">${slotO(x)}<div style="flex:1;min-width:0"><b>${MOD[o.s][o.m][0]}</b> ${rar(x)}<div>${stIc(stats(x))}</div>${MOD[o.s][o.m][2]?'<div class="t12">À deux mains</div>':''}</div>${A[o.k]?`<span class="pill">${ic('check')}Acheté</span>`:btn(o.k,o.prix,1)}</div>`}).join('')
  +`<h3 class="rub">${ic('sac')}Provisions</h3>
  <div class="tal row">${ic('energie',1)}<div style="flex:1"><b>Potion d'énergie</b><div class="t12">+30 énergie tout de suite · ${2-(A.potion||0)}/2 aujourd'hui</div></div>${btn('potion',120,(A.potion||0)<2&&!createur())}</div>
+ <div class="tal row">${spriteOeuf('lionceau',32)}<div style="flex:1"><b>Œuf mystère</b><div class="t12">Un œuf ordinaire au hasard, à faire éclore à l'Animalerie · 1 par jour</div></div>${A.oeuf?`<span class="pill">${ic('check')}Acheté</span>`:btn('oeuf',PRIX_OEUF,1)}</div>
  <div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre mystère</b><div class="t12">Un objet au hasard, rareté selon la chance · 1 par jour</div></div>${A.coffre?`<span class="pill">${ic('check')}Acheté</span>`:btn('coffre',600,1)}</div>`}
 function panneau(id){const d=fiche(id==='quetes'?vQuetes(compute()):vBoutique(compute()),id==='quetes'?'Quêtes du jour':'Boutique',`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bimg" src="assets/ui/gui/${id}_btn.png" alt="" width="96" height="96"></div>`);d.dataset.panneau=id}
 function majPanneau(b){const d=b.closest('dialog[data-panneau]');render();if(d){const f=d.querySelector('.fin'),y=f.scrollTop;f.innerHTML=d.dataset.panneau==='quetes'?vQuetes(compute()):vBoutique(compute());f.scrollTop=y}}
@@ -1147,13 +1189,19 @@ function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=
  return c}
 function advance(choice,sleep){S.gold+=orPas(S.days[S.days.length-1]);const i=S.days.length,d=genDay(i,choice);d.sleep=sleep;S.days.push(d)}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b||busy||sansClic)return;
- if(!b.matches('[data-q],[data-mimic],[data-act],[data-qj],[data-achat],[data-inv],[data-equipe],[data-envoi],[data-recup],[data-adopte],[data-actif],[data-nourrir],[data-fp],[data-defi],[data-tal],[data-deco],[data-son],[data-carteov],[data-fermeov],[data-portail],[data-mode],[data-a],[data-ferme]'))Son.sfx('clic');
+ if(!b.matches('[data-q],[data-mimic],[data-act],[data-qj],[data-achat],[data-inv],[data-equipe],[data-envoi],[data-recup],[data-actif],[data-nourrir],[data-mission],[data-couver],[data-eclore],[data-elever],[data-fp],[data-defi],[data-tal],[data-deco],[data-son],[data-carteov],[data-fermeov],[data-portail],[data-mode],[data-a],[data-ferme]'))Son.sfx('clic');
  if(b.dataset.panneau&&!b.closest('dialog'))return panneau(b.dataset.panneau);
- if(b.dataset.adopte){const id=b.dataset.adopte;S.ani??={actif:null,liens:{},adoptes:[]};S.ani.adoptes??=[];const gratuit=!S.ani.actif&&!S.ani.adoptes.length;
-  if(S.ani.adoptes.includes(id))return;if(!gratuit){if(S.gold<PRIX_ANI)return;S.gold-=PRIX_ANI}S.ani.adoptes.push(id);S.ani.liens[id]??=0;S.ani.actif=id;Son.sfx('talent');save();majFiche(b);return toast(`${ANIMAUX.find(x=>x[0]===id)[1]} t'accompagne !`)}
- if(b.dataset.actif){if(!S.ani?.adoptes?.includes(b.dataset.actif))return;S.ani.actif=b.dataset.actif;Son.sfx('equiper');save();return majFiche(b)}
+ if(b.hasAttribute('data-mission')){const A=ani0();if(A.mission||S.quests.filter(q=>q.win).length<3)return;A.mission=1;const t=oeufAuHasard();const m=donnerOeuf(t);eclosion=null;Son.sfx('coffre');save();majFiche(b);return toast(`Mission réussie : ${m} !`)}
+ if(b.dataset.couver){const A=ani0(),i=+b.dataset.couver;if(A.couv||!A.nid[i])return;const t=A.nid.splice(i,1)[0],c=compute(),d=S.days[c.n-1];A.couv={t,d0:d?.date||jourISO(),i0:c.n-1,p0:d?.steps||0};eclosion=null;Son.sfx('equiper');save();majFiche(b);return toast("L'œuf est au chaud. Marche pour le faire éclore !")}
+ if(b.hasAttribute('data-eclore')){const A=ani0();if(!A.couv||pasCouv()<PAS_OEUF(A.couv.t))return;const t=A.couv.t;delete A.couv;let msg;
+  if(possede(t)){A.liens[t]=(A.liens[t]||0)+10;msg=`Un frère pour ${nomA(t)} : +10 liens !`}else{A.adoptes.push(t);A.liens[t]??=0;if(!A.actif)A.actif=t;msg=`${nomA(t)} est né !`}
+  if(hybride(t)&&!A.decouv.includes(t))A.decouv.push(t);eclosion={t,msg};Son.sfx('niveau');save();majFiche(b);setTimeout(()=>{eclosion=null},4000);return toast(msg)}
+ if(b.dataset.parent){const id=b.dataset.parent;aniParents=aniParents.includes(id)?aniParents.filter(x=>x!==id):[...aniParents.slice(-1),id];return majFiche(b)}
+ if(b.hasAttribute('data-elever')){const A=ani0(),[p1,p2]=aniParents;if(!p1||!p2||!eligible(p1)||!eligible(p2)||S.gold<PRIX_ELEVAGE)return;S.gold-=PRIX_ELEVAGE;
+  const res=HYBR[[p1,p2].sort().join('+')]||(Math.random()<.5?p1:p2),fin=plusJour(jourISO(),3);A.repos[p1]=fin;A.repos[p2]=fin;aniParents=[];const m=donnerOeuf(res);Son.sfx('talent');save();majFiche(b);return toast(`${nomA(p1)} et ${nomA(p2)} te confient ${m} !`)}
+ if(b.dataset.actif){if(!possede(b.dataset.actif))return;S.ani.actif=b.dataset.actif;Son.sfx('equiper');save();return majFiche(b)}
  if(b.hasAttribute('data-nourrir')){const a=animalActif(),d=jourISO();if(!a||S.ani.nourri===d||S.gold<PRIX_NOURRIR)return;const st=stadeAni(a);S.gold-=PRIX_NOURRIR;S.ani.nourri=d;S.ani.liens[a]=(S.ani.liens[a]||0)+1;
-  const st2=stadeAni(a);Son.sfx(st2>st?'niveau':'or');save();majFiche(b);return toast(st2>st?`${ANIMAUX.find(x=>x[0]===a)[1]} devient ${STADES[st2][0]} !`:'Miam ! +1 lien')}
+  const st2=stadeAni(a);Son.sfx(st2>st?'niveau':'or');save();majFiche(b);return toast(st2>st?`${nomA(a)} devient ${STADES[st2][0]} !`:'Miam ! +1 lien')}
  if(b.dataset.ftab){ongletF=b.dataset.ftab;tirage=null;return majFiche(b)}
  if(b.dataset.inv){const n=+b.dataset.inv,cout=n>1?COUT_INV*9:COUT_INV;if((S.dr||0)<cout)return;S.dr-=cout;tirage=Array.from({length:n},invoquer);const best=Math.max(...tirage.map(x=>x.r));Son.sfx('portail');setTimeout(()=>Son.sfx('butin',best),500);save();majFiche(b);return}
  if(b.dataset.perso){persoSel=b.dataset.perso;return majFiche(b)}
@@ -1161,12 +1209,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.duree){expDuree=+b.dataset.duree;return majFiche(b)}
  if(b.dataset.envoi){const id=b.dataset.envoi;S.exp??=[];if(S.exp.length>=2||enExp(id)||!etoiles(id))return;const h=expDuree;S.exp.push({id,h,t0:Date.now(),fin:Date.now()+h*3600e3});S.equipe=(S.equipe||[]).filter(x=>x!==id);ongletF='exp';Son.sfx('portail');save();majFiche(b);return toast(`${perso(id)[1]} part en expédition (${h} h)`)}
  if(b.dataset.recup){const i=+b.dataset.recup,x=(S.exp||[])[i],c=compute();if(!x||Date.now()<x.fin)return;const g=gainExp(x,c);S.gold+=g.or;S.dr=(S.dr||0)+g.dr;let m=`${perso(x.id)[1]} rapporte ${g.or} or${g.dr?' et 1 drachme':''}`;
-  if(Math.random()<g.objet){const o=tirerObjet(c,"d'expédition");m+=` · ${o.n} (${RAR[o.r][0]})`;setTimeout(()=>Son.sfx('butin',o.r),300)}if(g.nuit>1)m+=' · bonne nuit ×1,5';S.exp.splice(i,1);Son.sfx('coffre');save();majFiche(b);return toast(m)}
+  if(Math.random()<g.objet){const o=tirerObjet(c,"d'expédition");m+=` · ${o.n} (${RAR[o.r][0]})`;setTimeout(()=>Son.sfx('butin',o.r),300)}if(x.h>=8&&Math.random()<.12)m+=` · ${donnerOeuf(oeufAuHasard())}`;if(g.nuit>1)m+=' · bonne nuit ×1,5';S.exp.splice(i,1);Son.sfx('coffre');save();majFiche(b);return toast(m)}
  if(b.dataset.qj){const c=compute(),d=jourISO();if(S.qj?.d!==d)S.qj={d,pris:[],bonus:false};
   if(b.dataset.qj==='bonus'){if(S.qj.bonus||!quetesDuJour(c).every(x=>x.pris))return;S.qj.bonus=true;S.dr=(S.dr||0)+1;const o=tirerObjet(c,'du parchemin');Son.sfx('butin',o.r);save();majPanneau(b);return toast(`Coffre du jour : ${o.n} (${RAR[o.r][0]}) · +1 drachme`)}
   const x=quetesDuJour(c).find(x=>x.id===b.dataset.qj);if(!x||!x.fait||x.pris)return;S.qj.pris.push(x.id);S.gold+=x.or;if(x.en&&S.en)S.en.v=Math.min(c.cap,S.en.v+x.en);Son.sfx('defi');save();majPanneau(b);return toast(`Quête réussie : +${x.or} or${x.en?`, +${x.en} énergie`:''}`)}
  if(b.dataset.achat){const c=compute(),d=jourISO(),k=b.dataset.achat;if(S.bq?.d!==d)S.bq={d,a:{}};const A=S.bq.a;let m;
   if(k==='potion'){if((A.potion||0)>=2||S.gold<120||createur())return;S.gold-=120;A.potion=(A.potion||0)+1;S.en.v=Math.min(c.cap,S.en.v+30);m='+30 énergie';Son.sfx('talent')}
+  else if(k==='oeuf'){if(A.oeuf||S.gold<PRIX_OEUF)return;S.gold-=PRIX_OEUF;A.oeuf=1;m=`Acheté : ${donnerOeuf(oeufAuHasard())}`;Son.sfx('coffre')}
   else if(k==='coffre'){if(A.coffre||S.gold<600)return;S.gold-=600;A.coffre=1;const o=tirerObjet(c,'du marchand');m=`Coffre mystère : ${o.n} (${RAR[o.r][0]})`;Son.sfx('butin',o.r)}
   else{const o=offresDuJour().find(x=>x.k===k);if(!o||A[k]||S.gold<o.prix)return;S.gold-=o.prix;A[k]=1;const x={id:++S.seq,s:o.s,m:o.m,n:MOD[o.s][o.m][0]+' du marchand',r:o.r,p:0};S.inv.push(x);m=`Acheté : ${x.n} (${RAR[x.r][0]})`;Son.sfx('or')}
   save();majPanneau(b);return toast(m)}
@@ -1226,7 +1275,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
    const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100));S.gold+=gold;let t=`+${gold} or`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
    if(dore||butinDispo(c2)>0&&Math.random()<chanceB){const o=tirerObjet(c2,z.de);setTimeout(()=>Son.sfx('butin',o.r),1250);if(dore)q.shiny=true;else q.loot=true;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
    else t+=butinDispo(c2)>0?' · pas de butin cette fois':' · pas de butin sans nouvelle séance';
-   if(premierBoss){S.dr=(S.dr||0)+2;t+=' · +2 drachmes'}
+   if(premierBoss){S.dr=(S.dr||0)+2;t+=` · +2 drachmes · ${donnerOeuf(oeufAuHasard())}`}
    S.saga=Math.max(faites(),n);save();return t});return}});
 document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElementById('mErr').textContent=''});
 document.addEventListener('change',ev=>{const k=ev.target.dataset?.cr;if(!k||!createur())return;S.cr??={};const v=ev.target.value;
