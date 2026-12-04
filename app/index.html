@@ -92,6 +92,7 @@ dialog.duel::backdrop{background:#000a}
 [data-ph=attaque] .hero{animation:lance .7s steps(5);transform:translateX(84px)}
 [data-ph=esquive] .hero{animation:rate .7s steps(3);transform:translateX(30px)}
 [data-ph=esquive] .harpy{transform:translateY(-34px)}
+[data-ph=esquiveH] .hero{transform:translate(-38px,-8px);opacity:.7;transition-duration:.15s}
 [data-ph=pique] .harpy,[data-ph=attaque] .harpy,[data-ph=griffe] .harpy,[data-ph=touche] .harpy,[data-ph=victoire] .harpy{background-image:url(assets/sprites/harpy_attack.png);background-size:504px 168px;animation:pique .4s steps(2) infinite}
 [data-ph=pique] .harpy,[data-ph=attaque] .harpy{transform:translate(-18px,64px)}
 [data-ph=touche] .harpy,[data-ph=victoire] .harpy{animation:none;background-position-x:-336px;transform:translate(0,64px)}
@@ -750,7 +751,7 @@ function vHeros(c){const t=totaux(),gr={};
  const L=Object.values(gr).sort((a,b)=>b[0].r-a[0].r||b[0].p-a[0].p||a[0].n.localeCompare(b[0].n)),nbO=L.reduce((s,g)=>s+g.length,0);
  return`<div class="hv"><div class="vitrine"><div class="scene2"><div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div></div>
  <div class="vinfo"><div class="nomh">${rang(c)}</div><span class="tagb">${ic('niveau')}Niveau ${c.hero}</span>
- <div class="stl">${ic('atk',1)}Attaque<b>+${t.atk}</b></div><div class="stl">${ic('def',1)}Défense<b>+${t.def}</b></div><div class="stl">${ic('pv',1)}PV<b>+${t.pv}</b></div>
+ <div class="stl">${ic('atk',1)}Attaque<b>+${t.atk}</b></div><div class="stl">${ic('def',1)}Défense<b>+${t.def}</b></div><div class="stl">${ic('pv',1)}PV<b>+${t.pv}</b></div><div class="stl">${ic('pas',1)}Esquive<b>${statsHeros(c).esq} %</b></div>
  <div class="lig t12">${ic('xp')}+${dec(bonusEq()*100)} % de victoire</div></div></div>
  <h3 class="rub">${ic('def')}Équipement porté</h3><div class="eqg">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}" data-slot="${k}" aria-label="${esc(o.n)}, ${RAR[o.r][0]}">${slotO(o)}<span class="nm">${nomObj(o)}</span>${rar(o)}</button>`:`<div data-slot="${k}"><span class="slotI">${icObj(k,32)}</span><span class="nm">${v[0]}</span><span class="t11">vide</span></div>`}).join('')}</div>
  <h3 class="rub">${ic('coffre')}Inventaire<small>${nbO} objet${nbO>1?'s':''}</small></h3>${L.length?`<div class="invg">${L.map(g=>`<button data-obj="${g[0].id}" title="${esc(nomObj(g[0]))} · ${RAR[g[0].r][0]}" aria-label="${esc(nomObj(g[0]))}, ${RAR[g[0].r][0]}${g.length>1?`, ${g.length} exemplaires`:''}">${slotO(g[0],g.length>1?`<span class="badge">×${g.length}</span>`:'')}</button>`).join('')}</div>`:`<div class="fente lig vide">${ic('coffre',1)}<span>Aucun objet à ranger. Gagne un combat après une vraie séance.</span></div>`}
@@ -824,7 +825,8 @@ async function versSuivi(){Son.sfx('portail');const cl=$('clouds'),w=$('world'),
 const zoneDe=n=>{const y=SAGA.nodes[n-1].y,r=SAGA.regions.find(r=>y>=r.y0&&y<r.y1);return ZONES.find(z=>z.id===r.id)};
 const VMULT={normal:1,veteran:1.3,corrompu:1.7,champion:2.2,shiny:1.5};
 const forceDe=x=>Math.round(x.pv/4+x.atk*2+x.def*2);
-function statsHeros(c){const t=totaux(),e=c.today.etat;return{pv:Math.round((100+10*c.hero+t.pv)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*c.hero+t.atk)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),def:5+c.hero+t.def}}
+function statsHeros(c){const t=totaux(),e=c.today.etat;return{pv:Math.round((100+10*c.hero+t.pv)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*c.hero+t.atk)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),def:5+c.hero+t.def,esq:10}}
+/* esquive : 10 % de base ; pourra monter plus tard avec des points de talent ou d'entraînement */
 function statsMonstre(n,e){const z=zoneDe(n),L=z.lvl+SAGA.nodes.filter(o=>o.n<n&&zoneDe(o.n).id===z.id).length,boss=SAGA.nodes[n-1].boss||donjon(n),
  m=(VMULT[e?.v]??1)*(boss?1.4:1)*(e?.m==='mimic'?1.3:1),pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);
  return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:L+(boss?2:1)}}
@@ -911,8 +913,10 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
    mp-=r.v;bulle((r.crit?'CRIT ':'')+r.v,harpie?260:270,90,r.crit?'crit':'');txt(fort?`Coup puissant ! −${r.v} PV`:`Tu frappes : −${r.v} PV`);maj();await T(550);a.dataset.ph='guet';if(mp<=0)return finir(true)}
   await T(350);
   /* riposte du monstre */
-  const r=coup(M.atk,H.def,charge?1.6:1),v=Math.max(1,Math.round(r.v*(garde?.4:1)));
-  await new Promise(ok=>{if(harpie){a.dataset.ph='griffe';setTimeout(()=>{a.dataset.ph='recul';ok()},reduit?60:400)}else en.attaque(()=>{a.dataset.ph='recul';ok()})});Son.sfx('touche');
+  const r=coup(M.atk,H.def,charge?1.6:1),v=Math.max(1,Math.round(r.v*(garde?.4:1))),esq=Math.random()*100<H.esq,ph=esq?'esquiveH':'recul';
+  await new Promise(ok=>{if(harpie){a.dataset.ph='griffe';setTimeout(()=>{a.dataset.ph=ph;ok()},reduit?60:400)}else en.attaque(()=>{a.dataset.ph=ph;ok()})});
+  if(esq){Son.sfx('esquive');bulle('Esquive !',96,140,'soin');txt(`${e.m==='mimic'?'Le mimic':titreE(e)} rate ${charge?'son attaque puissante':'son coup'} : tu esquives !`);maj();await T(500);a.dataset.ph='guet';if(recharge>0)recharge--;charge=false;annonce();occupe=false;maj();return}
+  Son.sfx('touche');
   hp-=v;bulle((r.crit?'CRIT ':'')+v,110,140,r.crit?'crit':'');txt(`${charge?'Attaque puissante ! ':''}${e.m==='mimic'?'Le mimic':titreE(e)} te touche : −${v} PV${garde?' (bloqué en partie)':''}`);maj();await T(500);a.dataset.ph=garde?'guet':'guet';
   if(hp<=0)return finir(false);
   if(recharge>0)recharge--;charge=false;annonce();occupe=false;maj()}
@@ -921,8 +925,8 @@ function combat(e,n,fin){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),h
  d.addEventListener('cancel',ev=>{if(!fini)ev.preventDefault()});
  d.addEventListener('close',()=>{d.remove();mapSel=null;render()});
  d.showModal();maj();annonce();Son.musique(M.boss?'boss':'combat');
- /* combat automatique : coup puissant dès qu'il est prêt, sinon attaque */
- (async()=>{await T(900);while(!fini&&d.isConnected){if(fuite){finir(false);break}await agir(recharge===0?'fort':'atk');await T(300)}})();
+ /* combat automatique : le héros attaque ; il peut esquiver les coups du monstre */
+ (async()=>{await T(900);while(!fini&&d.isConnected){if(fuite){finir(false);break}await agir('atk');await T(300)}})();
  Poupee.charger().then(()=>{const u=Poupee.url('profil',eqVis());if(u)d.querySelector('.hero').style.backgroundImage=`url(${u})`});
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */

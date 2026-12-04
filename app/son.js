@@ -66,6 +66,7 @@ const Son = (() => {
   defi: t => { arpege(t, [67, 67, 67, 72], .1, 'square', .2); note(t + .4, hz(76), .35, 'square', .2); },
   portail: t => { souffle(t, .9, .35, 'bandpass', 300, busSfx, 4000, 3); for (let i = 0; i < 8; i++) note(t + .3 + i * .06, hz(84 + (i % 4) * 4), .1, 'triangle', .08); },
   carte: t => { souffle(t, .12, .3, 'bandpass', 2500, busSfx, 1200, 1.5); souffle(t + .1, .1, .25, 'bandpass', 1800, busSfx, 3000, 1.5); },
+  esquive: t => { souffle(t, .18, .35, 'bandpass', 900, busSfx, 4000, 2); note(t + .02, 880, .08, 'triangle', .12, busSfx, 1320); },
   prise: t => note(t, 523, .06, 'square', .12, busSfx, 784),
   pas: t => souffle(t, .05, .12, 'lowpass', 700),
   niveau: t => { arpege(t, [60, 64, 67, 72, 76, 79, 84], .06, 'square', .2); note(t + .45, hz(84), .5, 'triangle', .25); note(t + .45, hz(72), .5, 'square', .1); },
