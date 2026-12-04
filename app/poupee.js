@@ -33,6 +33,7 @@ const Poupee = (() => {
    if ((vue === 'face' || vue === 'profil') && row === V.rows.corps) {   // l'épaule du torse est retirée : c'est le haut du bras redessiné qui la forme
     g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h); const cx = vueCx(V);
     for (let f = 0; f < V.n; f++) { g.clearRect(f * V.w, 21, cx - 7, 11); if (vue === 'face') g.clearRect(f * V.w + cx + 7, 21, V.w - cx - 7, 11) }
+    for (let f = 0; f < V.n; f++) silhouette(g, f * V.w, V, cx);
     continue }
    g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h);
   }
@@ -49,15 +50,15 @@ const Poupee = (() => {
  }
  const PEAU = [[246, 196, 146], [222, 158, 108], [184, 118, 76], [136, 80, 52]], CONT = [30, 20, 18];
  // bras redessinés (l'ancien bras était une simple barre) : épaule ronde, biceps, pli du coude, avant-bras, poing
- const FORME = [[0, 2, 5], [1, 1, 5], [2, 0, 5], [3, 0, 5], [4, 0, 5], [5, 0, 4], [6, 1, 4], [7, 1, 4], [8, 1, 4], [9, 1, 4], [10, 1, 4], [11, 1, 4], [12, 1, 4], [13, 1, 3], [14, 1, 3], [15, 0, 4], [16, 0, 4], [17, 0, 4], [18, 1, 3]];
+ const FORME = [[0, 4, 6], [1, 2, 6], [2, 1, 6], [3, 1, 5], [4, 1, 5], [5, 1, 5], [6, 1, 5], [7, 1, 4], [8, 1, 4], [9, 0, 4], [10, 0, 3], [11, 0, 3], [12, -1, 3], [13, -1, 2], [14, -1, 2], [15, -2, 2], [16, -2, 2], [17, -2, 2], [18, -1, 1]];
  let brasC = null;
  function brasSprite(miroir) {
-  const W = 9, H = FORME.length + 2, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), id = g.createImageData(W, H), d = id.data;
+  const W = 11, H = FORME.length + 2, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), id = g.createImageData(W, H), d = id.data;
   const set = (x, y, col) => { const i = (y * W + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255 };
   const [HI, BA, SH] = PEAU;
   for (const [r, a, b] of FORME) { const y = r + 1, n = b - a;
-   for (let x = a + 1; x <= b + 1; x++) { const t = x - (a + 1); let col = t === 0 ? HI : t === n ? SH : BA;
-    if ((r === 2 || r === 3 || r === 4) && t === 1) col = HI; if ((r === 7 || r === 17) && t > 0 && t < n) col = SH; if (r >= 15 && t === 0) col = BA;
+   for (let x = a + 3; x <= b + 3; x++) { const t = x - (a + 3); let col = t === 0 ? HI : t === n ? SH : BA;
+    if ((r === 3 || r === 4 || r === 5) && t === 1) col = HI; if ((r === 8 || r === 17) && t > 0 && t < n) col = SH; if (r >= 15 && t === 0) col = BA; if (r === 0) col = t === n ? SH : BA;
     const xx = miroir ? W - 1 - x : x; if (miroir) col = t === 0 ? BA : t === n && n > 1 ? SH : col === HI ? BA : col; set(xx, y, col) } }
   const s = new Uint8ClampedArray(d);
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!s[(y * W + x) * 4 + 3] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => x + a >= 0 && x + a < W && y + b >= 0 && y + b < H && s[((y + b) * W + x + a) * 4 + 3])) set(x, y, CONT);
@@ -73,10 +74,10 @@ const Poupee = (() => {
    if (x1 < 0) continue;
    if (x1 - x0 > 7) { g.drawImage(t, f * V.w, 0, V.w, V.h, f * V.w, 0, V.w, V.h); continue }   // ce n'est pas une barre : on garde le dessin d'origine
    const gauche = (x0 + x1) / 2 - f * V.w < vueCx(V), b = gauche ? brasC[0] : brasC[1];
-   const bx = gauche ? x0 - 2 : x1 - b.width + 2, by = y0 - 4; g.drawImage(b, bx, by);
+   const bx = gauche ? x0 - 4 : x1 - b.width + 4, by = y0 - 4; g.drawImage(b, bx, by);
    // raccord : le contour entre le haut du bras et le torse disparaît, puis on referme la silhouette
    const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), q = id.data, dark = i => q[i] === CONT[0] && q[i + 1] === CONT[1] && q[i + 2] === CONT[2], plein = i => q[i + 3] > 200 && !dark(i);
-   const jx = gauche ? bx + b.width - 2 : bx + 1;
+   const jx = gauche ? bx + b.width - 4 : bx + 3;
    for (let y = by; y < by + 8; y++) for (let x = jx - 2; x <= jx + 2; x++) { const i = (y * W + x) * 4; if (dark(i) && plein(i - 4) && plein(i + 4)) for (let c = 0; c < 4; c++) q[i + c] = q[i - 4 + c] }
    const s0 = new Uint8ClampedArray(q);
    for (let y = 18; y < by + 12; y++) for (let x = f * V.w; x < (f + 1) * V.w; x++) { const i = (y * W + x) * 4; if (s0[i + 3]) continue;
@@ -85,6 +86,23 @@ const Poupee = (() => {
   }
  }
  const vueCx = V => V.w > 60 ? 27 : 24;
+ // déforme une image (une frame) ligne par ligne : facteur de largeur k(y) autour d'un centre c(y)
+ function remap(g, fx, V, lignes) {
+  const id = g.getImageData(fx, 0, V.w, V.h), d = id.data, s = new Uint8ClampedArray(d);
+  for (const [y, parts] of lignes) {
+   for (let x = 0; x < V.w; x++) { const i = (y * V.w + x) * 4; d[i + 3] = 0 }
+   for (const [a, b, c, k] of parts) for (let x = a; x < b; x++) { const xi = Math.floor(c + (x + .5 - c) / k); if (xi < a || xi >= b) continue; const i = (y * V.w + x) * 4, j = (y * V.w + xi) * 4; for (let q = 0; q < 4; q++) d[i + q] = s[j + q] }
+   for (let x = 0; x < V.w; x++) { const i = (y * V.w + x) * 4; if (!d[i + 3]) { let keep = true; for (const [a, b] of parts) if (x >= a && x < b) keep = false; if (keep) for (let q = 0; q < 4; q++) d[i + q] = s[i + q] } }
+  }
+  g.putImageData(id, fx, 0);
+ }
+ function silhouette(g, fx, V, cx) {
+  const L = [];
+  for (let y = 30; y < 42; y++) { const t = y < 36 ? (y - 30) / 6 : y < 39 ? 1 : 1 - (y - 38) / 4; L.push([y, [[0, V.w, cx, 1 - .14 * t]]]) }   // taille fine
+  for (let y = 46; y < 61; y++) { const k = y < 53 ? 1 + .32 * Math.sin((y - 46) / 7 * Math.PI) : 1 + .26 * Math.sin((y - 53) / 7 * Math.PI);  // cuisses puis mollets
+   L.push([y, [[0, cx, cx - 3.5, k], [cx, V.w, cx + 3.5, k]]]) }
+  remap(g, fx, V, L);
+ }
  const egal = (d, i, c) => d[i] === c[0] && d[i + 1] === c[1] && d[i + 2] === c[2];
  const estPeau = (d, i) => d[i + 3] > 200 && PEAU.some(c => egal(d, i, c));
  // agrandissement ×2 façon pixel art (EPX) : les diagonales sont lissées sans flou
