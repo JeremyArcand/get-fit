@@ -562,6 +562,7 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .bataille .spec{position:absolute;left:14px;right:80px;top:742px;display:flex;align-items:center;gap:10px;z-index:5}
 .bataille .dieu{width:52px;height:52px;flex:none;border-radius:50%;border:3px solid #1b1410;background:radial-gradient(circle at 40% 35%,#6fb4ff,#16348c);display:grid;place-items:center;box-shadow:0 3px 0 #1b1410}
 .bataille .dieu svg{width:28px;height:28px;fill:#fff6c0;stroke:#1b1410;stroke-width:1.2}
+.traitsN{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.traitsN span{font:700 11px Figtree,sans-serif;padding:2px 7px;border-radius:9px;background:#efe3cc;color:#5a4636}.traitsN .fa{background:#dcefd2;color:#2f6a2a}.traitsN .re{background:#f6dcd3;color:#8a3324}
 .bataille .jaugeS{flex:1;color:#fff;font:800 12px Figtree,sans-serif;text-shadow:0 1px 0 #1b1410}
 .bataille .jS{position:relative;height:18px;margin-top:4px;border:3px solid #1b1410;border-radius:10px;background:#0d1a3a;overflow:hidden;box-shadow:0 3px 0 #1b1410}
 .bataille .jS i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s,background .3s}
@@ -659,13 +660,16 @@ const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:
 const RAR=[['Commun',78],['Rare',17],['Ultra-rare',4],['Mythique',.9],['Légendaire',.1]];
 const SLOTS={arme:['Arme','glaive'],bouclier:['Bouclier','bouclier'],casque:['Casque','casque'],armure:['Armure','armure'],cape:['Cape','cape'],amulette:['Amulette','amulette']};
 /* modèles : [nom, stats de base, deux mains]. L'ordre suit les lignes de assets/heros/icones.png. */
-const MOD={arme:{glaive:['Glaive',{atk:5}],epee:['Épée',{atk:6}],lance:['Lance',{atk:5,def:1}],hache:['Hache',{atk:7}],arc:['Arc',{atk:9},1]},
- bouclier:{parma:['Parma',{atk:1,def:4}],scutum:['Scutum',{def:6}],hoplon:['Hoplon',{def:5,pv:10}]},
+const MOD={arme:{glaive:['Glaive',{atk:5}],epee:['Épée',{atk:6}],lance:['Lance',{atk:5,def:1}],hache:['Hache',{atk:7}],arc:['Arc',{atk:9},1],dague:['Dague',{atk:4}],baton:["Bâton d'Hermès",{atk:3,pv:6}]},
+ bouclier:{parma:['Parma',{atk:1,def:4}],scutum:['Scutum',{def:6}],hoplon:['Hoplon',{def:5,pv:10}],pointes:['Bouclier à pointes',{atk:1,def:5}],egide:['Égide',{def:6,pv:8}]},
  casque:{cuir:['Casque de cuir',{def:2,pv:8}],mirmillon:['Casque de mirmillon',{def:3,pv:10}],corinthien:['Casque corinthien',{def:4,pv:12}]},
  armure:{cuir:['Plastron de cuir',{def:2,pv:18}],ecailles:["Cotte d'écailles",{def:3,pv:22}],cuirasse:['Cuirasse',{def:4,pv:20}]},
  cape:{courte:['Cape courte',{pv:10}],longue:['Grande cape',{def:1,pv:14}],lion:['Peau de lion',{atk:2,def:2,pv:8}]},
  amulette:{amulette:['Amulette',{atk:2,pv:10}]}};
-const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m));
+const ALIAS_V={dague:'glaive',baton:'lance',pointes:'hoplon',egide:'hoplon'};
+const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m)).filter(x=>!ALIAS_V[x.split('.')[1]]);
+/* nouveaux modèles sans dessin propre : on réutilise l'icône et le calque d'un modèle proche */
+function visMod(m){return ALIAS_V[m]||m}
 const MDEF={arme:o=>/^Lance/.test(o.n)?'lance':'glaive',bouclier:o=>o.r>=2?'hoplon':'parma',casque:o=>['cuir','mirmillon','corinthien'][Math.min(2,o.r)],armure:o=>['cuir','ecailles','cuirasse'][Math.min(2,o.r)],cape:()=>'courte',amulette:()=>'amulette'};
 const modId=o=>MOD[o.s]?.[o.m]?o.m:(MDEF[o.s]||(()=>'amulette'))(o),modele=o=>(MOD[o.s]||MOD.amulette)[modId(o)],deuxMains=o=>!!modele(o)[2];
 const MULT=[1,1.6,2.5,4,6],PRIX=[8,25,80,250,800];
@@ -689,7 +693,7 @@ function genDay(i,choice){
  return{acts,sleep:Math.round(Math.min(98,Math.max(35,gauss(i*7,76,7)-(dow>=5&&rnd(i*11)<.25?18:0)))),steps:Math.round(gauss(i*5,9500,1500))}}
 function load(){try{return JSON.parse(localStorage.getItem('getfit-proto'))}catch(e){return null}}
 function save(){S.t=Date.now();try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}if(typeof pousserJeu==='function')pousserJeu()}
-const cost=n=>Math.round(300*n**.75);
+const cost=n=>Math.round(100*1.25**(n-1));
 const tgt=s=>TH.filter(t=>s>=t).length;
 function Bld(){return{l:1,rec:1,cd:0,last:-99}}
 function stepB(b,day,target,active){if(active)b.last=day;b.cd--;if(target>b.l&&b.cd<=0&&day-b.last<=7){b.l++;b.cd=b.l<=b.rec?4:14;b.rec=Math.max(b.rec,b.l);b.up=day}const idle=day-b.last;if(idle>=14&&idle%14===0)b.l=Math.max(Math.ceil(b.rec/2),b.l-1)}
@@ -698,10 +702,10 @@ function compute(){
  let rhrV=S.source==='garmin'?(D.find(d=>d.rhrG!=null)?.rhrG??null):null;for(let i=0;i<n;i++){const d=D[i],prev=i?(D[i-1].sleep??75):75;
   d.etat=prev>=80?'Reposé':prev<60?'Fatigué':'Normal';
   const cap=100+20*St.l+10*tal('phidippides');let g=0;
-  if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25;g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
-  else bank=Math.min(bank+40,120);
+  if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*.32*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25;g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
+  else bank=Math.min(bank+13,40);
   if(d.etat==='Fatigué')energy=Math.max(0,energy-10);
-  g+=Math.min(d.steps||0,12000)/1000*3;d.xp=Math.round(g);xp+=g;
+  g+=Math.min(d.steps||0,10000)/1000*2+(S.xpj?.[d.date||(i===n-1?jourISO():'-')]||0);d.xp=Math.round(g);xp+=g;
   while(xp>=cost(lvl)){xp-=cost(lvl);lvl++}
   for(const q of S.quests)if(q.day===i)energy-=20;
   const w0=Math.max(0,i-27),card=D.slice(w0,i+1).reduce((s,x)=>s+x.acts.filter(a=>CAT[a.t]==='cardio').reduce((u,a)=>u+a.mins,0),0)/4;
@@ -713,9 +717,9 @@ function compute(){
   if(i%7===6&&D.slice(i-6,i+1).filter(x=>x.acts.length).length>=4)compl++;
   stepB(A,i,1+Math.min(9,Math.floor(Math.sqrt(compl*2))),d.acts.length>0)}
  const today=D[n-1];
- const R={hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l+10*tal('phidippides'),forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68};
+ const R={bibliotheque:lvl,hero:lvl,xp:Math.round(xp),need:cost(lvl),bank,energy:Math.max(0,Math.round(energy)),cap:100+20*St.l+10*tal('phidippides'),forge:F.l,stade:St.l,agora:A.l,F,St,A,today,n,rhr0:rh[27]?D[27].rhrAvg:68};
  if(!createur())R.energy=energieLive(R,energy);
- if(createur()){const k=S.cr||{};if(k.hero){R.hero=k.hero;R.xp=0;R.need=cost(k.hero)}
+ if(createur()){const k=S.cr||{};if(k.hero){R.hero=R.bibliotheque=k.hero;R.xp=0;R.need=cost(k.hero)}
   for(const[b,o]of[['forge',F],['stade',St],['agora',A]])if(k[b]){R[b]=o.l=k[b];o.rec=Math.max(o.rec,k[b]);o.last=n-1}
   R.cap=100+20*St.l+10*tal('phidippides');R.energy=R.cap}
  return R}
@@ -726,8 +730,9 @@ const EN_PAS=3e5,tauxEn=etat=>etat==='Reposé'?1.5:etat==='Fatigué'?.6:1;
 const clesActs=()=>S.days.flatMap(d=>d.date?d.acts.map((a,k)=>`${d.date}|${k}|${a.t}|${a.mins}`):[]);
 function energieLive(R,ancienne){const now=Date.now(),cap=R.cap;
  if(!S.en||typeof S.en.v!=='number')S.en={v:Math.min(cap,ancienne),t:now,vus:clesActs()};
+ const td=jourISO();if(S.en.j!==td){S.en.j=td;const bb=R.today?.bb;if(bb!=null)S.en.v=Math.max(S.en.v,40+bb*.6)}
  const vus=new Set(S.en.vus||[]),lim=plusJour(jourISO(),-14);
- for(const d of S.days)if(d.date&&d.date>=lim)d.acts.forEach((a,k)=>{const cle=`${d.date}|${k}|${a.t}|${a.mins}`;if(!vus.has(cle)){vus.add(cle);S.en.v+=(a.src==='manuel'?30:40)+5*tal('second');S.dr=(S.dr||0)+1;if(S.ani?.actif){S.ani.liens[S.ani.actif]=(S.ani.liens[S.ani.actif]||0)+1}}});
+ for(const d of S.days)if(d.date&&d.date>=lim)d.acts.forEach((a,k)=>{const cle=`${d.date}|${k}|${a.t}|${a.mins}`;if(!vus.has(cle)){vus.add(cle);S.en.v+=(a.src==='manuel'?30:40)+5*tal('second');S.gold=(S.gold||0)+50;S.dr=(S.dr||0)+1;if(S.ani?.actif){S.ani.liens[S.ani.actif]=(S.ani.liens[S.ani.actif]||0)+1}}});
  S.en.vus=[...vus].filter(k=>k.slice(0,10)>=lim);
  const n=Math.floor((now-S.en.t)/EN_PAS);if(n>0){S.en.v+=n*tauxEn(R.today?.etat)*(1+bonusAnimal().en/100);S.en.t+=n*EN_PAS}
  S.en.v=Math.max(0,Math.min(cap,S.en.v));if(S.en.v>=cap)S.en.t=now;
@@ -1089,13 +1094,19 @@ function tirerObjet(c,suffixe){let r=Math.random()*100*(1-c.agora*.03)*(1-.05*ta
  const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],ms=Object.keys(MOD[e]),m=ms[Math.floor(Math.random()*ms.length)],o={id:++S.seq,s:e,m,n:MOD[e][m][0]+' '+suffixe,r:k,p:0};S.inv.push(o);return o}
 /* --- Bibliothèque : talents. 1 point par niveau du héros ; chaque rang demande le bâtiment lié au niveau 2, 4 puis 6. --- */
 const TAL=[
- {id:'heracles',b:'forge',nom:"Bras d'Héraclès",d:r=>`+${2*r} % de chances de victoire`},
+ {id:'heracles',b:'forge',nom:"Bras d'Héraclès",d:r=>`+${3*r} % d'attaque`},
  {id:'forgeron',b:'forge',nom:'Maître forgeron',d:r=>`−${10*r} % sur le coût des améliorations`},
  {id:'phidippides',b:'stade',nom:'Souffle de Phidippidès',d:r=>`+${10*r} énergie max`},
  {id:'second',b:'stade',nom:'Second souffle',d:r=>`+${5*r} énergie par vraie séance`},
  {id:'hermes',b:'agora',nom:"Bourse d'Hermès",d:r=>`+${10*r} % d'or par victoire`},
- {id:'athena',b:'agora',nom:"Faveur d'Athéna",d:r=>`Butin plus rare (+${5*r} %)`}];
-const NOMB={forge:'Forge',stade:'Stade',agora:'Agora'};
+ {id:'athena',b:'agora',nom:"Faveur d'Athéna",d:r=>`Butin plus rare (+${5*r} %)`},
+ {id:'oeil',b:'bibliotheque',nom:"Œil d'Apollon",d:r=>`+${3*r} % de coup critique`},
+ {id:'fureur',b:'bibliotheque',nom:"Fureur d'Arès",d:r=>`+${15*r} % de dégâts critiques`},
+ {id:'foudre',b:'bibliotheque',nom:'Colère de Zeus',d:r=>`+${15*r} % de dégâts de l'attaque spéciale`},
+ {id:'elan',b:'bibliotheque',nom:'Élan divin',d:r=>`La jauge de Zeus se remplit ${10*r} % plus vite`},
+ {id:'vent',b:'bibliotheque',nom:"Pas d'Hermès",d:r=>`+${2*r} % d'esquive et ${5*r} % de riposte`}];
+const NOMB={forge:'Forge',stade:'Stade',agora:'Agora',bibliotheque:'Héros'};
+const besoinTal=(t,r)=>t.b==='bibliotheque'?4*(r+1):2*(r+1);
 const tal=id=>(S.tal||{})[id]||0;
 const ptsTal=c=>Math.max(0,c.hero-1-Object.values(S.tal||{}).reduce((a,b)=>a+b,0));
 
@@ -1161,15 +1172,15 @@ function vFontaine(c){const dr=S.dr||0,mes=PERSOS.filter(x=>etoiles(x[0])),tabs=
 
 /* ===== Animalerie : œufs qu'on fait éclore en marchant, compagnons qui grandissent avec les séances, élevage d'hybrides ===== */
 const ANIMAUX=[
- ['chouette',"Chouette d'Athéna",{butin:3},'Porte chance : plus de butin.'],
+ ['chouette',"Chouette d'Athéna",{butin:3,crit:1},'Porte chance : plus de butin et de critiques.'],
  ['chien','Chien de chasse',{def:3,pv:10},'Fidèle et protecteur.'],
- ['poulain','Poulain',{en:10},'Ton énergie se recharge plus vite.'],
+ ['poulain','Poulain',{en:10,jauge:.03},'Énergie et jauge de Zeus plus rapides.'],
  ['lionceau','Lionceau de Némée',{atk:3},'Petit mais féroce.'],
- ['serpent','Serpent de Delphes',{esq:1},'Rapide comme l\'éclair.'],
- ['griffon','Griffon',{atk:3,butin:3},'Chouette + Lionceau.'],
- ['pegase','Pégase',{en:12,esq:1},'Chouette + Poulain.'],
- ['orthros','Orthros',{atk:2,def:4,pv:15},'Chien + Serpent.'],
- ['chimere','Chimère',{atk:5,esq:1},'Lionceau + Serpent.'],
+ ['serpent','Serpent de Delphes',{esq:2},'Rapide comme l\'éclair : esquive.'],
+ ['griffon','Griffon',{atk:3,butin:3,crit:1},'Chouette + Lionceau.'],
+ ['pegase','Pégase',{en:12,esq:1,jauge:.04},'Chouette + Poulain.'],
+ ['orthros','Orthros',{atk:2,def:4,pv:15,riposte:3},'Chien + Serpent : riposte.'],
+ ['chimere','Chimère',{atk:5,esq:1,crit:1},'Lionceau + Serpent.'],
  ['hippocampe','Hippocampe',{or:5,en:8},'Poulain + Serpent.']];
 const BASE_A=['chouette','chien','poulain','lionceau','serpent'],HYBR={'chouette+lionceau':'griffon','chouette+poulain':'pegase','chien+serpent':'orthros','lionceau+serpent':'chimere','poulain+serpent':'hippocampe'};
 const STADES=[['Bébé',0],['Jeune',5],['Adulte',15],['Légendaire',35]],PRIX_NOURRIR=25,PRIX_ELEVAGE=300,PRIX_OEUF=1500;
@@ -1177,7 +1188,7 @@ const PAS_OEUF=id=>BASE_A.includes(id)?15000:30000,nomA=id=>ANIMAUX.find(x=>x[0]
 const animalActif=()=>S.ani?.actif||null,liens=id=>S.ani?.liens?.[id]||0,possede=id=>!!S.ani?.adoptes?.includes(id);
 const stadeAni=id=>{const l=liens(id);let k=0;STADES.forEach(([,m],i)=>{if(l>=m)k=i});return k};
 const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.ani.decouv??=[];S.ani.repos??={};return S.ani};
-function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0},a=animalActif();if(a){const st=stadeAni(a)+1;for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st}return b}
+function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0,crit:0,jauge:0,riposte:0},a=animalActif();if(a){const st=stadeAni(a)+1;for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st}return b}
 const spriteAni=(id,px=32,cl='',st=stadeAni(id))=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${st*2*px}px;--b:-${(st*2+1)*px}px"></span>`};
 const spriteOeuf=(id,px=32,cl='')=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani oeuf ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${8*px}px;--b:-${9*px}px"></span>`};
 const stAni=b=>`<span class="sts">${Object.entries(b).filter(([,v])=>v).map(([k,v])=>`<span>${ic(k==='en'?'energie':ST_P[k][0])}+${v}${k==='en'||ST_P[k]?.[2]?' %':''}</span>`).join('')}</span>`;
@@ -1280,8 +1291,8 @@ function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrA
  animalerie:()=>vAnimalerie(c),
  trophees:()=>vTrophees(c),
  bibliotheque:()=>{const p=ptsTal(c);
-  return`<div class="row sp"><h3>Bibliothèque</h3><span class="pill">${ic('xp')}${p} point${p>1?'s':''}</span></div><div class="lig t12">${ic('info')}Un point par niveau du héros. Chaque rang demande le bâtiment lié au niveau 2, 4 puis 6.</div>`
-  +TAL.map(t=>{const r=tal(t.id),need=2*(r+1),ok=r<3&&p>0&&c[t.b]>=need;
+  return`<div class="row sp"><h3>Bibliothèque</h3><span class="pill">${ic('xp')}${p} point${p>1?'s':''}</span></div><div class="lig t12">${ic('info')}Un point par niveau du héros. Chaque rang demande le bâtiment lié au niveau 2, 4 puis 6 (talents de combat : héros niv. 4, 8 puis 12).</div>`
+  +TAL.map(t=>{const r=tal(t.id),need=besoinTal(t,r),ok=r<3&&p>0&&c[t.b]>=need;
    return`<div class="tal row">${ic('livre',1)}<div style="flex:1;min-width:0"><b>${t.nom}</b><div class="t12">${r?t.d(r):t.d(1)+' au rang 1'}</div><div class="rangs">${[1,2,3].map(i=>`<i class="${i<=r?'on':''}"></i>`).join('')}</div>${r<3&&c[t.b]<need?`<div class="t12">${ic('cadenas')} Rang ${r+1} : ${NOMB[t.b]} niv. ${need}</div>`:''}</div>${r>=3?'<span class="pill">max</span>':btn(`data-tal="${t.id}"`,`${ic('plus')}Apprendre`,ok)}</div>`}).join('')
   +(Object.keys(S.tal||{}).length?'<button class="lien" data-tal="reset">Réinitialiser les talents (gratuit)</button>':'')}}[id])()}
 function ficheBat(id){const d=fiche(actif(id)?contenuBat(id):vRuine(id),BATS.find(x=>x[0]===id)[1],banBat(id));d.dataset.bat=id;return d}
@@ -1306,7 +1317,9 @@ const FONDS=[['#f4ead8','#d9c7a6'],['#d8ecff','#7fb0e0'],['#efdcff','#a77bd6'],[
 const banObj=o=>`<div class="banniere obj" style="--hal:${FONDS[o.r][0]};--fond:${FONDS[o.r][1]}">${icO(o,64,'bimg')}</div>`;
 function vHeroCard(c){return`<span class="portrait" data-poupee="face" role="img" aria-label="Ton héros"></span><span style="flex:1;display:block"><span style="display:block;font:800 17px Cinzel,serif">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
 /* --- économie --- */
-const orPas=d=>Math.round(Math.min(d.steps,12000)/1000*3);
+const orPas=d=>Math.round(Math.min(d.steps,12000)/200);
+/* XP bonus du jour (victoires, quêtes) : S.xpj = {date: xp} ; gardé 60 jours */
+const gainXP=v=>{S.xpj??={};const d=jourISO();S.xpj[d]=(S.xpj[d]||0)+v;for(const k in S.xpj)if(k<plusJour(d,-60))delete S.xpj[k]};
 const objet=id=>S.inv.find(o=>o.id===id);
 const porte=o=>S.eq[o.s]===o.id;
 const stats=o=>Object.fromEntries(Object.entries(modele(o)[1]).map(([k,v])=>[k,Math.round(v*MULT[o.r]*(1+o.p/10))]));
@@ -1320,7 +1333,7 @@ const semblables=o=>S.inv.filter(x=>x.n===o.n&&x.r===o.r&&!porte(x)).sort((a,b)=
 const chanceButin=n=>(SAGA?.nodes[n-1]?.boss||donjon(n))&&n>faites()?1:n>faites()?.3:.15;
 const butinDispo=c=>createur()?99:Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.acts.length,0)-S.quests.filter(q=>q.loot&&q.day>=c.n-7).length);
 const icObj=(s,px)=>`<img class="px" src="assets/icons/ic_${SLOTS[s][1]}.png" alt="" width="${px}" height="${px}">`;
-const icO=(o,px,cl='')=>`<span class="ico ${cl}" style="width:${px}px;height:${px}px;background-size:${5*px}px auto;background-position:-${o.r*px}px -${Math.max(0,ICO_L.indexOf(o.s+'.'+modId(o)))*px}px"></span>`;
+const icO=(o,px,cl='')=>`<span class="ico ${cl}" style="width:${px}px;height:${px}px;background-size:${5*px}px auto;background-position:-${o.r*px}px -${Math.max(0,ICO_L.indexOf(o.s+'.'+visMod(modId(o))))*px}px"></span>`;
 const nomObj=o=>`${esc(o.n)}${o.p?` +${o.p}`:''}`,rar=o=>`<span class="rr r${o.r}">${RAR[o.r][0]}</span>`;
 function vHeros(c){const t=totaux(),gr={};
  for(const o of S.inv.filter(o=>!porte(o))){const k=[o.n,o.r,o.p].join('|');(gr[k]??=[]).push(o)}
@@ -1328,13 +1341,13 @@ function vHeros(c){const t=totaux(),gr={};
  return`<div class="hv"><div class="vitrine"><div class="scene2">${animalActif()?`<div class="anivit">${spriteAni(animalActif(),48)}</div>`:''}<div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div></div>
  <div class="vinfo"><div class="nomh">${rang(c)}</div><span class="tagb">${ic('niveau')}Niveau ${c.hero}</span>
  <div class="stl">${ic('atk',1)}Attaque<b>+${t.atk}</b></div><div class="stl">${ic('def',1)}Défense<b>+${t.def}</b></div><div class="stl">${ic('pv',1)}PV<b>+${t.pv}</b></div><div class="stl">${ic('pas',1)}Esquive<b>${statsHeros(c).esq} %</b></div>
- <div class="lig t12">${ic('xp')}+${dec(bonusEq()*100)} % de victoire</div>${(S.equipe||[]).length?`<div class="lig t12">${ic('def')}Équipe : ${S.equipe.map(id=>perso(id)[1]).join(', ')}</div><div>${stPerso(Object.fromEntries(Object.entries(bonusPersos()).filter(([,v])=>v)))}</div>`:''}</div></div>
+ ${(()=>{const H=statsHeros(c),k=H.corps;return`<div class="stl">${ic('etoile',1)}Critique<b>${H.crit} %</b></div><div class="lig t12">${ic('haltere')}Ton corps : ${k.force} séance${k.force>1?'s':''} de force en 28 j (ATK +${Math.round(k.atkP*100)} %, DEF +${Math.round(k.defP*100)} %) · ${k.cardio} min de cardio (PV +${Math.round(k.pvP*100)} %) · ${nb(k.pas7)} pas/j (esquive +${k.esq}) · sommeil ${k.nuit} (critique ${k.crit} %)</div>`})()}${(S.equipe||[]).length?`<div class="lig t12">${ic('def')}Équipe : ${S.equipe.map(id=>perso(id)[1]).join(', ')}</div><div>${stPerso(Object.fromEntries(Object.entries(bonusPersos()).filter(([,v])=>v)))}</div>`:''}</div></div>
  <h3 class="rub">${ic('def')}Équipement porté</h3><div class="eqg">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}" data-slot="${k}" aria-label="${esc(o.n)}, ${RAR[o.r][0]}">${slotO(o)}<span class="nm">${nomObj(o)}</span>${rar(o)}</button>`:`<div data-slot="${k}"><span class="slotI">${icObj(k,32)}</span><span class="nm">${v[0]}</span><span class="t11">vide</span></div>`}).join('')}</div>
  <h3 class="rub">${ic('coffre')}Inventaire<small>${nbO} objet${nbO>1?'s':''}</small></h3>${L.length?`<div class="invg">${L.map(g=>`<button data-obj="${g[0].id}" title="${esc(nomObj(g[0]))} · ${RAR[g[0].r][0]}" aria-label="${esc(nomObj(g[0]))}, ${RAR[g[0].r][0]}${g.length>1?`, ${g.length} exemplaires`:''}">${slotO(g[0],g.length>1?`<span class="badge">×${g.length}</span>`:'')}</button>`).join('')}</div>`:`<div class="fente lig vide">${ic('coffre',1)}<span>Aucun objet à ranger. Gagne un combat après une vraie séance.</span></div>`}
  <div class="lig t12" style="margin-top:12px">${ic('info')}Glisse un objet sur sa case ou sur ton héros pour l'équiper, ou un objet porté vers l'inventaire pour le retirer. Sur téléphone : appui long, puis glisse.</div><div class="lig t12">${ic('marteau')}Améliorer : à la Forge · ${ic('colonne')}Décorations : à l'Agora</div></div>`}
 function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(10,c.forge),sem=semblables(o),cp=coutPlus(o),cf=coutFusion(o),b=(a,t,ok,alt)=>`<button class="btnp ${alt?'alt':''}" data-act="${a}" data-id="${id}" ${ok?'':'disabled'}>${t}</button>`;
  const av=o.p>=max?`<div class="tal lig t12">${ic('cadenas')}<span>Amélioration au maximum : ${max>=10?'+10':`Forge niv. ${c.forge}, donc +${max}. Ta musculation fait monter la Forge.`}</span></div>`:b('plus',`${ic('marteau')}Améliorer à +${o.p+1} · ${ic('or')}${nb(cp)}`,S.gold>=cp);
- fiche(`<div class="tal row">${slotO(o)}<div style="flex:1;min-width:0"><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}<div>${stIc(stats(o))}</div></div></div>${deuxMains(o)?`<div class="lig t12">${ic('info')}À deux mains : pas de bouclier.</div>`:''}<div class="lig t12">${ic('or')}Tu as ${nb(S.gold)} or</div>
+ fiche(`<div class="tal row">${slotO(o)}<div style="flex:1;min-width:0"><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}<div>${stIc(stats(o))}</div>${effTexte(o)?`<div class="t12" style="color:#2f6a2a;font-weight:700">${effTexte(o)}</div>`:''}</div></div>${deuxMains(o)?`<div class="lig t12">${ic('info')}À deux mains : pas de bouclier.</div>`:''}<div class="lig t12">${ic('or')}Tu as ${nb(S.gold)} or</div>
  ${eq?b('retirer',`${ic('retirer')}Retirer`,1,1):b('equiper',`${ic('equiper')}Équiper`,1)}${av}
  ${o.r<4?b('fusion',`${ic('fusion')}Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${ic('or')}${nb(cf)}`,sem.length>=3&&S.gold>=cf)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
  ${eq?'':b('vendre',`${ic('sac')}Vendre · +${ic('or')}${nb(prixVente(o))}`,1,1)}`,o.n,banObj(o))}
@@ -1412,11 +1425,56 @@ async function versSuivi(){const hc=$('heroCard');
 const zoneDe=n=>{const y=SAGA.nodes[n-1].y,r=SAGA.regions.find(r=>y>=r.y0&&y<r.y1);return ZONES.find(z=>z.id===r.id)};
 const VMULT={normal:1,veteran:1.3,corrompu:1.7,champion:2.2,shiny:1.5};
 const forceDe=x=>Math.round(x.pv/4+x.atk*2+x.def*2);
-function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos();return{pv:Math.round((100+10*c.hero+t.pv+b.pv)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*c.hero+t.atk+b.atk)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),def:5+c.hero+t.def+b.def,esq:10+b.esq}}
-/* esquive : 10 % de base ; pourra monter plus tard avec des points de talent ou d'entraînement */
-function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.round((1+.32*(n-1)+(boss?1:0))*10)/10,
- m=(boss?1.25:1)*(e?.v==='champion'?1:VMULT[e?.v]??1)*(e?.m==='mimic'?1.3:1),pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);
- return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:Math.ceil(L)+(boss?1:0)}}
+/*MOTEUR*/
+/* Corps réel (Garmin) → bonus du héros. 28 jours : séances de force (ATK/DEF), minutes de cardio (PV) ; baisse de la FC repos (PV) ; pas sur 7 jours (esquive) ; score de sommeil de la dernière nuit (coup critique). */
+function corpsH(c){const D=S.days,n=D.length,w=D.slice(-28),force=w.reduce((s,d)=>s+d.acts.filter(a=>a.t==='muscu'||CAT[a.t]==='force').length,0),
+ cardio=w.reduce((s,d)=>s+d.acts.filter(a=>CAT[a.t]==='cardio').reduce((u,a)=>u+a.mins,0),0),pas7=D.slice(-7).reduce((s,d)=>s+(d.steps||0),0)/Math.max(1,Math.min(7,n)),
+ dr=Math.max(0,(c.rhr0||68)-(c.today.rhrAvg||68)),nuit=D[n-2]?.sleep??75;
+ return{force,cardio,pas7:Math.round(pas7),nuit,atkP:Math.min(.32,.02*force),defP:Math.min(.16,.01*force),pvP:Math.min(.3,cardio/2000)+Math.min(.1,.02*dr),esq:Math.min(5,Math.floor(pas7/2000)),crit:Math.round(5+10*Math.max(0,Math.min(1,(nuit-50)/45)))}}
+/* Effets propres à chaque modèle d'équipement (plus forts avec la rareté : ×(1 + 0,25·rareté)) */
+const EFF={arme:{glaive:{crit:3},epee:{critD:.2},dague:{esq:4,double:15},lance:{jauge:.15},hache:{},arc:{double:10},baton:{spe:.6,jauge:.1}},
+ bouclier:{parma:{esq:2},scutum:{res:{physique:.06}},hoplon:{},pointes:{epines:.35},egide:{res:{feu:.15,foudre:.15}}},
+ casque:{},armure:{ecailles:{res:{feu:.08}},cuirasse:{res:{physique:.05}}},cape:{longue:{esq:1},lion:{res:{physique:.05}}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
+const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`attaque spéciale +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
+function effetObj(o){const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
+const effTexte=o=>Object.entries(effetObj(o)).map(([k,v])=>EFF_TXT[k]?.(v)).filter(Boolean).join(' · ');
+function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos(),a=bonusAnimal(),k=corpsH(c),L=c.hero,x={crit:0,critD:0,esq:0,double:0,jauge:0,spe:0,epines:0,riposte:0,res:{}};
+ for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[q,v]of Object.entries(effetObj(o)))if(q==='res')for(const[t2,r]of Object.entries(v))x.res[t2]=Math.min(.6,(x.res[t2]||0)+r);else x[q]+=v}
+ return{pv:Math.round((100+8*L+t.pv+b.pv)*(1+k.pvP)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*L+t.atk+b.atk)*(1+k.atkP)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),
+  def:Math.round((5+L+t.def+b.def)*(1+k.defP)),esq:Math.min(40,8+k.esq+b.esq+x.esq+2*tal('vent')),crit:Math.min(50,k.crit+3*tal('oeil')+x.crit+(a.crit||0)),critD:1.5+.15*tal('fureur')+x.critD,
+  spe:(2.5+x.spe)*(1+.15*tal('foudre')),jauge:1+.1*tal('elan')+x.jauge+(a.jauge||0),double:x.double,epines:x.epines,riposte:5*tal('vent')+x.riposte+(a.riposte||0),res:x.res,corps:k}}
+/* Profils des monstres : multiplicateurs, type de dégâts, résistances (−) et faiblesses (+), capacité. */
+const PROF={harpie:{pv:.83,atk:.88,def:.8,esq:15,double:.35,faible:{foudre:.5},cap:'Rapide : frappe parfois deux fois'},
+ satyre:{pv:.9,atk:.9,def:.9,sommeil:.2,cap:'Sa flûte peut t\'endormir'},
+ sanglier:{pv:1.21,atk:.74,def:1.2,resCrit:1,charge:2,cap:'Résiste aux critiques · charge brutale'},
+ lion:{pv:.76,atk:.89,def:1,res:{physique:.35},faible:{feu:.5,foudre:.5},cap:'Peau quasi invulnérable aux armes'},
+ cyclope:{pv:1.23,atk:.96,def:.9,esq:0,charge:2.2,faibleCrit:1,cap:'Lent mais écrasant · vulnérable aux critiques'},
+ talos:{pv:.99,atk:.9,def:1.4,res:{feu:.5,poison:.5},faible:{foudre:.5},cap:'Bronze : résiste au feu, craint la foudre'},
+ mimic:{pv:.76,atk:.76,def:1,vamp:.3,cap:'Vole ta vie à chaque morsure'}};
+/* Héros « attendu » au niveau L (joueur régulier, équipement moyen) : sert d'étalon aux monstres. */
+const hAttendu=L=>({pv:(100+13*L)*1.12,atk:(10+3.2*L)*1.15,def:(5+2*L)*1.06});
+function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.round((e?.v==='corrompu'?18+.15*(n-1):e?.v==='veteran'?14+.15*(n-1):1+.5*(n-1))*10)/10,P=PROF[e?.m]||PROF.harpie,h=hAttendu(L),
+ m=(boss?1.12:1)*(e?.v==='champion'?1.3:1),pv=Math.round(.3*h.pv*P.pv*m),atk=Math.round(2.4*h.atk*P.atk*m),def=Math.round(.6*h.def*P.def*m);
+ const type=e?.v==='corrompu'?'feu':e?.m==='talos'?'feu':'physique';
+ return{L,boss,pv,atk,def,esq:P.esq??5,type,res:P.res||{},faible:P.faible||{},double:P.double||0,sommeil:P.sommeil||0,charge:P.charge||1.6,resCrit:!!(P.resCrit||e?.v==='champion'),faibleCrit:!!P.faibleCrit,vamp:P.vamp||0,cap:P.cap,
+  force:Math.round(forceDe(h)*m*(P.pv+P.atk+P.def)/3),conseil:Math.ceil(L)+(boss?1:0)}}
+/* Moteur de combat (aucun affichage) : heros() et monstre() jouent un tour et renvoient la liste des coups. */
+function moteur(H,M,R=Math.random){const s={hp:H.pv,mp:M.pv,j:0,t:0,dort:0},mul=t=>1-(M.res[t]||0)+(M.faible[t]||0),j=v=>{s.j=Math.min(100,s.j+v*H.jauge)};
+ s.heros=()=>{s.t++;const ev=[];if(s.dort){s.dort=0;return[{dort:1}]}
+  if(s.j>=100){const v=Math.max(1,Math.round((H.atk*H.spe-M.def*.3)*mul('foudre')*(.95+R()*.1)));s.j=0;s.mp-=v;return[{v,spe:1}]}
+  const n=1+(R()*100<H.double?1:0);for(let k=0;k<n&&s.mp>0;k++){if(R()*100<M.esq){ev.push({rate:1});continue}
+   const c=R()*100<H.crit*(M.resCrit?.4:1),v=Math.max(1,Math.round((H.atk*(.7+R()*.6)-M.def*.5)*(c?(M.faibleCrit?H.critD+.5:H.critD):1)*mul('physique')*(k?.6:1)));s.mp-=v;j(14);ev.push({v,crit:c,deux:k})}
+  return ev};
+ s.monstre=()=>{const ev=[],charge=s.t%3===0,n=1+(R()<M.double?1:0);
+  for(let k=0;k<n&&s.hp>0&&s.mp>0;k++){if(R()*100<H.esq){j(12);ev.push({esq:1});if(R()*100<H.riposte){const v=Math.max(1,Math.round(H.atk*.6));s.mp-=v;ev.push({riposte:v})}continue}
+   const c=R()<.1,dEff=M.type==='physique'?H.def*.5:H.def*.15,v=Math.max(1,Math.round((M.atk*(.7+R()*.6)-dEff)*(charge?M.charge:1)*(c?1.5:1)*(k?.6:1)*(1-(H.res[M.type]||0))));
+   s.hp-=v;j(20);const x={v,crit:c,charge,type:M.type,deux:k};ev.push(x);
+   if(H.epines){x.epines=Math.max(1,Math.round(H.def*H.epines));s.mp-=x.epines}
+   if(M.vamp){x.soin=Math.round(v*M.vamp);s.mp=Math.min(M.pv,s.mp+x.soin)}
+   if(M.sommeil&&R()<M.sommeil){s.dort=1;x.dodo=1}}
+  return ev};
+ return s}
+/*FIN MOTEUR*/
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
 /* ===== Fenêtre des gains : victoire, coffre, objets, ressources ===== */
@@ -1548,10 +1606,12 @@ function vRegion(c){const R=MW,M=modeIle(R.id),cur=curM(R.id,M),fM=n=>faitM(n,R.
 const GEANT={cyclope:.4,talos:.4};
 const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut*(GEANT[e.m]||.5):planche(e,boss).p[2]*(boss?.7:.5)};
 function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Retour à la carte des îles"><img src="assets/regions/vig_${RG?.id||'arcadie'}.png" alt="" style="width:56px;height:53px"><span>Îles</span></button>`}
-function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n)&&(!fM||!k||ileFinie(k)):fM||n===cur,p=Math.round(chanceVs(c,n,e)*100),inconnu=n!==cur&&!fM&&!createur();
+const NTYP={physique:'armes',foudre:'⚡ foudre',feu:'🔥 feu',poison:'☠ poison'};
+const traitsM=m=>{const f=Object.keys(m.faible).map(k=>NTYP[k]),r=Object.keys(m.res).map(k=>NTYP[k]);return`<div class="traitsN">${m.cap?`<span>${m.cap}</span>`:''}${f.length?`<span class="fa">Faible : ${f.join(', ')}</span>`:''}${r.length?`<span class="re">Résiste : ${r.join(', ')}</span>`:''}${m.type!=='physique'?`<span class="re">Attaque : ${NTYP[m.type]}</span>`:''}</div>`};
+function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n)&&(!fM||!k||ileFinie(k)):fM||n===cur,mS=statsMonstre(n,e),inconnu=n!==cur&&!fM&&!createur();
  document.querySelector('.ficheN')?.remove();const d=document.createElement('div');d.className='ficheN';
  const btn=et==='verrou'?`<button class="btn" disabled>Verrouillé · ${z.txt||''}</button>`:fM&&M==='normal'&&k&&!ileFinie(k)?`<button class="btn" disabled>Gagné ✓ · finis l'île pour débloquer le mode Héroïque</button>`:!ok?`<button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:c.energy<20&&!createur()?`<button class="btn" disabled>Énergie insuffisante (20 ⚡)</button>`:`<button class="btn atk${M!=='normal'?' '+M:''}" data-q="${n}" data-qm="${M}">${et==='fait'?'Rejouer':'Combattre'}${M!=='normal'?` (${MODES.find(x=>x[0]===M)[1]})`:''} · 20 ⚡</button>`;
- d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom}${M!=='normal'?` · mode ${MODES.find(x=>x[0]===M)[1]} (récompenses ×${GAINM[M]})`:''}</small>${btn}`;
+ d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom}${M!=='normal'?` · mode ${MODES.find(x=>x[0]===M)[1]} (récompenses ×${GAINM[M]})`:''}</small>${traitsM(mS)}${btn}`;
  $('world').append(d)}
 /* combat sur place, sans changer d'écran */
 async function combatIso(e,n,fin){const sp=MW.spots.find(s=>s.n===n),W=$('world'),el=$('herosV');if(!sp||!el)return;
@@ -1693,28 +1753,40 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
   $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');
   if(win&&REW){const r=REW;REW=null;setTimeout(()=>{if(d.isConnected)fenetreGain(r,()=>fermer(),d)},700)}$d('#cOk').onclick=()=>fermer()};
+ const E=moteur(H,M),sync=()=>{hp=E.hp;mp=E.mp;jauge=E.j;maj()},TYP={feu:'🔥 ',poison:'☠ ',foudre:'⚡ '};
  (async()=>{await T(1300);txt('Le combat commence !');
-  while(!fini&&d.isConnected){tour++;const charge=tour%3===0;
-   // le héros attaque (ou déclenche son coup spécial)
-   const sp2=jauge>=100;if(sp2){Son.sfx('fort');txt(`<b>${DIEU().nom} !</b>`);hEl.classList.add('charge');$d('#cJb').classList.add('surcharge');await T(700);hEl.classList.remove('charge')}
-   proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
-   const r=sp2?{v:Math.max(1,Math.round((H.atk*2.5-M.def*.3)*(.95+Math.random()*.1))),crit:true}:coup(H.atk,M.def,1);
-   if(sp2){foudre();sec();Son.sfx('crit');jauge=0;$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
-   mobF(2,0);mEl.style.translate='6px 0';mp-=r.v;bulle((sp2?'⚡ ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
-   txt(sp2?`<b>${DIEU().nom}</b> : −${r.v} PV`:`Tu frappes : −${r.v} PV`);if(!sp2)gain(14);else maj();
-   await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0);
-   if(mp<=0){await terminer(true);break}
+  while(!fini&&d.isConnected){tour++;const sp2=E.j>=100;
+   // le héros attaque (coup spécial si la jauge est pleine, parfois deux coups avec la dague)
+   if(sp2){Son.sfx('fort');txt(`<b>${DIEU().nom} !</b>`);hEl.classList.add('charge');$d('#cJb').classList.add('surcharge');await T(700);hEl.classList.remove('charge')}
+   const evH=E.heros();
+   if(evH[0]?.dort){bulle('Zzz…',HX-20,HY-150,'');txt('Tu es endormi par la flûte… tu perds ton tour.');await T(700)}
+   else for(const r of evH){
+    proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
+    if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} esquive ton coup !`)}
+    else{if(sp2){foudre();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
+     mobF(2,0);mEl.style.translate='6px 0';const mu=sp2?1-(M.res.foudre||0)+(M.faible.foudre||0):1-(M.res.physique||0)+(M.faible.physique||0);
+     bulle((sp2?'⚡ ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
+     txt((sp2?`<b>${DIEU().nom}</b> : −${r.v} PV`:`${r.deux?'Deuxième coup':'Tu frappes'} : −${r.v} PV`)+(mu>1.1?' · <b>très efficace !</b>':mu<.9?' · peu efficace…':''))}
+    sync();await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0)}
+   sync();if(E.mp<=0){await terminer(true);break}
    if(fuite){await terminer(false);break}
    await T(320);
    // riposte du monstre
+   const evM=E.monstre(),charge=evM.some(x=>x.charge);
    if(charge){mEl.classList.add('charge');txt(`${titreE(e)} prépare une attaque puissante…`);await T(500)}
-   const rr=coup(M.atk,H.def,charge?1.6:1),esq=Math.random()*100<H.esq,na=pm.images[1];
-   for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
-     if(esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${titreE(e)} rate ${charge?'son attaque puissante':'son coup'} : tu esquives !`);gain(12)}
-     else{Son.sfx('touche');hEl.classList.add('touche');hEl.style.translate='-10px 0';hp-=rr.v;bulle((rr.crit?'CRIT ':'')+rr.v,HX-20,HY-150,rr.crit?'crit':'');if(charge||rr.crit)sec();txt(`${charge?'Attaque puissante ! ':''}${titreE(e)} te touche : −${rr.v} PV`);gain(20)}}
-    await T(115)}
-   mEl.style.translate='';mobRepos();mEl.classList.remove('charge');await T(150);hEl.classList.remove('touche');hEl.style.translate='';
-   if(hp<=0){await terminer(false);break}
+   for(const r of evM){if(r.riposte){bulle('Riposte '+r.riposte,MX-30,MY-fh*K-30,'crit');txt(`Riposte ! −${r.riposte} PV`);sync();await T(380);continue}
+    const na=pm.images[1];
+    for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
+      if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${titreE(e)} rate ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
+      else{Son.sfx('touche');hEl.classList.add('touche');hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
+       txt(`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} te touche : −${r.v} PV${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
+       if(r.epines)bulle('-'+r.epines,MX-30,MY-fh*K-30,'')}
+      sync()}
+     await T(115)}
+    mEl.style.translate='';mobRepos();await T(150);hEl.classList.remove('touche');hEl.style.translate=''}
+   mEl.classList.remove('charge');sync();
+   if(E.mp<=0){await terminer(true);break}
+   if(E.hp<=0){await terminer(false);break}
    if(fuite){await terminer(false);break}
    await T(340)}})()}
 /* Combat au tour par tour. fin(win) renvoie le texte de récompense. */
@@ -1797,7 +1869,7 @@ function bulleEtape(b){const ov=b.closest('.mapov'),bu=ov.querySelector('#bulle'
 function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS&&vueCarte==='route')return'';const retour=SAGA&&SHEETS?`<button class="btn" data-vue="route" style="width:100%;margin-bottom:10px">Retour à la route</button>`:'';
  return`${retour}<div class="card"><p class="mute" style="margin:0">${faites()} / ${SAGA?.nodes.length||20} étapes terminées. Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
-const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[modId(o),o.r]}return e};
+const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[visMod(modId(o)),o.r]}return e};
 function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()=>{});const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});const mine=mineHeros();document.querySelectorAll('[data-poupee]').forEach(el=>{let u='';const v=el.dataset.poupee;try{u=v==='faceMarche'?urlMarche(eq):v==='face'||v==='profil'?Poupee.urlHD(Poupee.planche(v,eq),v,{mine}):Poupee.url(v,eq)}catch(e){}if(u){el.style.backgroundImage=`url(${u})`;el.classList.add('ok');el.dataset.u=u}})}
 /* le héros est vivant : il cligne des yeux de temps en temps ; sa mine suit la nuit (montre) */
 const mineHeros=()=>{try{const e=compute().today.etat;return e==='Fatigué'?'fatigue':e==='Reposé'?'repose':null}catch(e){return null}};
@@ -1887,7 +1959,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(Math.random()<g.objet){const o=tirerObjet(c,"d'expédition");m+=` · ${o.n} (${RAR[o.r][0]})`;setTimeout(()=>Son.sfx('butin',o.r),300)}if(x.h>=8&&Math.random()<.12)m+=` · ${donnerOeuf(oeufAuHasard())}`;if(g.nuit>1)m+=' · bonne nuit ×1,5';S.exp.splice(i,1);Son.sfx('coffre');save();majFiche(b);return toast(m)}
  if(b.dataset.qj){const c=compute(),d=jourISO();if(S.qj?.d!==d)S.qj={d,pris:[],bonus:false};
   if(b.dataset.qj==='bonus'){if(S.qj.bonus||!quetesDuJour(c).every(x=>x.pris))return;S.qj.bonus=true;S.dr=(S.dr||0)+1;const o=tirerObjet(c,'du parchemin');Son.sfx('butin',o.r);save();majPanneau(b);return toast(`Coffre du jour : ${o.n} (${RAR[o.r][0]}) · +1 drachme`)}
-  const x=quetesDuJour(c).find(x=>x.id===b.dataset.qj);if(!x||!x.fait||x.pris)return;S.qj.pris.push(x.id);S.gold+=x.or;if(x.en&&S.en)S.en.v=Math.min(c.cap,S.en.v+x.en);Son.sfx('defi');save();majPanneau(b);return toast(`Quête réussie : +${x.or} or${x.en?`, +${x.en} énergie`:''}`)}
+  const x=quetesDuJour(c).find(x=>x.id===b.dataset.qj);if(!x||!x.fait||x.pris)return;S.qj.pris.push(x.id);S.gold+=x.or;gainXP(10);if(x.en&&S.en)S.en.v=Math.min(c.cap,S.en.v+x.en);Son.sfx('defi');save();majPanneau(b);return toast(`Quête réussie : +${x.or} or, +10 XP${x.en?`, +${x.en} énergie`:''}`)}
  if(b.dataset.achat){const c=compute(),d=jourISO(),k=b.dataset.achat;if(S.bq?.d!==d)S.bq={d,a:{}};const A=S.bq.a;let m;
   if(k==='potion'){if((A.potion||0)>=2||S.gold<120||createur())return;S.gold-=120;A.potion=(A.potion||0)+1;S.en.v=Math.min(c.cap,S.en.v+30);m='+30 énergie';Son.sfx('talent')}
   else if(k==='oeuf'){if(A.oeuf||S.gold<PRIX_OEUF)return;S.gold-=PRIX_OEUF;A.oeuf=1;m=`Acheté : ${donnerOeuf(oeufAuHasard())}`;Son.sfx('coffre')}
@@ -1913,7 +1985,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const G={titre:'Défi réussi !',sous:x.t,gains:[{ic:'or',n:x.or,l:'Or'}],objets:[]};
   if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');S.dr=(S.dr||0)+2;G.gains.push({ic:'drachme',n:2,l:'Drachmes'});G.objets.push(o);G.coffre=1;G.sous='Les 3 défis de la semaine sont réclamés'}save();majFiche(b);fenetreGain(G);return}
  if(b.dataset.tal){const c=compute(),id=b.dataset.tal;if(id==='reset'){S.tal={};save();majFiche(b);toast('Talents réinitialisés');return}
-  const t=TAL.find(x=>x.id===id),r=tal(id);if(!t||r>=3||ptsTal(c)<1||c[t.b]<2*(r+1))return;(S.tal??={})[id]=r+1;Son.sfx('talent');save();majFiche(b);toast(`${t.nom} : rang ${r+1}`);return}
+  const t=TAL.find(x=>x.id===id),r=tal(id);if(!t||r>=3||ptsTal(c)<1||c[t.b]<besoinTal(t,r))return;(S.tal??={})[id]=r+1;Son.sfx('talent');save();majFiche(b);toast(`${t.nom} : rang ${r+1}`);return}
  if(b.dataset.obj)return ficheObjet(+b.dataset.obj);
  if(b.dataset.act)return agir(b);
  if(b.dataset.deco){const d=DECO.find(x=>x[0]===b.dataset.deco);if(S.gold<d[2]||S.deco.includes(d[0]))return;S.gold-=d[2];S.deco.push(d[0]);Son.sfx('or');save();majFiche(b);toast(`${d[1]} : sur ton île !`);return}
@@ -1961,12 +2033,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   if(QM==='normal'?!jouable(c,n):!(ki&&modeOuvert(ki,QM)&&(faitM(n,ki,QM)||n===curM(ki,QM))))return;if(c.energy<20&&!createur()||mim&&!coffreIci(c,n))return;
   const e=mim?{nom:SHEETS.planches.mimic_ouvert?'mimic_ouvert':'mimic',m:'mimic',v:''}:ennemiDe(n,Math.random()<1/150,QM);
   const chanceB=Math.min(1,chanceButin(n)+bonusPersos().butin/100),premierBoss=(SAGA?.nodes[n-1]?.boss||donjon(n))&&n>faites(),q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);if(!createur()&&S.en)S.en.v-=20;save();
+  const neuf=QM==='normal'?n>faites():!faitM(n,ki,QM);
   combat(e,n,win=>{const c2=compute();if(!win){save();return mim?'Le mimic garde son trésor… reviens plus fort.':'Le héros battra en retraite et reviendra plus fort.'}
-   q.win=true;
+   q.win=true;const xpG=mim?5:neuf?10+Math.round(n/2):3;gainXP(xpG);
    if(mim){const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);setTimeout(()=>Son.sfx('coffre'),900);save();
     REW={titre:'Le mimic est vaincu !',sous:'Le coffre était plein',coffre:1,gains:[{ic:'or',n:gold,l:'Or'}],objets:[]};return`Le coffre était plein : +${gold} or`}
-   const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100)*GAINM[QM]);S.gold+=gold;let t=`+${gold} or`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
-   const W={titre:'Victoire !',sous:`Tu as vaincu ${titreE(e).replace(/^(Un|Une|Le|La|L')\s?/,x=>x.toLowerCase())}`,gains:[{ic:'or',n:gold,l:'Or'}],objets:[]};REW=W;
+   const gold=Math.round((30+3*n)*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100)*GAINM[QM]);S.gold+=gold;let t=`+${gold} or · +${xpG} XP`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
+   const W={titre:'Victoire !',sous:`Tu as vaincu ${titreE(e).replace(/^(Un|Une|Le|La|L')\s?/,x=>x.toLowerCase())}`,gains:[{ic:'or',n:gold,l:'Or'},{ic:'xp',n:xpG,l:'XP'}],objets:[]};REW=W;
    if(dore||butinDispo(c2)>0&&Math.random()<chanceB){const o=tirerObjet(c2,z.de);setTimeout(()=>Son.sfx('butin',o.r),1250);if(dore)q.shiny=true;else q.loot=true;W.objets.push(o);W.coffre=1;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
    else t+=butinDispo(c2)>0?' · pas de butin cette fois':' · pas de butin sans nouvelle séance';
    if(premierBoss){S.dr=(S.dr||0)+2;const oe=donnerOeuf(oeufAuHasard());W.gains.push({ic:'drachme',n:2,l:'Drachmes'},{ic:'etoile',n:1,l:oe[0].toUpperCase()+oe.slice(1)});W.coffre=1;t+=` · +2 drachmes · ${oe}`}
