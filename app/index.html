@@ -923,10 +923,10 @@ function animerVillage(){const m=document.getElementById('monde');if(!m)return;c
 /* ---- le héros se promène : toucher le sol = y aller (A* sur la grille, dalles préférées) ---- */
 /* ---- monde courant : le village ou une île de région (même moteur : grille, marche, vie) ---- */
 let MW=VJ,RG=null,RGS={},ILE='arcadie',EI=null,ENC=false;VJ.etang=[400,377.6,30.4,20.8];
-['arcadie','parnasse'].forEach(k=>fetch(`assets/regions/${k}.json`).then(r=>r.json()).then(j=>{RGS[k]=j;if(k===ILE)RG=j;if(onglet()==='carte')render()}).catch(()=>{}));
+['arcadie','parnasse','volcan'].forEach(k=>fetch(`assets/regions/${k}.json`).then(r=>r.json()).then(j=>{RGS[k]=j;if(k===ILE)RG=j;if(onglet()==='carte')render()}).catch(()=>{}));
 const choisirIle=k=>{ILE=k;RG=RGS[k]};
 fetch('assets/regions/ennemis.json').then(r=>r.json()).then(j=>{EI=j;if(onglet()==='carte')render()}).catch(()=>{});
-let DCDS={},DCD=null,LIEU_C=null;fetch('assets/regions/combat_colisee.json').then(r=>r.json()).then(j=>DCDS.colisee=j).catch(()=>{});fetch('assets/regions/combat_decors.json').then(r=>r.json()).then(j=>DCDS.arcadie=j).catch(()=>{});fetch('assets/regions/combat_parnasse.json').then(r=>r.json()).then(j=>DCDS.parnasse=j).catch(()=>{});
+let DCDS={},DCD=null,LIEU_C=null;fetch('assets/regions/combat_colisee.json').then(r=>r.json()).then(j=>DCDS.colisee=j).catch(()=>{});fetch('assets/regions/combat_decors.json').then(r=>r.json()).then(j=>DCDS.arcadie=j).catch(()=>{});fetch('assets/regions/combat_parnasse.json').then(r=>r.json()).then(j=>DCDS.parnasse=j).catch(()=>{});fetch('assets/regions/combat_volcan.json').then(r=>r.json()).then(j=>DCDS.volcan=j).catch(()=>{});
 let DCB=null;fetch('assets/regions/deco_combat.json').then(r=>r.json()).then(j=>DCB=j).catch(()=>{});
 let EISO={};fetch('assets/regions/iso_ennemis.json').then(r=>r.json()).then(j=>{EISO=j;if(onglet()==='carte')render()}).catch(()=>{});
 const tEcran=(i,j)=>[MW.org[0]+(i-j)*16,MW.org[1]+(i+j+1)*9.6,(i+j)*16+16];
@@ -1494,7 +1494,7 @@ const ileActive=()=>!!(RG&&EI&&SAGA&&SHEETS)&&vueCarte==='ile';
 const mondeActif=()=>!!(RG&&SAGA&&SHEETS)&&vueCarte==='monde';
 const planche=(e,boss)=>{const nom=e.m==='harpie'?'harpie_normal':e.nom;return{nom,src:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,m:EI.planches[nom],p:EI.pieds[nom],k:boss?.7:.5}};
 function vMob(sp,e,cl=''){const[x,y]=ecranF(...sp.c),z=Math.round(profY(y))+1,iso=EISO[`${e.m}_${e.v||'normal'}`];
- if(iso){const k=.5,[fx,fy]=iso.pieds;return`<button class="mob iso${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${cl.includes('cache')?'Monstre inconnu':titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${iso.w}px;height:${iso.h}px">
+ if(iso){const k=GEANT[e.m]||.5,[fx,fy]=iso.pieds;return`<button class="mob iso${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${cl.includes('cache')?'Monstre inconnu':titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${iso.w}px;height:${iso.h}px">
   <i class="ombreM" style="left:${fx-24}px;top:${fy-7}px;width:48px;height:14px"></i><i class="spr" style="width:${iso.w}px;height:${iso.h}px;background-image:url(assets/regions/iso_${e.m}_${e.v||'normal'}.png);--fin:${-2*iso.w}px;animation-duration:1.3s;animation-timing-function:steps(2)"></i></button>`}
  const P=planche(e,sp.boss),[W,H]=P.m.cadre,[fx,fy]=P.p,n=P.m.images[0],k=P.k;
  return`<button class="mob${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${W}px;height:${H}px">
@@ -1516,7 +1516,8 @@ function vRegion(c){const R=MW,M=modeIle(R.id),cur=curM(R.id,M),fM=n=>faitM(n,R.
  <div class="zoomer zv"><button id="zvPlus" aria-label="Zoom avant">+</button><button id="zvMoins" aria-label="Zoom arrière">−</button></div>
  <div class="ileTitre"><b>${zoneDe(R.spots[R.spots.length-1].n).nom}${M!=='normal'?` · ${MODES.find(x=>x[0]===M)[1]}`:''}</b><span>${modeFini(R.id,M)?(M==='corrompu'?'Île purifiée : bravo !':'Mode terminé : le mode suivant est ouvert'):M==='normal'&&!ileFinie(R.id)?'Touche un monstre pour l\'affronter':'Touche un monstre pour l\'affronter'}</span></div>
  ${ileFinie(R.id)||createur()?`<div class="modesIle" role="group" aria-label="Difficulté de l'île">${MODES.map(([k,nom])=>{const o=modeOuvert(R.id,k),f=modeFini(R.id,k);return`<button class="${k}${k===M?' on':''}" data-modeile="${k}" ${o?'':'aria-disabled="true"'}>${o?'':'🔒 '}${nom}${f?' ✓':''}</button>`}).join('')}</div>`:''}`}
-const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut*.5:planche(e,boss).p[2]*(boss?.7:.5)};
+const GEANT={cyclope:.4,talos:.4};
+const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut*(GEANT[e.m]||.5):planche(e,boss).p[2]*(boss?.7:.5)};
 function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Retour à la carte des îles"><img src="assets/regions/vig_${RG?.id||'arcadie'}.png" alt="" style="width:56px;height:53px"><span>Îles</span></button>`}
 function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n)&&(!fM||!k||ileFinie(k)):fM||n===cur,p=Math.round(chanceVs(c,n,e)*100),inconnu=n!==cur&&!fM&&!createur();
  document.querySelector('.ficheN')?.remove();const d=document.createElement('div');d.className='ficheN';

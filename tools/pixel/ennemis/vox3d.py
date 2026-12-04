@@ -168,7 +168,64 @@ def harpie(b, v='normal'):
         P += [(s * 1.35, 3.7, Z0 + 26, .7, .4, .65, lueurP('#7fffd0'), False) for s in (-1, 1)]
         for s in (-1, 1): P += seg((s * 2.4, -.5, Z0 + 28.5), (s * 4.5, -2.5, Z0 + 33), (.7, .3), OS)
     return P
-CREAT = {'sanglier': (sanglier, 150, 120, 75, 95), 'satyre': (satyre, 80, 110, 40, 100), 'lion': (lion, 140, 120, 70, 98), 'harpie': (harpie, 130, 130, 65, 118)}
+def cyclope(b, v='normal'):
+    """géant à un œil, massue, pagne de peau de bête"""
+    PE = {'veteran': ramp('#c8b8a0', '#a89880', '#887862', '#6a5a48', '#4c3e30'), 'corrompu': ramp('#7a6a8a', '#5e506e', '#463c54', '#30283c', '#201a28'),
+          'champion': ramp('#e8b08a', '#cc906a', '#aa704e', '#845238', '#5c3624')}.get(v, ramp('#d8a880', '#bc8a62', '#9a6c4a', '#7a5238', '#563826'))
+    FOUR = ramp('#8a6a4a', '#6e5238', '#543e2a', '#3c2c1e', '#281c12'); CH = ramp('#5a4030', '#463224', '#34241a', '#241810', '#160e08')
+    BLANC = ramp('#ffffff', '#f2eee4', '#d8d2c4', '#b8b0a0', '#948c7c'); P = []
+    for s in (-1, 1):   # jambes massives
+        x = s * 4.2; P += seg((x, 0, 20), (x, 1.5, 10), (4, 3.2), PE, True) + seg((x, 1.5, 10), (x, 0, 2.5), (3.2, 2.6), PE, True) + [(x, 1.6, 1.2, 3, 4, 1.4, PE, True)]
+    P += [(0, 0, 21 + b * .3, 8, 6, 5, FOUR, True), (0, 2, 18, 7, 4.5, 3, FOUR, True)]                                    # pagne de fourrure
+    P += [(0, -.5, 29 + b * .5, 8.6, 6.2, 8.4 + b * .3, PE, True), (0, 2.4, 33 + b * .5, 7.6, 4.4, 4.6, PE, True), (0, 2.6, 25.5 + b * .5, 6.6, 4.6, 4.4, PE, True)]  # torse + ventre
+    P += [(s * 3.4, 5.2, 34 + b * .5, 3.4, 1.6, 2.6, PE, False) for s in (-1, 1)]
+    P += [(s * 9.5, -.5, 36 + b * .5, 3.8, 3.6, 3.4, PE, True) for s in (-1, 1)]                                            # épaules
+    P += seg((-9.8, 0, 36 + b * .5), (-11, 2, 27), (3.2, 2.6), PE, True) + seg((-11, 2, 27), (-10.5, 5, 19), (2.6, 2.2), PE, True) + [(-10.5, 5.6, 18, 2.6, 2.6, 2.4, PE, True)]  # bras gauche
+    P += seg((9.8, 0, 36 + b * .5), (11.5, 3, 28), (3.2, 2.6), PE, True) + seg((11.5, 3, 28), (11, 7, 21), (2.6, 2.2), PE, True) + [(11, 7.8, 20.5, 2.6, 2.6, 2.4, PE, True)]
+    P += seg((11, 8.5, 22), (12.5, 13, 3), (1.6, 3.6), BOIS2, True)                                                       # massue posée au sol
+    for k in range(5): P.append((12 + (k % 2) * 1.6 - .8, 11 + k * .5, 11 - k * 1.7, .9, .9, .9, FER if v != 'normal' else OS, False))   # clous
+    z = b * .6
+    P += [(0, 1.5, 43 + z, 5.4, 5, 5.6, PE, True), (0, 6.8, 41.2 + z, 1.8, 1.4, 1.6, PE, False)]                                # tête + nez
+    P += [(0, 6.2, 44.4 + z, 2.6, .9, 2, BLANC, False), (0, 6.9, 44.4 + z, 1.3, .5, 1.3, OEIL if v != 'corrompu' else lueurP('#c79bff'), False), (0, 7.3, 44.4 + z, .6, .3, .6, NOIR, False)]  # L'ŒIL
+    P += [(0, 6.2, 46.8 + z, 3.2, .8, .7, CH, False), (0, 6.1, 38.9 + z, 2.6, .6, .6, NOIR, False)]                             # sourcil + bouche
+    P += [(s * 1.3, 6.3, 38.4 + z, .5, .4, .9, BLANC, False) for s in (-1, 1)]                                              # crocs
+    P += [(0, 0, 48 + z, 4.6, 4.4, 2, CH, True)] + [(s * 5.2, 1, 43 + z, 1, 1.6, 1.8, PE, False) for s in (-1, 1)]
+    if v in ('veteran', 'champion'):
+        M = BRONZE if v == 'veteran' else OR
+        P += [(s * 9.6, -.3, 39 + z, 4, 4, 2, M, False) for s in (-1, 1)] + seg((-8, 4, 39), (7, 4.6, 24), (1, 1), CUIR)    # épaulières + baudrier
+        P += [(0, .5, 47.5 + z, 5.8, 5.4, 3, M, False)]                                                                    # casque
+    if v == 'champion': P += [(0, -1, 51 + z, 1.4, 4.6, 2.6, ROUGE, False)] + [(s * 2, 3.8, 49 + z, .6, .6, 2, OR, False) for s in (-1, 1)]
+    if v == 'corrompu':
+        for s in (-1, 1): P += seg((s * 3, 0, 49 + z), (s * 6, -2, 55), (1, .4), OS)
+        P += [(0, 3 + k * .2, 30 - k * 3, .5, .5, .5, lueurP('#c79bff'), False) for k in range(4)]
+    return P
+def talos(b, v='normal'):
+    """géant de bronze : plaques rivetées, veine d'ichor lumineuse, yeux de braise"""
+    BZ = {'veteran': ramp('#e8e4d8', '#c4bcaa', '#9a907c', '#706654', '#4c4434'), 'corrompu': ramp('#5a7a6a', '#3e5a4c', '#2c4236', '#1c2c24', '#101a14'),
+          'champion': ramp('#fff4c0', '#ffd24a', '#d89a1c', '#9a6a0c', '#644406')}.get(v, ramp('#ffd9a0', '#e0a050', '#b87a2e', '#8a5420', '#5a3414'))
+    ICH = lueurP({'corrompu': '#7fffd0', 'champion': '#ff8a3a'}.get(v, '#ff6a2a')); SOMB = ramp('#5a3a20', '#46301a', '#342414', '#24180c', '#160e06'); P = []
+    for s in (-1, 1):
+        x = s * 4.4; P += seg((x, 0, 21), (x, 1, 11), (3.4, 3), BZ) + [(x, 1, 11, 3.2, 3.2, 2.2, SOMB, False)] + seg((x, 1, 11), (x, 0, 3), (3, 3.2), BZ) + [(x, 1.4, 1.4, 3.4, 4.4, 1.6, BZ, False)]
+    P += [(0, 0, 21 + b * .2, 7, 5, 3.4, SOMB, False), (0, 0, 22 + b * .2, 6.6, 4.6, 3.2, BZ, False)]                         # bassin
+    P += [(0, -.3, 30 + b * .4, 8.4, 5.8, 7.4, BZ, False), (0, 1.4, 34 + b * .4, 9, 5, 4.2, BZ, False)]                       # plastron
+    P += [(s * 3.6, 5.2, 34.5 + b * .4, 3.6, 1, 2.6, BZ, False) for s in (-1, 1)] + [(0, 5.4, 28 + b * .4 - k * 2.4, 3, .9, .9, BZ, False) for k in range(3)]
+    P += [(0, 5.9, 31 + b * .4, 1, .5, 6.4, ICH, False), (0, 6, 35 + b * .4, 1.6, .5, 1.6, ICH, False)]                      # veine d'ichor + cœur
+    for s in (-1, 1):
+        P += [(s * 10, 0, 36 + b * .4, 4.2, 4, 3.6, BZ, False), (s * 10, 0, 39.4 + b * .4, 2.4, 2.2, .8, BZ, False)]
+        P += seg((s * 10.4, .4, 34), (s * 11.4, 2.5, 26), (3, 2.6), BZ) + [(s * 11.4, 2.5, 26, 2.8, 2.8, 1.8, SOMB, False)] + seg((s * 11.4, 2.5, 26), (s * 11.2, 4.5, 19), (2.8, 3), BZ)
+        P += [(s * 11.2, 5, 17.6, 3, 3, 2.6, BZ, False)]
+        for k in range(4): P.append((s * (8 + k * 1.6), 3.8, 37.8 + b * .4, .45, .45, .45, SOMB, False))                   # rivets
+    z = b * .5
+    P += [(0, .8, 43 + z, 4.6, 4.4, 4.8, BZ, False), (0, 5, 41.6 + z, 3.2, .7, .9, SOMB, False)]
+    P += [(s * 1.7, 5.2, 44 + z, 1, .5, .6, ICH, False) for s in (-1, 1)]
+    for k in range(7): P.append((0, -2.6 + k * 1, 48.6 + z - abs(k - 3) * .3, .9, .7, 1.8, BZ if k % 2 else SOMB, False))    # crête de bronze
+    if v in ('veteran', 'champion'):
+        P += seg((-12, 5, 14), (-12.5, 6, 46), (.7, .7), BOIS2) + seg((-12.5, 6, 46), (-12.6, 6.2, 51), (1.4, .3), FER if v == 'veteran' else OR)
+    if v == 'champion': P += [(12.4, 6, 26, 1.2, 6, 6, ROUGE, False), (12.9, 6.4, 26, .8, 4, 4, OR, False)] + [(0, -1, 51 + z, 1.6, 5, 3, ROUGE, False)]
+    if v == 'corrompu':
+        for k in range(10): P.append((math.cos(k) * 7, 3 + math.sin(k * 2), 24 + k * 2.2, .7, .5, .7, ICH, False))
+    return P
+CREAT = {'cyclope': (cyclope, 130, 150, 65, 132), 'talos': (talos, 130, 150, 65, 132), 'sanglier': (sanglier, 150, 120, 75, 95), 'satyre': (satyre, 80, 110, 40, 100), 'lion': (lion, 140, 120, 70, 98), 'harpie': (harpie, 130, 130, 65, 118)}
 def teinte(im, fn):
     p = im.load(); W, H = im.size
     for y in range(H):
@@ -185,15 +242,15 @@ def variante(nom, v, f, combat=False):
         k = 1.75
         for _ in range(3):
             big = rendu(fn(f, 'normal' if v == 'shiny' else v), 260, 220, 130, 170, psi=math.radians(14 if nom == 'harpie' else 36), k=k); bb = big.getbbox()
-            if bb[2] - bb[0] <= (130 if nom == 'harpie' else 112) or k < 1: break
-            k *= 110 / (bb[2] - bb[0])
+            if bb[2] - bb[0] <= (130 if nom == 'harpie' else 150 if nom in ('cyclope', 'talos') else 112) or k < 1: break
+            k *= (148 if nom in ('cyclope', 'talos') else 110) / (bb[2] - bb[0])
         im = big.crop((bb[0] - 3, bb[1] - 3, bb[2] + 3, bb[3] + 3)); im.info['pieds'] = (130 - bb[0] + 3, 170 - bb[1] + 3); W, H = im.size
     else: im = rendu(fn(f, 'normal' if v == 'shiny' else v), W, H, ox, oy)
     if v == 'corrompu':
-        lueur(im, {'sanglier': (255, 120, 40), 'lion': (127, 212, 255), 'satyre': (199, 155, 255), 'harpie': (120, 255, 200)}[nom]); R = random.Random(f); p = im.load()
+        lueur(im, {'sanglier': (255, 120, 40), 'lion': (127, 212, 255), 'satyre': (199, 155, 255), 'harpie': (120, 255, 200), 'cyclope': (199, 155, 255), 'talos': (127, 255, 208)}[nom]); R = random.Random(f); p = im.load()
         for _ in range(40):
             x, y = R.randrange(W), R.randrange(H)
-            if p[x, y][3] == 0: p[x, y] = {'sanglier': (255, 120, 40), 'lion': (127, 212, 255), 'satyre': (199, 155, 255), 'harpie': (120, 255, 200)}[nom] + (170,)
+            if p[x, y][3] == 0: p[x, y] = {'sanglier': (255, 120, 40), 'lion': (127, 212, 255), 'satyre': (199, 155, 255), 'harpie': (120, 255, 200), 'cyclope': (199, 155, 255), 'talos': (127, 255, 208)}[nom] + (170,)
     if v == 'champion': lueur(im, (255, 214, 92))
     if v == 'shiny':
         def dore(r, g, b):
