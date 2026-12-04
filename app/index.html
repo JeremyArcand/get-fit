@@ -518,6 +518,8 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .cMon{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;transform-origin:0 0;animation:mobR steps(4) infinite;transition:translate .1s ease-out;z-index:2}
 .bataille .dcb{position:absolute;image-rendering:pixelated;pointer-events:none;background-repeat:no-repeat}.bataille .dcb.anim{animation-name:dcbA;animation-iteration-count:infinite}
 @keyframes dcbA{from{background-position-x:var(--d0)}to{background-position-x:var(--d1)}}
+.bataille .flammeC{position:absolute;width:10px;height:16px;border-radius:50% 50% 40% 40%/60% 60% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff6b0 0 20%,#ffc040 40%,#ff7a20 70%,#ff7a2000 72%);pointer-events:none;z-index:1;transform-origin:50% 100%;animation:flammeC .32s ease-in-out infinite alternate;filter:drop-shadow(0 0 3px #ff9a3a)}
+@keyframes flammeC{0%{scale:1 1;translate:0 0}50%{scale:.85 1.12;translate:1px 0}100%{scale:1.08 .92;translate:-1px 1px}}
 .bataille .dcb.nuageC{animation:nuageC linear infinite;opacity:.95}@keyframes nuageC{to{translate:600px 0}}
 .cMonW{position:absolute;inset:0;pointer-events:none;animation:entreM .7s ease-out;z-index:2}
 @keyframes entreM{from{translate:260px 0}}
@@ -880,6 +882,7 @@ function animerVillage(){const m=document.getElementById('monde');if(!m)return;c
 let MW=VJ,RG=null,EI=null,ENC=false;VJ.etang=[400,377.6,30.4,20.8];
 fetch('assets/regions/arcadie.json').then(r=>r.json()).then(j=>{RG=j;if(onglet()==='carte')render()}).catch(()=>{});
 fetch('assets/regions/ennemis.json').then(r=>r.json()).then(j=>{EI=j;if(onglet()==='carte')render()}).catch(()=>{});
+let DCD=null;fetch('assets/regions/combat_decors.json').then(r=>r.json()).then(j=>DCD=j).catch(()=>{});
 let DCB=null;fetch('assets/regions/deco_combat.json').then(r=>r.json()).then(j=>DCB=j).catch(()=>{});
 let EISO={};fetch('assets/regions/iso_ennemis.json').then(r=>r.json()).then(j=>{EISO=j;if(onglet()==='carte')render()}).catch(()=>{});
 const tEcran=(i,j)=>[MW.org[0]+(i-j)*16,MW.org[1]+(i+j+1)*9.6,(i+j)*16+16];
@@ -1510,17 +1513,11 @@ async function combatIle(e,n,fin){const sp=MW.spots.find(s=>s.n===n),el=$('heros
  const sw=document.createElement('div');sw.className='swoosh';document.body.append(sw);Son.sfx('portail');await new Promise(r=>setTimeout(r,420));
  combatPage(e,n,fin,()=>{ENC=false;$('adv').classList.remove('enc');MW.pos=sp.h;mapSel=null;render()});setTimeout(()=>sw.remove(),700)}
 /* décor de combat tiré au hasard : rochers, torches, ossements, colonnes, fleurs, nuages… */
-function semerDeco(sc){if(!DCB)return;const R=Math.random,pick=a=>a[Math.floor(R()*a.length)],SW=432*2,SH=32*2,out=[];
- const place=(k,x,y)=>{const m=DCB[k];if(!m)return;const w=m.w*2,h=m.h*2,X=Math.round(x-w/2),Y=Math.round(y-h);out.push(`<i class="dcb${m.n>1?' anim':''}" style="left:${X}px;top:${Y}px;width:${w}px;height:${h}px;background-image:url(assets/regions/deco_combat.png);background-size:${SW}px ${SH}px;background-position:-${m.x*2}px 0;--d0:-${m.x*2}px;--d1:-${(m.x+m.w*m.n)*2}px;animation-duration:${(m.n*.16).toFixed(2)}s;animation-timing-function:steps(${m.n});z-index:${y>464?4:1}"></i>`)};
- // lisière du fond
- const fond=['rocher_a','rocher_b','herbes','fleurs_a','fleurs_b','champignons','souche','colonne','os','herbes','rocher_c'];for(let i=0,n=3+Math.floor(R()*3);i<n;i++)place(pick(fond),10+R()*370,330+R()*10);
- // côtés du chemin (torches souvent en paire)
- if(R()<.6){const y=380+R()*60;place('torche',18+R()*10,y);place('torche',372-R()*10,y)}
- const cote=['rocher_a','colonne','banniere','os','amphore','feu','souche','rocher_c','champignons'];for(let i=0,n=1+Math.floor(R()*3);i<n;i++)place(pick(cote),R()<.5?16+R()*28:346+R()*30,400+R()*150);
- // premier plan
- const avant=['herbes','fleurs_a','fleurs_b','os','rocher_b','champignons','amphore','herbes'];for(let i=0,n=2+Math.floor(R()*3);i<n;i++)place(pick(avant),pick([20+R()*40,170+R()*60,330+R()*50]),540+R()*56);
+function semerDeco(sc,kind){const R=Math.random,out=[];
+ // flammes animées des torches et des vasques du décor
+ for(const[x,y]of(DCD?.[kind]?.flammes||[]))out.push(`<i class="flammeC" style="left:${x-5}px;top:${y-14}px;animation-delay:-${(R()*.6).toFixed(2)}s"></i>`);
  // nuages qui dérivent
- for(let i=0,n=1+Math.floor(R()*2);i<n;i++){const k=pick(['nuage_a','nuage_b']),m=DCB[k];out.push(`<i class="dcb nuageC" style="left:-100px;top:${20+R()*110}px;width:${m.w*2}px;height:${m.h*2}px;background-image:url(assets/regions/deco_combat.png);background-size:${SW}px ${SH}px;background-position:-${m.x*2}px 0;animation-duration:${40+R()*30}s;animation-delay:-${R()*40}s;z-index:0"></i>`)}
+ if(DCB)for(let i=0,n=1+Math.floor(R()*2);i<n;i++){const m=DCB[R()<.5?'nuage_a':'nuage_b'];out.push(`<i class="dcb nuageC" style="left:-100px;top:${20+R()*90}px;width:${m.w*2}px;height:${m.h*2}px;background-image:url(assets/regions/deco_combat.png);background-size:864px 64px;background-position:-${m.x*2}px 0;animation-duration:${40+R()*30}s;animation-delay:-${R()*40}s;z-index:0"></i>`)}
  sc.insertAdjacentHTML('afterbegin',out.join(''))}
 function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,sp=MW.spots?.find(s=>s.n===n);
  let hp=H.pv,mp=M.pv,tour=0,fini=false,vite=1,fuite=false,jauge=0,special=false;
@@ -1528,7 +1525,8 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const cle=`${e.m}_${e.v||'normal'}`,cbm=EISO[cle]?.cb,nom=e.m==='harpie'?'harpie_normal':e.nom,pm=cbm?{images:[2,4,2]}:EI.planches[nom],[fx,fy,fh,fw]=cbm?[...cbm.pieds,cbm.haut,cbm.w]:EI.pieds[nom],src=cbm?`assets/regions/cb_${cle}.png`:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=cbm?[cbm.w,cbm.h]:pm.cadre;
  const K=cbm?2:Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
  const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
- d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${MW.id||'arcadie'}.png)">
+ const decor=DCD?Object.keys(DCD)[Math.floor(Math.random()*Object.keys(DCD).length)]:null;
+ d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${MW.id||'arcadie'}${decor?'_'+decor:''}.png)">
   <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cH"></i></div></div><span id="cHt"></span></div>
   <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cM"></i></div></div><span id="cMt"></span></div>
   <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-54}px;top:${HY-122}px"></div>
@@ -1537,7 +1535,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   <div class="basC"><div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
   <div class="spec"><div class="jaugeS"><span>⚡ Coup spécial · se déclenche tout seul quand la jauge est pleine</span><div class="jS" id="cJb"><i id="cJ"></i></div></div></div>
   <div class="actC"><button class="btn" id="cVite">Accélérer</button><button class="btn" id="cFuir">Fuir</button></div></div>`;
- document.body.append(d);majPoupees();semerDeco(d.querySelector('.scene'));{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
+ document.body.append(d);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
  const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
  const coul=(el,f)=>{el.style.width=Math.max(0,f*100)+'%';el.className=f>.5?'':f>.2?'jaune':'rouge'};
  const maj=()=>{coul($d('#cH'),hp/H.pv);coul($d('#cM'),mp/M.pv);$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
