@@ -485,6 +485,49 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .ileTitre{position:absolute;left:50%;top:calc(104px + env(safe-area-inset-top));translate:-50% 0;z-index:3;display:flex;flex-direction:column;align-items:center;padding:5px 14px;background:#1b1410d9;color:#fff;border:2px solid #fff;font:800 13px Figtree,sans-serif;pointer-events:none;white-space:nowrap}
 .adv.enc .etiq,.adv.enc .ileTitre,.adv.enc .vbtns,.adv.enc .zv{display:none}
 .ileTitre span{font-weight:600;font-size:11px;opacity:.85}
+.mondeV{position:absolute;inset:0;overflow:auto;scrollbar-width:none;background:linear-gradient(#5aa9e6,#9fd3f5 40%,#cfe9fb);overscroll-behavior:contain}
+.mondeIn{position:relative;margin:0 auto}
+.mondeV .liens{position:absolute;left:0;top:0;pointer-events:none}.mondeV .liens path{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:2 11;stroke-linecap:round;opacity:.9}.mondeV .liens path.off{opacity:.35}
+.ilem{position:absolute;width:170px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;animation:flotteI 5s ease-in-out infinite;transition:scale .35s}
+.ilem>img{display:block;filter:drop-shadow(0 10px 8px #0003)}.ilem.verrou>img,.ilem.bientot>img{filter:grayscale(.85) brightness(.85) drop-shadow(0 10px 8px #0003)}
+.ilem.actuel>img{filter:drop-shadow(0 0 10px #ffd54a) drop-shadow(0 10px 8px #0003)}
+.ilem.entre{scale:1.35;opacity:.4;transition:scale .38s ease-in,opacity .38s}
+@keyframes flotteI{50%{translate:0 -6px}}
+.nomIle{position:absolute;left:50%;top:132px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;padding:3px 10px;background:#1b1410e6;color:#fff;border:2px solid #fff;white-space:nowrap;font:800 12.5px Figtree,sans-serif}
+.nomIle small{font-weight:600;font-size:11px;opacity:.9;display:flex;align-items:center;gap:4px}.ilem.actuel .nomIle{background:#c0392b}
+.drapIle{position:absolute;left:96px;top:6px;image-rendering:pixelated}
+.mondeV .pion{position:absolute;width:24px;height:32px;animation:pion 1s ease-in-out infinite alternate;pointer-events:none;z-index:3}.mondeV .pion .hfig{position:absolute;left:0;top:0}
+@keyframes pion{to{translate:0 -6px}}
+.sol .mob.cache .spr{filter:brightness(0) opacity(.75)}.sol .mob.cache .ombreM{opacity:.5}
+.retourMonde{position:absolute;left:12px;top:calc(110px + env(safe-area-inset-top));z-index:9;padding:8px 12px}
+.swoosh{position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(115deg,#000 0 26px,#fff0 26px 52px);animation:swoosh .7s ease-in-out forwards}
+@keyframes swoosh{0%{clip-path:inset(0 100% 0 0)}45%{clip-path:inset(0 0 0 0);background-color:#fff}55%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
+.bataille{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#1b1410;animation:apparait .3s}
+.bataille.sort{animation:disparait .35s forwards}@keyframes disparait{to{opacity:0}}
+.bataille .scene{position:relative;width:390px;height:600px;margin:0 auto;flex:none;background:0 0/390px 600px no-repeat;image-rendering:pixelated;overflow:hidden}
+.bataille .scene{transform-origin:50% 0}
+.carteC{position:absolute;top:calc(16px + env(safe-area-inset-top));width:168px;padding:6px 9px 7px;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;box-shadow:3px 3px 0 #1b1410;font:800 12.5px Figtree,sans-serif;display:grid;grid-template-columns:1fr auto;row-gap:3px;z-index:5;animation:carteIn .5s ease-out}
+.carteC.cJ{left:10px}.carteC.cE{right:10px;animation-name:carteInD}
+.carteC small{color:#6b5a48;font-weight:700}.carteC .pvB{grid-column:1/-1;height:9px;background:#1b1410;border:1px solid #1b1410}.carteC .pvB i{display:block;height:100%;background:linear-gradient(#8ee08e,#3fae4a);transition:width .3s}
+.carteC .pvB.rouge i{background:linear-gradient(#ff8a7a,#d8342c)}.carteC span{grid-column:1/-1;font:700 11px Figtree,sans-serif;color:#6b5a48;text-align:right}
+@keyframes carteIn{from{translate:-200px 0}}@keyframes carteInD{from{translate:200px 0}}
+.cHeros{position:absolute;width:184px;height:128px;background:no-repeat 0 0/920px 128px;image-rendering:pixelated;transition:translate .12s ease-out,filter .1s;animation:entreH .7s ease-out;z-index:3}
+.cHeros.touche{filter:brightness(1.6) sepia(1) saturate(5) hue-rotate(-35deg)}.cHeros.ko{filter:grayscale(1) brightness(.7);rotate:-80deg;translate:0 50px}.cHeros.fuit{translate:-260px 0;transition:translate .8s ease-in}
+@keyframes entreH{from{translate:-260px 0}}
+.cMon{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;transform-origin:0 0;animation:mobR steps(4) infinite;transition:translate .1s ease-out;z-index:2}
+.cMonW{position:absolute;inset:0;pointer-events:none;animation:entreM .7s ease-out;z-index:2}
+@keyframes entreM{from{translate:260px 0}}
+.cMon.charge{filter:drop-shadow(0 0 3px #ff3b2f) drop-shadow(0 0 4px #ff9a2f)}.cMon.meurt{animation:meurt .8s steps(8) forwards}
+.bataille .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}.bataille .flash.on{animation:flashC .45s ease-out}@keyframes flashC{0%{opacity:.9}100%{opacity:0}}
+.scene.secC{animation:secC .24s}@keyframes secC{25%{translate:4px 0}50%{translate:-4px 2px}75%{translate:2px -2px}}
+.degatC{position:absolute;font:900 22px/1 Figtree,sans-serif;color:#fff;-webkit-text-stroke:4px #1b1410;paint-order:stroke fill;white-space:nowrap;pointer-events:none;z-index:7;animation:monteI 1s ease-out forwards}
+.degatC.crit{color:#ffd54a;font-size:26px}.degatC.spe{color:#ffd54a;font-size:30px}.degatC.soin{color:#a6f0ff;font-size:18px}.degatC.or{color:#ffd54a;font-size:22px;animation-duration:1.8s}
+.coffreC{position:absolute;width:32px;height:32px;background:url(assets/ui/gui/icones.png) -608px 0/1120px 32px no-repeat;image-rendering:pixelated;animation:coffreI .6s cubic-bezier(.3,1.6,.5,1);z-index:4}
+.basC{flex:1;display:flex;flex-direction:column;gap:8px;padding:10px 12px calc(12px + env(safe-area-inset-bottom));background:#fffaf2;border-top:3px solid #1b1410;max-width:520px;width:100%;margin:0 auto;box-sizing:border-box}
+.txtC{min-height:38px;font-size:14px;color:#1b1410}.actC{display:flex;gap:8px}.actC .btn{flex:1}
+.spec{display:flex;gap:10px;align-items:center}.jaugeS{flex:1;font:800 11px Figtree,sans-serif;color:#6b5a48}.jS{height:12px;background:#1b1410;border:2px solid #1b1410;margin-top:3px}
+.jS i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffd54a 0 calc(25% - 2px),#1b1410 0 25%);transition:width .3s}
+.btn.frappe{background:#ce3c34;color:#fff;white-space:nowrap}.btn.frappe:disabled{opacity:.45}.btn.frappe.pret{animation:pret .6s ease-in-out infinite alternate}@keyframes pret{to{box-shadow:0 0 0 3px #ffd54a,3px 3px 0 #1b1410;scale:1.05}}
 .vil{position:absolute;left:0;top:0;width:14px;height:20px;padding:0;border:0;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform;transform-origin:7px 19px}
 .bat.ruine img{filter:saturate(.8)}
 .bat.chantier .echaf{position:absolute;left:50%;top:10%;width:14px;height:20px;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;animation:marteler .5s steps(1) infinite}
@@ -831,6 +874,7 @@ function animerVillage(){const m=document.getElementById('monde');if(!m)return;c
 let MW=VJ,RG=null,EI=null,ENC=false;VJ.etang=[400,377.6,30.4,20.8];
 fetch('assets/regions/arcadie.json').then(r=>r.json()).then(j=>{RG=j;if(onglet()==='carte')render()}).catch(()=>{});
 fetch('assets/regions/ennemis.json').then(r=>r.json()).then(j=>{EI=j;if(onglet()==='carte')render()}).catch(()=>{});
+let EISO={};fetch('assets/regions/iso_ennemis.json').then(r=>r.json()).then(j=>{EISO=j;if(onglet()==='carte')render()}).catch(()=>{});
 const tEcran=(i,j)=>[MW.org[0]+(i-j)*16,MW.org[1]+(i+j+1)*9.6,(i+j)*16+16];
 const marchable=(i,j)=>{const r=MW.grille[j];return!!r&&r[i]!==undefined&&r[i]!=='.'};
 function posH(){if(MW!==VJ){let p=MW.pos;if(!p||!marchable(p[0],p[1]))p=MW.entree.porte;return p}let p=S.posH;if(!p||!marchable(p[0],p[1]))p=[18,18];return p}
@@ -1343,10 +1387,14 @@ function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W0,H0]=m.cadre,z=[2,1.
   stop(){el.classList.remove('elan');a.classList.remove('secousse');jouer(0)}}}
 /* ===== Îles de région : les niveaux sont des clairières, les monstres attendent sur le terrain ===== */
 let panVillage=null,panIle=null;
-const ileActive=()=>!!(RG&&EI&&SAGA&&SHEETS)&&vueCarte!=='route';
+const ileActive=()=>!!(RG&&EI&&SAGA&&SHEETS)&&vueCarte==='ile';
+const mondeActif=()=>!!(RG&&SAGA&&SHEETS)&&vueCarte==='monde';
 const planche=(e,boss)=>{const nom=e.m==='harpie'?'harpie_normal':e.nom;return{nom,src:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,m:EI.planches[nom],p:EI.pieds[nom],k:boss?.7:.5}};
-function vMob(sp,e,cl=''){const[x,y]=ecranF(...sp.c),P=planche(e,sp.boss),[W,H]=P.m.cadre,[fx,fy]=P.p,n=P.m.images[0],k=P.k;
- return`<button class="mob${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${Math.round(profY(y))+1};width:${W}px;height:${H}px">
+function vMob(sp,e,cl=''){const[x,y]=ecranF(...sp.c),z=Math.round(profY(y))+1,iso=EISO[`${e.m}_${e.v||'normal'}`];
+ if(iso){const k=.5,[fx,fy]=iso.pieds;return`<button class="mob iso${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${cl.includes('cache')?'Monstre inconnu':titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${iso.w}px;height:${iso.h}px">
+  <i class="ombreM" style="left:${fx-24}px;top:${fy-7}px;width:48px;height:14px"></i><i class="spr" style="width:${iso.w}px;height:${iso.h}px;background-image:url(assets/regions/iso_${e.m}_${e.v||'normal'}.png);--fin:${-2*iso.w}px;animation-duration:1.3s;animation-timing-function:steps(2)"></i></button>`}
+ const P=planche(e,sp.boss),[W,H]=P.m.cadre,[fx,fy]=P.p,n=P.m.images[0],k=P.k;
+ return`<button class="mob${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${W}px;height:${H}px">
  <i class="ombreM" style="left:${fx-14}px;top:${fy-4}px"></i><i class="spr" style="width:${W}px;height:${H}px;background-image:url(${P.src});--fin:${-n*W}px;animation-duration:${(n*.18).toFixed(2)}s;animation-timing-function:steps(${n})"></i></button>`}
 function vRegion(c){const R=MW,cur=faites()+1;ILE_W=R.ile[0]+300;ILE_H=R.ile[1]+280;const pos=tEcran(...posH());ILE_PX=150+pos[0];ILE_PY=130+pos[1];
  return`<div class="pan" id="pan"><div class="ile" id="ileBox" style="width:${ILE_W*zIle}px;height:${ILE_H*zIle}px"><div class="monde" id="monde" style="transform:scale(${zIle});width:${ILE_W}px;height:${ILE_H}px">
@@ -1357,18 +1405,19 @@ function vRegion(c){const R=MW,cur=faites()+1;ILE_W=R.ile[0]+300;ILE_H=R.ile[1]+
  ${R.spots.map(sp=>{const[x,y]=ecranF(...sp.c),fait=sp.n<=faites(),z=Math.round(profY(y));
   const marque=`<i class="clair${sp.n===cur?' actuel':''}${fait?' fait':''}" style="transform:translate(${x-22}px,${y-9}px)"></i>`;
   if(fait)return marque+`<button class="drapeau" data-mob="${sp.n}" aria-label="Niveau ${sp.n} gagné, rejouer" style="transform:translate(${x-6}px,${y-26}px);z-index:${z}"><img src="assets/regions/drapeau.png" alt="" width="12" height="26"></button>`;
-  return marque+vMob(sp,ennemiDe(sp.n,false),etatEtape(c,sp.n)==='verrou'?' verrou':'')}).join('')}
+  return marque+vMob(sp,ennemiDe(sp.n,false),sp.n>cur?' cache':'')}).join('')}
  <div class="herosV" id="herosV" style="transform:translate(${pos[0]-12}px,${pos[1]-34}px);z-index:${Math.round(profY(pos[1]))+2}"><div class="hfig" data-poupee="face" role="img" aria-label="Ton héros"></div><div class="hmar" data-poupee="faceMarche"></div><div class="hdos" data-poupee="dos"></div><div class="hpro" data-poupee="profil"></div></div>${animalActif()?`<div class="anile" id="aniV" style="transform:translate(${pos[0]+2}px,${pos[1]-30}px);z-index:${Math.round(profY(pos[1]))+1}">${spriteAni(animalActif(),32)}</div>`:''}
  </div></div>
- <div class="etiq" id="etiq">${R.spots.map(sp=>{const[x,y]=ecranF(...sp.c),X=150+x,Y=130+y-(sp.n<=faites()?34:(planche(ennemiDe(sp.n,false),sp.boss).p[2]*(sp.boss?.7:.5))+12);return`<span class="plaque${sp.boss?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${sp.boss?'Boss · ':''}Niv. ${sp.n}</b>${sp.n<=faites()?'gagné':sp.n===cur?'à toi !':''}</span>`}).join('')}</div>
+ <div class="etiq" id="etiq">${R.spots.map(sp=>{const[x,y]=ecranF(...sp.c),X=150+x,Y=130+y-(sp.n<=faites()?34:hautMob(ennemiDe(sp.n,false),sp.boss)+12);return`<span class="plaque${sp.boss?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${sp.boss?'Boss · ':''}Niv. ${sp.n}</b>${sp.n<=faites()?'gagné':sp.n===cur?titreE(ennemiDe(sp.n,false)):'????'}</span>`}).join('')}</div>
  </div></div>
  <div class="zoomer zv"><button id="zvPlus" aria-label="Zoom avant">+</button><button id="zvMoins" aria-label="Zoom arrière">−</button></div>
  <div class="ileTitre"><b>${zoneDe(R.spots[R.spots.length-1].n).nom}</b><span>Touche un monstre pour l'affronter</span></div>`}
-function vBoutonsIle(){return`<button class="vbtn" data-carteov aria-label="Carte complète"><img src="assets/ui/gui/carte_btn.png" alt=""><span>Carte</span></button>`}
-function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),e=ennemiDe(n,false),z=zoneDe(n),et=etatEtape(c,n),ok=jouable(c,n),p=Math.round(proba(c,z)*100);
+const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut*.5:planche(e,boss).p[2]*(boss?.7:.5)};
+function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Retour à la carte des îles"><img src="assets/regions/vig_arcadie.png" alt="" style="width:56px;height:53px"><span>Îles</span></button>`}
+function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),e=ennemiDe(n,false),z=zoneDe(n),et=etatEtape(c,n),ok=jouable(c,n),p=Math.round(proba(c,z)*100),inconnu=n>faites()+1&&!createur();
  document.querySelector('.ficheN')?.remove();const d=document.createElement('div');d.className='ficheN';
  const btn=et==='verrou'?`<button class="btn" disabled>Verrouillé · ${z.txt||''}</button>`:!ok?`<button class="btn" disabled>Bats d'abord le niveau ${faites()+1}</button>`:c.energy<20&&!createur()?`<button class="btn" disabled>Énergie insuffisante (20 ⚡)</button>`:`<button class="btn atk" data-q="${n}">${et==='fait'?'Rejouer':'Combattre'} · 20 ⚡</button>`;
- d.innerHTML=`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom} · chances ≈ ${p} %</small>${btn}`;
+ d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${faites()+1}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom} · chances ≈ ${p} %</small>${btn}`;
  $('world').append(d)}
 /* combat sur place, sans changer d'écran */
 async function combatIso(e,n,fin){const sp=MW.spots.find(s=>s.n===n),W=$('world'),el=$('herosV');if(!sp||!el)return;
@@ -1434,8 +1483,90 @@ async function combatIso(e,n,fin){const sp=MW.spots.find(s=>s.n===n),W=$('world'
   if(hp<=0){await terminer(false);break}
   if(fuite){await terminer(false);break}
   await T(300)}}
+/* ===== Carte des îles (style Mario) ===== */
+const ILES=[['village','Village'],['arcadie',"Forêt d'Arcadie"],['parnasse','Grottes du Parnasse'],['volcan',"Volcan d'Héphaïstos"],['crete','Labyrinthe de Crète'],['olympe','Mont Olympe'],['enfers','Les Enfers']];
+const niveauxIle=k=>SAGA.nodes.map(o=>o.n).filter(n=>{const z=zoneDe(n).id;return k==='arcadie'?z==='village'||z==='arcadie':z===k});
+function etatIle(c,k){if(k==='village')return'maison';const L=niveauxIle(k),z=ZONES.find(z=>z.id===k);if(!L.length)return'bientot';if(faites()>=L[L.length-1])return'fini';if(!createur()&&z&&!z.req(c))return'verrou';return L.includes(faites()+1)?'actuel':'avenir'}
+function vMonde(c){const W2=Math.min(innerWidth,520),pas=190,H2=ILES.length*pas+260,X=[.5,.3,.7,.32,.68,.3,.62],pos=ILES.map(([k],i)=>[X[i]*W2,H2-200-i*pas]);
+ const cur=ILES.findIndex(([k])=>etatIle(c,k)==='actuel'),ic=cur<0?0:cur;
+ return`<div class="mondeV" id="mondeV"><div class="mondeIn" style="height:${H2}px;width:${W2}px">
+ ${[[10,80,'nuage1',40],[W2-170,420,'nuage2',55],[20,820,'nuage3',48],[W2-160,1150,'nuage1',60],[30,1400,'nuage2',50]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*7}s">`).join('')}
+ <svg class="liens" width="${W2}" height="${H2}">${pos.slice(1).map((p,i)=>{const q=pos[i],e=etatIle(c,ILES[i+1][0]);return`<path d="M${q[0]} ${q[1]-10} Q ${(q[0]+p[0])/2+(i%2?-60:60)} ${(q[1]+p[1])/2} ${p[0]} ${p[1]+30}" class="${e==='verrou'||e==='bientot'?'off':''}"/>`}).join('')}</svg>
+ ${ILES.map(([k,nom],i)=>{const e=etatIle(c,k),[x,y]=pos[i],L=niveauxIle(k),z=ZONES.find(z=>z.id===k),g=L.filter(n=>n<=faites()).length;
+  const chip=e==='maison'?'Ta maison':e==='fini'?`<i class="ic" style="background-position:-416px 0"></i> Terminée`:e==='verrou'?`<i class="ic" style="background-position:-224px 0"></i> ${z.txt}`:e==='bientot'?'Bientôt':`${g}/${L.length} niveaux`;
+  return`<button class="ilem ${e}" data-ilemonde="${k}" style="left:${x-85}px;top:${y-80}px;animation-delay:${-i*.7}s" aria-label="${nom}, ${e==='verrou'?'verrouillée':e==='fini'?'terminée':e==='actuel'?'en cours':''}"><img src="assets/regions/vig_${k}.png" alt="" width="170" height="160"><span class="nomIle"><b>${nom}</b><small>${chip}</small></span>${e==='fini'?'<img class="drapIle" src="assets/regions/drapeau.png" alt="" width="12" height="26">':''}</button>`}).join('')}
+ <div class="pion" style="left:${pos[ic][0]-12}px;top:${pos[ic][1]-118}px"><div class="hfig" data-poupee="face"></div></div>
+ </div></div><div class="ileTitre"><b>Carte des îles</b><span>Touche une île pour y entrer</span></div>`}
+/* ===== Combat : le héros rejoint le monstre, puis l'écran de combat s'ouvre (face à face) ===== */
+async function combatIle(e,n,fin){const sp=MW.spots.find(s=>s.n===n),el=$('herosV');if(!sp||!el)return;document.querySelector('.ficheN')?.remove();ENC=true;$('adv').classList.add('enc');
+ await new Promise(ok=>{if(!allerVers(sp.h,{joueur:1,puis:ok}))setTimeout(ok,0)});
+ const sw=document.createElement('div');sw.className='swoosh';document.body.append(sw);Son.sfx('portail');await new Promise(r=>setTimeout(r,420));
+ combatPage(e,n,fin,()=>{ENC=false;$('adv').classList.remove('enc');MW.pos=sp.h;mapSel=null;render()});setTimeout(()=>sw.remove(),700)}
+function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,sp=MW.spots?.find(s=>s.n===n);
+ let hp=H.pv,mp=M.pv,tour=0,fini=false,vite=1,fuite=false,jauge=0,special=false;
+ const T=ms=>new Promise(r=>setTimeout(r,(reduit?Math.min(ms,120):ms)/vite));
+ const nom=e.m==='harpie'?'harpie_normal':e.nom,pm=EI.planches[nom],[fx,fy,fh,fw]=EI.pieds[nom],src=e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=pm.cadre;
+ const K=Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
+ const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
+ d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${MW.id||'arcadie'}.png)">
+  <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvB"><i id="cH"></i></div><span id="cHt"></span></div>
+  <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvB rouge"><i id="cM"></i></div><span id="cMt"></span></div>
+  <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-54}px;top:${HY-122}px"></div>
+  <div class="cMonW"><div class="cMon" id="cMon" style="left:${MX-fx*K}px;top:${MY-fy*K}px;width:${CW}px;height:${CH}px;scale:${K};background-image:url(${src})"></div></div>
+  <div class="flash" id="cFlash"></div></div>
+  <div class="basC"><div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
+  <div class="spec"><div class="jaugeS"><span>Coup spécial</span><div class="jS"><i id="cJ"></i></div></div><button class="btn frappe" id="cSpe" disabled>⚡ FRAPPE !</button></div>
+  <div class="actC"><button class="btn" id="cVite">Accélérer</button><button class="btn" id="cFuir">Fuir</button></div></div>`;
+ document.body.append(d);majPoupees();{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
+ const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
+ const maj=()=>{$d('#cH').style.width=Math.max(0,hp/H.pv*100)+'%';$d('#cM').style.width=Math.max(0,mp/M.pv*100)+'%';$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
+  $d('#cJ').style.width=jauge+'%';const b=$d('#cSpe');if(b){b.disabled=jauge<100||special;b.classList.toggle('pret',jauge>=100&&!special)}};
+ const gain=v=>{jauge=Math.min(100,jauge+v);maj()};
+ const bulle=(v,x,y,cl)=>{const b=document.createElement('span');b.className='degatC '+(cl||'');b.textContent=v;b.style.left=x+'px';b.style.top=y+'px';sc.append(b);setTimeout(()=>b.remove(),1000)};
+ const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
+ const proF=k=>hEl.style.backgroundPositionX=`-${k*184}px`;
+ const mobF=(row,k)=>{mEl.style.animation='none';mEl.style.backgroundPosition=`-${k*CW}px -${row*CH}px`};
+ const mobRepos=()=>{mEl.style.backgroundPosition='';mEl.style.animation=''};
+ const sec=()=>{sc.classList.add('secC');setTimeout(()=>sc.classList.remove('secC'),240)};
+ const flash=()=>{const f=$d('#cFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')};
+ mEl.style.setProperty('--fin',`${-pm.images[0]*CW}px`);mEl.style.animationDuration=(pm.images[0]*.18)+'s';mEl.style.animationTimingFunction=`steps(${pm.images[0]})`;
+ $d('#cVite').onclick=ev=>{vite=vite===1?2.5:1;ev.target.textContent=vite>1?'Vitesse ×2,5':'Accélérer'};
+ $d('#cFuir').onclick=ev=>{if(fini||fuite)return;fuite=true;ev.target.textContent='Fuite à la fin du tour…';ev.target.disabled=true};
+ $d('#cSpe').onclick=()=>{if(jauge<100||fini)return;special=true;Son.sfx('fort');txt('<b>Tu concentres ta force…</b>');maj()};
+ Son.musique(M.boss?'boss':'combat');maj();
+ const fermer=()=>{d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
+ const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();let t;
+  if(win){Son.sfx('victoire');mEl.classList.add('meurt');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
+   if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
+  else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}
+   if(MW!==VJ){const prev=MW.spots.find(s=>s.n===n-1);MW.pos=prev?prev.h:MW.entree.porte}}
+  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('#cOk').onclick=()=>{if(win&&sp)MW.pos=sp.h;fermer();if(!win&&MW!==VJ)setTimeout(()=>{const prev=MW.spots.find(s=>s.n===n-1);MW.pos=prev?prev.h:MW.entree.porte;render()},400)}};
+ (async()=>{await T(1300);txt('Le combat commence !');
+  while(!fini&&d.isConnected){tour++;const charge=tour%3===0;
+   // le héros attaque (ou déclenche son coup spécial)
+   const sp2=special;special=false;
+   proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
+   const r=sp2?{v:Math.max(1,Math.round((H.atk*2.5-M.def*.3)*(.95+Math.random()*.1))),crit:true}:coup(H.atk,M.def,1);
+   if(sp2){flash();sec();Son.sfx('crit');jauge=0}else Son.sfx(r.crit?'crit':'coup');
+   mobF(2,0);mEl.style.translate='6px 0';mp-=r.v;bulle((sp2?'SPÉCIAL ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
+   txt(sp2?`<b>Coup spécial !</b> −${r.v} PV`:`Tu frappes : −${r.v} PV`);if(!sp2)gain(14);else maj();
+   await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0);
+   if(mp<=0){await terminer(true);break}
+   if(fuite){await terminer(false);break}
+   await T(320);
+   // riposte du monstre
+   if(charge){mEl.classList.add('charge');txt(`${titreE(e)} prépare une attaque puissante…`);await T(500)}
+   const rr=coup(M.atk,H.def,charge?1.6:1),esq=Math.random()*100<H.esq,na=pm.images[1];
+   for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
+     if(esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${titreE(e)} rate ${charge?'son attaque puissante':'son coup'} : tu esquives !`);gain(12)}
+     else{Son.sfx('touche');hEl.classList.add('touche');hEl.style.translate='-10px 0';hp-=rr.v;bulle((rr.crit?'CRIT ':'')+rr.v,HX-20,HY-150,rr.crit?'crit':'');if(charge||rr.crit)sec();txt(`${charge?'Attaque puissante ! ':''}${titreE(e)} te touche : −${rr.v} PV`);gain(20)}}
+    await T(115)}
+   mEl.style.translate='';mobRepos();mEl.classList.remove('charge');await T(150);hEl.classList.remove('touche');hEl.style.translate='';
+   if(hp<=0){await terminer(false);break}
+   if(fuite){await terminer(false);break}
+   await T(340)}})()}
 /* Combat au tour par tour. fin(win) renvoie le texte de récompense. */
-function combat(e,n,fin){if(MW!==VJ&&$('herosV')&&MW.spots.some(s=>s.n===n))return combatIso(e,n,fin);const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
+function combat(e,n,fin){if(MW!==VJ&&$('herosV')&&MW.spots.some(s=>s.n===n))return combatIle(e,n,fin);const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
  let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false,vite=1,fuite=false;
  d.className='duel';d.setAttribute('aria-label','Combat');
  d.innerHTML=`<div class="pvs"><div class="pv"><div class="nm"><b>Toi · niv. ${c.hero}</b><span id="hpT"></span></div><div class="jauge"><i id="hpB"></i></div></div><div class="pv mon"><div class="nm"><b>${e.m==='mimic'?'Mimic':titreE(e)}</b><span id="mpT"></span></div><div class="jauge"><i id="mpB"></i></div></div></div>
@@ -1476,7 +1607,7 @@ function combat(e,n,fin){if(MW!==VJ&&$('herosV')&&MW.spots.some(s=>s.n===n))retu
  Promise.all(['scenes/combat_base','sprites/hero_attack',...(harpie?['sprites/harpy_fly','sprites/harpy_attack']:['sprites/ennemis/'+e.nom])].map(f=>{const i=new Image();i.src=`assets/${f}.png`;return i.decode().catch(()=>{})}))}
 /* compatibilité : ancien appel (mode créateur) */
 function duel(win,txt,e){combat(e,Math.min(SAGA?.nodes.length||20,faites()+1),()=>txt)}
-let zoneRoute='village',ROUTE=null,vueCarte='ile';
+let zoneRoute='village',ROUTE=null,vueCarte='monde';
 const verrouDe=c=>{for(let n=1;n<=SAGA.nodes.length;n++)if(etatEtape(c,n)==='verrou')return n-1;return SAGA.nodes.length};
 const cleE=n=>{const e=ennemiDe(n);return e.m==='harpie'?'harpie':e.nom};
 function vEtapeR(c,n){const z=zoneDe(n),e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n);
@@ -1559,10 +1690,11 @@ function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=chipsHtml(c);if(!createur()){if(S.nivVu&&c.hero>S.nivVu){Son.sfx('niveau');setTimeout(()=>toast(`Niveau ${c.hero} !`),50)}if(c.hero!==S.nivVu)S.nivVu=c.hero}
-  if(t==='village'){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();animerVie();animerHeros();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}const ileR=t==='carte'&&ileActive();$('adv').classList.toggle('ileR',ileR);
-  if(ileR&&!ENC){if(MW===VJ){panVillage=panXY;panXY=panIle;MW=RG;HM=null;if(!MW.pos){const d=MW.spots.filter(s=>s.n<=faites()).pop();MW.pos=d?d.h:MW.entree.porte}}$('world').innerHTML=vRegion(c);initIle();animerVie();animerHeros()}
-  $('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):ileR?vBoutonsIle():'';$('heroCard').innerHTML=vHeroCard(c);
-  const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route'&&!ileR;v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?(ileR?'':vCarte(c)):t==='heros'?vHeros(c):'';if(t==='carte'&&!ileR){if(rt)montrerRoute(c);else initMap(c)}majPoupees()}
+  if(t==='village'){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();animerVie();animerHeros();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}const mondeR=t==='carte'&&mondeActif(),ileR=t==='carte'&&(ileActive()||mondeR);$('adv').classList.toggle('ileR',ileR);
+  if(mondeR){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}$('world').innerHTML=vMonde(c);const mv=$('mondeV'),pi=mv?.querySelector('.pion');if(pi)mv.scrollTop=pi.offsetTop-mv.clientHeight/2+60}
+  else if(ileR&&!ENC){if(MW===VJ){panVillage=panXY;panXY=panIle;MW=RG;HM=null;if(!MW.pos){const d=MW.spots.filter(s=>s.n<=faites()).pop();MW.pos=d?d.h:MW.entree.porte}}$('world').innerHTML=vRegion(c);initIle();animerVie();animerHeros()}
+  $('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):ileR&&!mondeR?vBoutonsIle():'';$('heroCard').innerHTML=vHeroCard(c);
+  const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route'&&!ileR;v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?(ileR?'':vCarte(c)):t==='heros'?vHeros(c):'';if(t==='carte'&&!ileR){if(rt)montrerRoute(c);else initMap(c);if(RG)v.insertAdjacentHTML('beforeend','<button class="btn retourMonde" data-vuemonde>← Carte des îles</button>')}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
   $('ttl').textContent=TABS.suivi.find(x=>x[0]===t)[1];$('niv').textContent='NIV '+c.hero;
@@ -1628,7 +1760,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='ajout')return ficheAjout();
  if(b.id==='mFerme'||b.hasAttribute('data-ferme'))return b.closest('dialog').close();
  if(b.id==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));l.download='getfit-donnees.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
- if(b.dataset.tab){if(b.dataset.tab==='carte')vueCarte='ile';S[S.mode==='aventure'?'tabA':'tabS']=b.dataset.tab;mapSel=null;save();render();window.scrollTo(0,0);$('advView').scrollTop=0;return}
+ if(b.dataset.tab){if(b.dataset.tab==='carte')vueCarte='monde';S[S.mode==='aventure'?'tabA':'tabS']=b.dataset.tab;mapSel=null;save();render();window.scrollTo(0,0);$('advView').scrollTop=0;return}
  if(b.id==='simGo'){const before=compute(),a=document.getElementById('simA').value;advance(a,+document.getElementById('simS').value);save();const c=render();
   const ups=[['forge','Forge'],['stade','Stade'],['agora','Agora']].filter(([k])=>c[k]>before[k]).map(([,n])=>n);
   toast(c.hero>before.hero?`Niveau ${c.hero} atteint !`:ups.length?`${ups.join(', ')} monte d'un niveau`:`+${c.today.xp} XP`);return}
@@ -1648,6 +1780,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='zPlus')return zoom(1);
  if(b.id==='zMoins')return zoom(-1);
  if(ENC&&!b.closest('.duelBar'))return;
+ if(b.dataset.vuemonde!==undefined){vueCarte='monde';document.querySelector('.mapov')?.remove();Son.sfx('carte');render();return}
+ if(b.dataset.ilemonde){const k=b.dataset.ilemonde,c=compute(),e=etatIle(c,k);if(k==='village'){S.tabA='village';save();Son.sfx('portail');return render()}
+  if(e==='verrou'){const z=ZONES.find(z=>z.id===k);return toast(`${z.nom} : il faut ${z.txt}`)}
+  if(e==='bientot')return toast('Bientôt !');Son.sfx('portail');b.classList.add('entre');setTimeout(()=>{if(k==='arcadie')vueCarte='ile';else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()},380);return}
  if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;return ficheNiveau(+b.dataset.mob)}
  if(b.dataset.fermefiche!==undefined){document.querySelector('.ficheN')?.remove();return}
  if(b.dataset.portile){if(b.closest('.pan')?.dataset.glisse)return;const k=b.dataset.portile;allerVers(MW[k].porte,{joueur:1,puis:()=>{if(k==='entree'){S.tabA='village';save();Son.sfx('portail');render()}else{if(faites()<MW.spots[MW.spots.length-1].n)return toast('Bats tous les monstres de l\'île pour ouvrir ce portail');vueCarte='route';Son.sfx('portail');render()}}});return}

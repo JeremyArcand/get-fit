@@ -26,6 +26,6 @@ for nom, m in plan.items():
     im = Image.open(f'{OUT}/harpie_normal.png' if nom == 'harpie_normal' else f'{A}/ennemis/{nom}.png').convert('RGBA')
     W, H = m['cadre']; b = im.crop((0, 0, W, H)).getbbox()
     # x : milieu du corps (repos), y : bas des pieds ; harpie : elle vole, on l'ancre sous ses serres + 10 px
-    pieds[nom] = [round((b[0] + b[2]) / 2), b[3] + (10 if nom.startswith('harpie') else 0), b[3] - b[1]]
+    pieds[nom] = [round((b[0] + b[2]) / 2), b[3] + (10 if nom.startswith('harpie') else 0), b[3] - b[1], b[2] - b[0]]
 json.dump({'planches': plan, 'pieds': pieds}, open(f'{OUT}/iso.json', 'w'), separators=(',', ':'))
 print(len(pieds), pieds['satyre_normal'], pieds['harpie_normal'], pieds.get('sanglier_champion'))
