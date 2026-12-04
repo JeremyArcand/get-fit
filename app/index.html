@@ -517,6 +517,7 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .cMon{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;transform-origin:0 0;animation:mobR steps(4) infinite;transition:translate .1s ease-out;z-index:2}
 .cMonW{position:absolute;inset:0;pointer-events:none;animation:entreM .7s ease-out;z-index:2}
 @keyframes entreM{from{translate:260px 0}}
+.cMon.blanc{filter:brightness(4) saturate(0)}.cMon.rouge{filter:sepia(1) saturate(6) hue-rotate(-30deg) brightness(.9)}
 .cMon.charge{filter:drop-shadow(0 0 3px #ff3b2f) drop-shadow(0 0 4px #ff9a2f)}.cMon.meurt{animation:meurt .8s steps(8) forwards}
 .bataille .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}.bataille .flash.on{animation:flashC .45s ease-out}@keyframes flashC{0%{opacity:.9}100%{opacity:0}}
 .scene.secC{animation:secC .24s}@keyframes secC{25%{translate:4px 0}50%{translate:-4px 2px}75%{translate:2px -2px}}
@@ -1505,8 +1506,8 @@ async function combatIle(e,n,fin){const sp=MW.spots.find(s=>s.n===n),el=$('heros
 function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),reduit=matchMedia('(prefers-reduced-motion:reduce)').matches,sp=MW.spots?.find(s=>s.n===n);
  let hp=H.pv,mp=M.pv,tour=0,fini=false,vite=1,fuite=false,jauge=0,special=false;
  const T=ms=>new Promise(r=>setTimeout(r,(reduit?Math.min(ms,120):ms)/vite));
- const nom=e.m==='harpie'?'harpie_normal':e.nom,pm=EI.planches[nom],[fx,fy,fh,fw]=EI.pieds[nom],src=e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=pm.cadre;
- const K=Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
+ const cle=`${e.m}_${e.v||'normal'}`,cbm=EISO[cle]?.cb,nom=e.m==='harpie'?'harpie_normal':e.nom,pm=cbm?{images:[2,4,2]}:EI.planches[nom],[fx,fy,fh,fw]=cbm?[...cbm.pieds,cbm.haut,cbm.w]:EI.pieds[nom],src=cbm?`assets/regions/cb_${cle}.png`:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=cbm?[cbm.w,cbm.h]:pm.cadre;
+ const K=cbm?2:Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
  const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
  d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${MW.id||'arcadie'}.png)">
   <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvB"><i id="cH"></i></div><span id="cHt"></span></div>
@@ -1525,11 +1526,11 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const bulle=(v,x,y,cl)=>{const b=document.createElement('span');b.className='degatC '+(cl||'');b.textContent=v;b.style.left=x+'px';b.style.top=y+'px';sc.append(b);setTimeout(()=>b.remove(),1000)};
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
  const proF=k=>hEl.style.backgroundPositionX=`-${k*184}px`;
- const mobF=(row,k)=>{mEl.style.animation='none';mEl.style.backgroundPosition=`-${k*CW}px -${row*CH}px`};
- const mobRepos=()=>{mEl.style.backgroundPosition='';mEl.style.animation=''};
+ const mobF=(row,k)=>{mEl.style.animation='none';if(cbm){mEl.style.backgroundPosition=`-${(k%2)*CW}px 0`;mEl.classList.toggle('blanc',row===2&&k===0);mEl.classList.toggle('rouge',row===2&&k===1);return}mEl.style.backgroundPosition=`-${k*CW}px -${row*CH}px`};
+ const mobRepos=()=>{mEl.style.backgroundPosition='';mEl.style.animation='';mEl.classList.remove('blanc','rouge')};
  const sec=()=>{sc.classList.add('secC');setTimeout(()=>sc.classList.remove('secC'),240)};
  const flash=()=>{const f=$d('#cFlash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on')};
- mEl.style.setProperty('--fin',`${-pm.images[0]*CW}px`);mEl.style.animationDuration=(pm.images[0]*.18)+'s';mEl.style.animationTimingFunction=`steps(${pm.images[0]})`;
+ mEl.style.setProperty('--fin',`${-pm.images[0]*CW}px`);mEl.style.animationDuration=cbm?'1.3s':(pm.images[0]*.18)+'s';mEl.style.animationTimingFunction=`steps(${pm.images[0]})`;
  $d('#cVite').onclick=ev=>{vite=vite===1?2.5:1;ev.target.textContent=vite>1?'Vitesse ×2,5':'Accélérer'};
  $d('#cFuir').onclick=ev=>{if(fini||fuite)return;fuite=true;ev.target.textContent='Fuite à la fin du tour…';ev.target.disabled=true};
  $d('#cSpe').onclick=()=>{if(jauge<100||fini)return;special=true;Son.sfx('fort');txt('<b>Tu concentres ta force…</b>');maj()};
