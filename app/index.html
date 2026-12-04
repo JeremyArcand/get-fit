@@ -563,7 +563,7 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .carteC .pvB{flex:1;height:9px;background:#3a2e28;border:2px solid #1b1410}.carteC .pvB i{display:block;height:100%;background:linear-gradient(#8ee08e,#3fae4a);transition:width .4s}
 .carteC .pvB i.jaune{background:linear-gradient(#ffe27a,#e0a820)}.carteC .pvB i.rouge{background:linear-gradient(#ff8a7a,#d8342c)}.carteC span{grid-column:1/-1;font:700 11px Figtree,sans-serif;color:#6b5a48;text-align:right}
 @keyframes carteIn{from{translate:-200px 0}}@keyframes carteInD{from{translate:200px 0}}
-.cHeros{position:absolute;width:184px;height:128px;background:no-repeat 0 0/920px 128px;image-rendering:pixelated;transition:translate .12s ease-out,filter .1s;animation:entreH .7s ease-out;z-index:3}
+.cHeros{position:absolute;width:368px;height:256px;background:no-repeat 0 0/1840px 256px;image-rendering:pixelated;transition:translate .12s ease-out,filter .1s;animation:entreH .7s ease-out;z-index:3}
 .cHeros.touche{filter:brightness(1.6) sepia(1) saturate(5) hue-rotate(-35deg)}.cHeros.ko{filter:grayscale(1) brightness(.7);rotate:-80deg;translate:0 50px}.cHeros.fuit{translate:-260px 0;transition:translate .8s ease-in}
 @keyframes entreH{from{translate:-260px 0}}
 .cMon{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;transform-origin:0 0;animation:mobR steps(4) infinite;transition:translate .1s ease-out;z-index:2}
@@ -978,12 +978,12 @@ function boucleHeros(now){const el=$('herosV');if(!el){bouclH=0;return}const dt=
    if(dest)allerVers(dest,{vit:VIT_BALADE,porte})}}
  requestAnimationFrame(boucleHeros)}
 const marcheFace=new Map();
-function urlMarche(eq){const c=Poupee.planche('face',eq);if(!c)return'';if(marcheFace.has(c))return marcheFace.get(c);
+function urlMarche(eq){const c=Poupee.planche('face',eq);if(!c)return'';if(marcheFace.has(c)&&marcheFace.get(c+'m')===mineHeros())return marcheFace.get(c);marcheFace.set(c+'m',mineHeros());
  const W=48,H=64,Y0=47,o=document.createElement('canvas');o.width=W*4;o.height=H;const g=o.getContext('2d');g.imageSmoothingEnabled=false;
  for(let f=0;f<4;f++){const X=f*W;g.drawImage(c,0,0,W,Y0,X,0,W,Y0);
   if(f%2===0){g.drawImage(c,0,Y0,W,H-Y0,X,Y0,W,H-Y0);continue}
   const lev=f===1?0:24,sol=24-lev;g.drawImage(c,sol,Y0,24,H-Y0,X+sol,Y0,24,H-Y0);g.drawImage(c,lev,Y0,24,H-Y0,X+lev,Y0-4,24,H-Y0)}
- const u=o.toDataURL();if(marcheFace.size>20)marcheFace.clear();marcheFace.set(c,u);return u}
+ const u=Poupee.urlHD(o,'face',{mine:mineHeros()});if(marcheFace.size>20)marcheFace.clear();marcheFace.set(c,u);return u}
 function solVersTuile(cx,cy){const sol=document.querySelector('#monde .sol');if(!sol)return null;const r=sol.getBoundingClientRect(),mx=(cx-r.left)/zIle,my=(cy-r.top)/zIle,u=(mx-MW.org[0])/16,v=(my-MW.org[1])/9.6-1;return[Math.round((u+v)/2),Math.round((v-u)/2)]}
 document.addEventListener('click',ev=>{if(busy||sansClic||ENC||MW!==VJ||ev.target.closest('button,.zoomer,.etiq,.pig,.ficheN,.duelBar'))return;const m=ev.target.closest('#monde');if(!m||m.closest('.pan')?.dataset.glisse)return;const t=solVersTuile(ev.clientX,ev.clientY);if(t&&plusProche(...t)){Son.sfx('pas');allerVers(t,{marque:1,joueur:1})}});
 /* ---- la vie de l'île : oiseaux, pigeons de la place, papillons, vent, reflets ---- */
@@ -1622,7 +1622,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${LIEU}${decor?'_'+decor:''}.png)">
   <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cH"></i></div></div><span id="cHt"></span></div>
   <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cM"></i></div></div><span id="cMt"></span></div>
-  <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-54}px;top:${HY-122}px"></div>
+  <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-108}px;top:${HY-244}px"></div>
   <div class="cMonW"><div class="cMon" id="cMon" style="left:${MX-fx*K}px;top:${MY-fy*K}px;width:${CW}px;height:${CH}px;scale:${K};background-image:url(${src})"></div></div>
   <div class="flash" id="cFlash"></div>
   <div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
@@ -1640,7 +1640,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const gain=v=>{jauge=Math.min(100,jauge+v);maj()};
  const bulle=(v,x,y,cl)=>{const b=document.createElement('span');b.className='degatC '+(cl||'');b.textContent=v;b.style.left=x+'px';b.style.top=y+'px';sc.append(b);setTimeout(()=>b.remove(),1000)};
  const coup=(atk,def,mult)=>{const crit=Math.random()<.1,v=Math.max(1,Math.round((atk*(.85+Math.random()*.3)-def*.5)*mult*(crit?1.5:1)));return{v,crit}};
- const proF=k=>hEl.style.backgroundPositionX=`-${k*184}px`;
+ const proF=k=>hEl.style.backgroundPositionX=`-${k*368}px`;
  const mobF=(row,k)=>{mEl.style.animation='none';if(cbm){mEl.style.backgroundPosition=`-${(k%2)*CW}px 0`;mEl.classList.toggle('blanc',row===2&&k===0);mEl.classList.toggle('rouge',row===2&&k===1);return}mEl.style.backgroundPosition=`-${k*CW}px -${row*CH}px`};
  const mobRepos=()=>{mEl.style.backgroundPosition='';mEl.style.animation='';mEl.classList.remove('blanc','rouge')};
  const sec=()=>{sc.classList.add('secC');setTimeout(()=>sc.classList.remove('secC'),240)};
@@ -1766,7 +1766,10 @@ function vCarte(c){const k=butinDispo(c);if(SAGA&&SHEETS&&vueCarte==='route')ret
  return`${retour}<div class="card"><p class="mute" style="margin:0">${faites()} / ${SAGA?.nodes.length||20} étapes terminées. Une quête coûte 20 énergie (${c.energy} / ${c.cap}). Butin possible : <b>${k}</b>, un par vraie séance des 7 derniers jours.</p></div>
  ${vMap(c)}`}
 const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=objet(id);if(o&&MOD[s])e[s]=[modId(o),o.r]}return e};
-function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()=>{});const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});document.querySelectorAll('[data-poupee]').forEach(el=>{let u='';try{u=el.dataset.poupee==='faceMarche'?urlMarche(eq):Poupee.url(el.dataset.poupee,eq)}catch(e){}if(u){el.style.backgroundImage=`url(${u})`;el.classList.add('ok')}})}
+function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()=>{});const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});const mine=mineHeros();document.querySelectorAll('[data-poupee]').forEach(el=>{let u='';const v=el.dataset.poupee;try{u=v==='faceMarche'?urlMarche(eq):v==='face'||v==='profil'?Poupee.urlHD(Poupee.planche(v,eq),v,{mine}):Poupee.url(v,eq)}catch(e){}if(u){el.style.backgroundImage=`url(${u})`;el.classList.add('ok');el.dataset.u=u}})}
+/* le héros est vivant : il cligne des yeux de temps en temps ; sa mine suit la nuit (montre) */
+const mineHeros=()=>{try{const e=compute().today.etat;return e==='Fatigué'?'fatigue':e==='Reposé'?'repose':null}catch(e){return null}};
+setInterval(()=>{if(document.hidden||!Poupee.pret)return;const eq=eqVis();document.querySelectorAll('[data-poupee=face].ok,[data-poupee=profil].ok').forEach(el=>{if(!el.isConnected||Math.random()<.35)return;const v=el.dataset.poupee,u=Poupee.urlHD(Poupee.planche(v,eq),v,{cligne:1,mine:mineHeros()});el.style.backgroundImage=`url(${u})`;setTimeout(()=>{if(el.dataset.u)el.style.backgroundImage=`url(${el.dataset.u})`},150)})},3200);
 function chipsHtml(c){const m=c.prochain?`${Math.floor(c.prochain/60)}:${String(c.prochain%60).padStart(2,'0')}`:'';
  return`<span class="chip" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" aria-label="${S.dr||0} drachmes">${ic('drachme')}${S.dr||0}</span><span class="chip" title="${c.prochain?`+${dec(c.taux)} dans ${m}`:'Énergie pleine'}" aria-label="${c.energy} énergie sur ${c.cap}">${ic('energie')}${c.energy}${c.prochain&&!createur()?`<small class="t11" style="color:#6b5a48">${m}</small>`:''}</span>${createur()?'<span class="chip test" title="Profil de test : tes vraies données sont dans Profil">TEST</span>':''}<button class="chip son" data-son aria-label="Son : ${{tout:'musique et sons',sons:'sons seulement',muet:'coupé'}[Son.mode()]}">${ic({tout:'note',sons:'son',muet:'muet'}[Son.mode()])}</button>`}
 setInterval(()=>{if(S.mode!=='aventure'||busy||document.hidden)return;const el=$('chips');if(el)el.innerHTML=chipsHtml(compute());const ch=Object.keys(RECON).find(k=>bati()[k]?.fin);if(ch&&onglet()==='village'&&etatBat(ch)==='actif'&&!document.querySelector('dialog[open]'))render()},1000);
