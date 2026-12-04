@@ -496,8 +496,8 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .nomIle{position:absolute;left:50%;top:132px;translate:-50% 0;display:flex;flex-direction:column;align-items:center;padding:3px 10px;background:#1b1410e6;color:#fff;border:2px solid #fff;white-space:nowrap;font:800 12.5px Figtree,sans-serif}
 .nomIle small{font-weight:600;font-size:11px;opacity:.9;display:flex;align-items:center;gap:4px}.ilem.actuel .nomIle{background:#c0392b}
 .drapIle{position:absolute;left:96px;top:6px;image-rendering:pixelated}
-.mondeV .pion{position:absolute;width:24px;height:32px;animation:pion 1s ease-in-out infinite alternate;pointer-events:none;z-index:3}.mondeV .pion .hfig{position:absolute;left:0;top:0}
-@keyframes pion{to{translate:0 -6px}}
+.mondeV .pion{position:absolute;left:74px;top:30px;width:24px;height:32px;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 0 #0004)}.mondeV .pion .hfig{position:absolute;left:0;top:0}
+.mondeV .pion::after{content:'';position:absolute;left:3px;bottom:-1px;width:18px;height:5px;border-radius:50%;background:#0003;z-index:-1}
 .sol .mob.cache .spr{filter:brightness(0) opacity(.75)}.sol .mob.cache .ombreM{opacity:.5}
 .retourMonde{position:absolute;left:12px;top:calc(110px + env(safe-area-inset-top));z-index:9;padding:8px 12px}
 .swoosh{position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(115deg,#000 0 26px,#fff0 26px 52px);animation:swoosh .7s ease-in-out forwards}
@@ -1504,8 +1504,7 @@ function vMonde(c){const W2=Math.min(innerWidth,520),pas=190,H2=ILES.length*pas+
  <svg class="liens" width="${W2}" height="${H2}">${pos.slice(1).map((p,i)=>{const q=pos[i],e=etatIle(c,ILES[i+1][0]);return`<path d="M${q[0]} ${q[1]-10} Q ${(q[0]+p[0])/2+(i%2?-60:60)} ${(q[1]+p[1])/2} ${p[0]} ${p[1]+30}" class="${e==='verrou'||e==='bientot'?'off':''}"/>`}).join('')}</svg>
  ${ILES.map(([k,nom],i)=>{const e=etatIle(c,k),[x,y]=pos[i],L=niveauxIle(k),z=ZONES.find(z=>z.id===k),g=L.filter(n=>n<=faites()).length;
   const chip=e==='maison'?'Ta maison':e==='fini'?`<i class="ic" style="background-position:-416px 0"></i> Terminée`:e==='verrou'?`<i class="ic" style="background-position:-224px 0"></i> ${z.txt}`:e==='bientot'?'Bientôt':`${g}/${L.length} niveaux`;
-  return`<button class="ilem ${e}" data-ilemonde="${k}" style="left:${x-85}px;top:${y-80}px;animation-delay:${-i*.7}s" aria-label="${nom}, ${e==='verrou'?'verrouillée':e==='fini'?'terminée':e==='actuel'?'en cours':''}"><img src="assets/regions/vig_${k}.png" alt="" width="170" height="160"><span class="nomIle"><b>${nom}</b><small>${chip}</small></span>${e==='fini'?'<img class="drapIle" src="assets/regions/drapeau.png" alt="" width="12" height="26">':''}</button>`}).join('')}
- <div class="pion" style="left:${pos[ic][0]-12}px;top:${pos[ic][1]-118}px"><div class="hfig" data-poupee="face"></div></div>
+  return`<button class="ilem ${e}" data-ilemonde="${k}" style="left:${x-85}px;top:${y-80}px;animation-delay:${-i*.7}s" aria-label="${nom}, ${e==='verrou'?'verrouillée':e==='fini'?'terminée':e==='actuel'?'en cours':''}"><img src="assets/regions/vig_${k}.png" alt="" width="170" height="160"><span class="nomIle"><b>${nom}</b><small>${chip}</small></span>${e==='fini'?'<img class="drapIle" src="assets/regions/drapeau.png" alt="" width="12" height="26">':''}${i===ic?'<div class="pion"><div class="hfig" data-poupee="face"></div></div>':''}</button>`}).join('')}
  </div></div><div class="ileTitre"><b>Carte des îles</b><span>Touche une île pour y entrer</span></div>`}
 /* ===== Combat : le héros rejoint le monstre, puis l'écran de combat s'ouvre (face à face) ===== */
 async function combatIle(e,n,fin){const sp=MW.spots.find(s=>s.n===n),el=$('herosV');if(!sp||!el)return;document.querySelector('.ficheN')?.remove();ENC=true;$('adv').classList.add('enc');
@@ -1709,7 +1708,7 @@ function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=chipsHtml(c);if(!createur()){if(S.nivVu&&c.hero>S.nivVu){Son.sfx('niveau');setTimeout(()=>toast(`Niveau ${c.hero} !`),50)}if(c.hero!==S.nivVu)S.nivVu=c.hero}
   if(t==='village'){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();animerVie();animerHeros();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}const mondeR=t==='carte'&&mondeActif(),ileR=t==='carte'&&(ileActive()||mondeR);$('adv').classList.toggle('ileR',ileR);
-  if(mondeR){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}$('world').innerHTML=vMonde(c);const mv=$('mondeV'),pi=mv?.querySelector('.pion');if(pi)mv.scrollTop=pi.offsetTop-mv.clientHeight/2+60}
+  if(mondeR){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}$('world').innerHTML=vMonde(c);const mv=$('mondeV'),pi=mv?.querySelector('.pion')?.closest('.ilem');if(pi)mv.scrollTop=pi.offsetTop-mv.clientHeight/2+80}
   else if(ileR&&!ENC){if(MW===VJ){panVillage=panXY;panXY=panIle;MW=RG;HM=null;if(!MW.pos){const d=MW.spots.filter(s=>s.n<=faites()).pop();MW.pos=d?d.h:MW.entree.porte}}$('world').innerHTML=vRegion(c);initIle();animerVie();animerHeros()}
   $('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):ileR&&!mondeR?vBoutonsIle():'';$('heroCard').innerHTML=vHeroCard(c);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route'&&!ileR;v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?(ileR?'':vCarte(c)):t==='heros'?vHeros(c):'';if(t==='carte'&&!ileR){if(rt)montrerRoute(c);else initMap(c);if(RG)v.insertAdjacentHTML('beforeend','<button class="btn retourMonde" data-vuemonde>← Carte des îles</button>')}majPoupees()}
@@ -1802,7 +1801,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.ilemonde){const k=b.dataset.ilemonde,c=compute(),e=etatIle(c,k);if(k==='village'){S.tabA='village';save();Son.sfx('portail');return render()}
   if(e==='verrou'){const z=ZONES.find(z=>z.id===k);return toast(`${z.nom} : il faut ${z.txt}`)}
   if(e==='bientot')return toast('Bientôt !');Son.sfx('portail');b.classList.add('entre');setTimeout(()=>{if(k==='arcadie')vueCarte='ile';else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()},380);return}
- if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;return ficheNiveau(+b.dataset.mob)}
+ if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;const n=+b.dataset.mob,sp=MW.spots?.find(s=>s.n===n);document.querySelector('.ficheN')?.remove();if(!sp||!allerVers(sp.h,{joueur:1,puis:()=>ficheNiveau(n)}))ficheNiveau(n);return}
  if(b.dataset.fermefiche!==undefined){document.querySelector('.ficheN')?.remove();return}
  if(b.dataset.portile){if(b.closest('.pan')?.dataset.glisse)return;const k=b.dataset.portile;allerVers(MW[k].porte,{joueur:1,puis:()=>{if(k==='entree'){S.tabA='village';save();Son.sfx('portail');render()}else{if(faites()<MW.spots[MW.spots.length-1].n)return toast('Bats tous les monstres de l\'île pour ouvrir ce portail');vueCarte='route';Son.sfx('portail');render()}}});return}
  if(b.dataset.carteov!==undefined)return ouvrirCarte();
