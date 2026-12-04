@@ -493,6 +493,25 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .modesIle button.on{opacity:1;background:#c8612e}.modesIle button.heroique.on{background:#b8860b}.modesIle button.corrompu.on{background:#6b2d8a}
 .adv.enc .modesIle{display:none}
 .btn.atk.heroique{background:#b8860b}
+.gainF{position:fixed;inset:0;z-index:95;display:grid;place-items:center;background:#1b1410b0;animation:apparait .25s}.gainF.sort{animation:disparait .22s forwards}
+.gBox{width:min(320px,88vw);padding:18px 16px 16px;border:3px solid #1b1410;border-radius:16px;background:#fffaf2;box-shadow:0 6px 0 #1b1410;text-align:center;animation:gPop .45s cubic-bezier(.2,1.5,.4,1)}
+@keyframes gPop{from{transform:scale(.6);opacity:0}}
+.gBox h3{font:800 22px Cinzel,serif;margin:6px 0 2px;color:#1b1410}.gBox p{margin:0 0 10px;font-size:13px;color:#6b5a48}
+.gCof{position:relative;width:96px;height:90px;margin:0 auto}.gCof img{position:absolute;inset:0;image-rendering:pixelated}.gCof .ouvert{opacity:0}
+.gainF:not(.ouvre) .gCof .ferme{animation:secoue .5s ease-in-out}.gainF.ouvre .gCof .ferme{opacity:0}.gainF.ouvre .gCof .ouvert{opacity:1;animation:gPop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes secoue{20%{rotate:-8deg}40%{rotate:7deg}60%{rotate:-5deg}80%{rotate:3deg}}
+.gRay{position:absolute;left:50%;top:40%;width:180px;height:180px;translate:-50% -50%;border-radius:50%;background:repeating-conic-gradient(#ffe27a55 0 12deg,transparent 12deg 30deg);opacity:0;z-index:-1}
+.gainF.ouvre .gRay{opacity:1;animation:tourne 6s linear infinite}@keyframes tourne{to{rotate:360deg}}
+.gEtoile{display:grid;place-items:center;width:64px;height:64px;margin:0 auto;border-radius:50%;background:radial-gradient(#ffe27a,#e0a820);box-shadow:0 0 0 3px #1b1410,0 0 18px #ffd54a}
+.gGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:8px 0}
+.gT{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;padding:8px 6px;border:2px solid #e4d6c0;border-radius:10px;background:#fff;opacity:0;animation:gEntre .35s ease-out forwards}
+.gT b{font:900 18px Figtree,sans-serif;color:#1b1410}.gT small{font-size:11px;color:#7a6a56;max-width:110px}
+@keyframes gEntre{from{opacity:0;transform:translateY(8px) scale(.8)}to{opacity:1;transform:none}}
+.gObj{display:flex;flex-direction:column;gap:6px;margin:4px 0 10px}
+.gO{display:flex;align-items:center;gap:10px;padding:6px 8px;border:2px solid #e4d6c0;border-radius:10px;background:#fff;text-align:left;opacity:0;animation:gEntre .4s ease-out forwards}
+.gO b{display:block;font:800 13px Figtree,sans-serif}.gO small{font-size:11px;color:#7a6a56}
+.gO.r3,.gO.r4{box-shadow:0 0 12px #ffc93a88}
+.gBox .btn{width:100%}
 .arene{display:flex;flex-direction:column;gap:8px;margin-top:10px}
 .arene .cat{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--ligne,#e4d6c0);border-radius:10px;background:#fffaf1}
 .arene .cat.ferme{opacity:.55}.arene .cat.fini{background:#f3f8ea;border-color:#9cc27a}
@@ -1400,6 +1419,16 @@ function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.rou
  return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:Math.ceil(L)+(boss?1:0)}}
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
+/* ===== Fenêtre des gains : victoire, coffre, objets, ressources ===== */
+let REW=null;
+function fenetreGain(G,puis,parent){const o=document.createElement('div');o.className='gainF';o.setAttribute('role','dialog');o.setAttribute('aria-label',G.titre);
+ const tuile=(icn,n,l,i)=>`<div class="gT" style="animation-delay:${(G.coffre?.9:.15)+i*.12}s">${ic(icn,1)}<b>×&nbsp;${nb(n)}</b><small>${l}</small></div>`;
+ const obj=(x,i)=>`<div class="gO r${x.r}" style="animation-delay:${(G.coffre?1.2:.35)+i*.15}s"><span class="slotI r${x.r}">${icObj(x.s,32)}</span><span><b class="r${x.r}">${x.n}</b><small>${RAR[x.r][0]}${x.u?' · objet unique':''}</small></span></div>`;
+ o.innerHTML=`<div class="gBox">${G.coffre?`<div class="gCof"><img class="ferme" src="assets/ui/coffre_ferme.png" alt="" width="96" height="90"><img class="ouvert" src="assets/ui/coffre_ouvert.png" alt="" width="96" height="90"><i class="gRay"></i></div>`:`<div class="gEtoile">${ic('trophee',1)}</div>`}
+  <h3>${G.titre}</h3>${G.sous?`<p>${G.sous}</p>`:''}<div class="gGrid">${G.gains.map((x,i)=>tuile(x.ic,x.n,x.l,i)).join('')}</div>${G.objets.length?`<div class="gObj">${G.objets.map(obj).join('')}</div>`:''}
+  <button class="btn atk" data-gok>Continuer</button></div>`;
+ (parent||document.body).append(o);Son.sfx(G.coffre?'coffre':'victoire');if(G.coffre)setTimeout(()=>o.classList.add('ouvre'),650);
+ o.querySelector('[data-gok]').onclick=()=>{o.classList.add('sort');setTimeout(()=>{o.remove();puis&&puis()},220)}}
 const DIEUX=[{id:'zeus',nom:'Foudre de Zeus',ic:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></svg>',niv:1}];
 const DIEU=()=>DIEUX.find(x=>x.id===S.dieu)||DIEUX[0];
 /* ===== Arène du Colisée : 1 ticket par séance de gym ; chaque monstre a 3 défis (vétéran, corrompu, champion) ; finir les 3 donne un objet unique ===== */
@@ -1662,7 +1691,8 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   if(win){Son.sfx('victoire');mEl.classList.add('meurt');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
    if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
   else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
-  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');$d('#cOk').onclick=()=>fermer()};
+  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');
+  if(win&&REW){const r=REW;REW=null;setTimeout(()=>{if(d.isConnected)fenetreGain(r,()=>fermer(),d)},700)}$d('#cOk').onclick=()=>fermer()};
  (async()=>{await T(1300);txt('Le combat commence !');
   while(!fini&&d.isConnected){tour++;const charge=tour%3===0;
    // le héros attaque (ou déclenche son coup spécial)
@@ -1876,10 +1906,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   b.closest('dialog')?.close();const n=nArene(m),e=SHEETS?.planches[m+'_'+t[0]]?{nom:m+'_'+t[0],m,v:t[0]}:{nom:'harpie',m:'harpie',v:t[0]};
   arene().used+=createur()?0:1;if(!createur()&&S.en)S.en.v-=20;save();LIEU_C='colisee';Son.sfx('portail');
   combatPage(e,n,win=>{if(!win){save();return'La foule hue… Reviens après ta prochaine séance de gym.'}const A=arene(),z=zoneDe(n),gold=Math.round(z.lvl*40*t[2]*(.9+Math.random()*.2)),dr=t[2];S.gold+=gold;S.dr=(S.dr||0)+dr;(A.w[m]??=[]).push(t[0]);let txt=`+${gold} or · +${dr} drachme${dr>1?'s':''}`;
-   if(!tierSuiv(m)&&!A.prix.includes(m)){A.prix.push(m);const[,sl,nomO]=ARENE.find(x=>x[0]===m),mods=Object.keys(MOD[sl]),o={id:++S.seq,s:sl,m:mods[Math.min(mods.length-1,ARENE.findIndex(x=>x[0]===m)%mods.length)],n:nomO,r:3,p:0,u:1};S.inv.push(o);setTimeout(()=>Son.sfx('butin',3),1200);txt+=` · <b>${nomO}</b> (objet unique) !`}
+   REW={titre:'La foule t\'acclame !',sous:`Défi ${t[1]} réussi`,gains:[{ic:'or',n:gold,l:'Or'},{ic:'drachme',n:dr,l:'Drachmes'}],objets:[]};
+   if(!tierSuiv(m)&&!A.prix.includes(m)){A.prix.push(m);const[,sl,nomO]=ARENE.find(x=>x[0]===m),mods=Object.keys(MOD[sl]),o={id:++S.seq,s:sl,m:mods[Math.min(mods.length-1,ARENE.findIndex(x=>x[0]===m)%mods.length)],n:nomO,r:3,p:0,u:1};S.inv.push(o);REW.objets.push(o);REW.coffre=1;REW.sous+=' · catégorie complétée';setTimeout(()=>Son.sfx('butin',3),1200);txt+=` · <b>${nomO}</b> (objet unique) !`}
    save();return txt},()=>{LIEU_C=null;render()});return}
  if(b.dataset.defi){const c=compute(),x=defisSemaine(c).find(x=>x.id===b.dataset.defi);if(!x||!x.fait||x.pris)return;const k=semI(c);if(S.defis?.k!==k)S.defis={k,pris:[]};S.defis.pris.push(x.id);Son.sfx('defi');S.gold+=x.or;let m=`Défi réussi : +${x.or} or`;
-  if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');S.dr=(S.dr||0)+2;m+=` · ${o.n} (${RAR[o.r][0]}) · +2 drachmes`}save();majFiche(b);toast(m);return}
+  const G={titre:'Défi réussi !',sous:x.t,gains:[{ic:'or',n:x.or,l:'Or'}],objets:[]};
+  if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');S.dr=(S.dr||0)+2;G.gains.push({ic:'drachme',n:2,l:'Drachmes'});G.objets.push(o);G.coffre=1;G.sous='Les 3 défis de la semaine sont réclamés'}save();majFiche(b);fenetreGain(G);return}
  if(b.dataset.tal){const c=compute(),id=b.dataset.tal;if(id==='reset'){S.tal={};save();majFiche(b);toast('Talents réinitialisés');return}
   const t=TAL.find(x=>x.id===id),r=tal(id);if(!t||r>=3||ptsTal(c)<1||c[t.b]<2*(r+1))return;(S.tal??={})[id]=r+1;Son.sfx('talent');save();majFiche(b);toast(`${t.nom} : rang ${r+1}`);return}
  if(b.dataset.obj)return ficheObjet(+b.dataset.obj);
@@ -1931,13 +1963,15 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const chanceB=Math.min(1,chanceButin(n)+bonusPersos().butin/100),premierBoss=(SAGA?.nodes[n-1]?.boss||donjon(n))&&n>faites(),q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);if(!createur()&&S.en)S.en.v-=20;save();
   combat(e,n,win=>{const c2=compute();if(!win){save();return mim?'Le mimic garde son trésor… reviens plus fort.':'Le héros battra en retraite et reviendra plus fort.'}
    q.win=true;
-   if(mim){const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);setTimeout(()=>Son.sfx('coffre'),900);save();return`Le coffre était plein : +${gold} or`}
+   if(mim){const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);setTimeout(()=>Son.sfx('coffre'),900);save();
+    REW={titre:'Le mimic est vaincu !',sous:'Le coffre était plein',coffre:1,gains:[{ic:'or',n:gold,l:'Or'}],objets:[]};return`Le coffre était plein : +${gold} or`}
    const gold=Math.round(z.lvl*10*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100)*GAINM[QM]);S.gold+=gold;let t=`+${gold} or`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
-   if(dore||butinDispo(c2)>0&&Math.random()<chanceB){const o=tirerObjet(c2,z.de);setTimeout(()=>Son.sfx('butin',o.r),1250);if(dore)q.shiny=true;else q.loot=true;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
+   const W={titre:'Victoire !',sous:`Tu as vaincu ${titreE(e).replace(/^(Un|Une|Le|La|L')\s?/,x=>x.toLowerCase())}`,gains:[{ic:'or',n:gold,l:'Or'}],objets:[]};REW=W;
+   if(dore||butinDispo(c2)>0&&Math.random()<chanceB){const o=tirerObjet(c2,z.de);setTimeout(()=>Son.sfx('butin',o.r),1250);if(dore)q.shiny=true;else q.loot=true;W.objets.push(o);W.coffre=1;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
    else t+=butinDispo(c2)>0?' · pas de butin cette fois':' · pas de butin sans nouvelle séance';
-   if(premierBoss){S.dr=(S.dr||0)+2;t+=` · +2 drachmes · ${donnerOeuf(oeufAuHasard())}`}
+   if(premierBoss){S.dr=(S.dr||0)+2;const oe=donnerOeuf(oeufAuHasard());W.gains.push({ic:'drachme',n:2,l:'Drachmes'},{ic:'etoile',n:1,l:oe[0].toUpperCase()+oe.slice(1)});W.coffre=1;t+=` · +2 drachmes · ${oe}`}
    if(QM==='normal')S.saga=Math.max(faites(),n);
-   else if(ki&&!faitM(n,ki,QM)){S.prog??={};(S.prog[ki+':'+QM]??=[]).push(n);if(modeFini(ki,QM)){const dr=QM==='corrompu'?5:3;S.dr=(S.dr||0)+dr;t+=` · <b>Mode ${MODES.find(x=>x[0]===QM)[1]} terminé !</b> +${dr} drachmes`}}
+   else if(ki&&!faitM(n,ki,QM)){S.prog??={};(S.prog[ki+':'+QM]??=[]).push(n);if(modeFini(ki,QM)){const dr=QM==='corrompu'?5:3;S.dr=(S.dr||0)+dr;W.gains.push({ic:'drachme',n:dr,l:`Mode ${MODES.find(x=>x[0]===QM)[1]} terminé`});t+=` · <b>Mode ${MODES.find(x=>x[0]===QM)[1]} terminé !</b> +${dr} drachmes`}}
    save();return t});return}
  if(b.dataset.modeile){const k=MW.id,m=b.dataset.modeile;if(!k)return;if(!modeOuvert(k,m))return toast(m==='heroique'?'Finis l\'île pour débloquer le mode Héroïque':'Termine le mode Héroïque pour débloquer le mode Corrompu');if(busy||modeIle(k)===m)return;
   nuee(()=>{(S.modeIle??={})[k]=m;save();document.querySelector('.ficheN')?.remove();render()});return}});
