@@ -30,50 +30,138 @@ G = 35                    # grille 35×35
 OX, OY = G * T + 40, 40   # origine écran de la tuile (0,0)
 W, H = 2 * G * T + 80, int(2 * G * T * .6) + 420
 
+class Nul:
+    def __getattr__(s, n): return lambda *a, **k: None
 class C:
+    """toile isométrique. En mode ruine (s.ruine = plafond(x, y)), tout ce qui dépasse le plafond est cassé
+       et noté dans s.debris ; les dessins libres (s.d, s.px) sont ignorés."""
     def __init__(s, w=W, h=H):
-        s.im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); s.d = ImageDraw.Draw(s.im)
+        s.im = Image.new('RGBA', (w, h), (0, 0, 0, 0)); s.D = ImageDraw.Draw(s.im); s.d = s.D; s.ruine = None; s.debris = []
     def c(s, k): return P[k] + (255,)
-    def poly(s, pts, k): s.d.polygon([pr(*p) for p in pts], fill=s.c(k))
-    def spoly(s, pts, k): s.d.polygon(pts, fill=s.c(k))
-    def line(s, a, b, k, w=1): s.d.line([pr(*a), pr(*b)], fill=s.c(k), width=w)
-    def px(s, x, y, k):
+    def casser(s, pts, k):
+        """applique le plafond à un polygone monde ; renvoie les points ou None"""
+        if not s.ruine: return pts
+        cx = sum(p[0] for p in pts) / len(pts); cy = sum(p[1] for p in pts) / len(pts); cap = s.ruine(cx, cy)
+        if min(p[2] for p in pts) >= cap - .3: return None
+        return [(p[0], p[1], min(p[2], cap)) for p in pts]
+    def poly(s, pts, k):
+        pts = s.casser(pts, k)
+        if pts: s.D.polygon([pr(*p) for p in pts], fill=s.c(k))
+    def spoly(s, pts, k): s.D.polygon(pts, fill=s.c(k))
+    def line(s, a, b, k, w=1):
+        r = s.casser([a, b], k)
+        if r: s.D.line([pr(*r[0]), pr(*r[1])], fill=s.c(k), width=w)
+    def px(s, x, y, k, force=False):
+        if s.ruine and not force: return
         if 0 <= x < s.im.width and 0 <= y < s.im.height: s.im.putpixel((int(x), int(y)), s.c(k))
-    def wpx(s, X, Y, Z, k): x, y = pr(X, Y, Z); s.px(round(x), round(y), k)
+    def wpx(s, X, Y, Z, k):
+        if s.ruine and Z > s.ruine(X, Y): return
+        x, y = pr(X, Y, Z); s.px(round(x), round(y), k, True)
+    def ruiner(s, plafond): s.ruine = plafond; s.d = Nul()
 
 YR, ZS = .6, .85   # caméra plus haute : losanges moins écrasés, hauteurs un peu réduites
 def pr(X, Y, Z=0): return (OX + (X - Y), OY + (X + Y) * YR - Z * ZS)
 
-def box(s, x, y, z, w, d, h, top, left, right):
+P.update({'marbleJ': (222, 214, 200), 'marbleSJ': (178, 166, 150), 'stoneJ': (158, 148, 132), 'stoneSJ': (122, 112, 100),
+ 'woodJ': (112, 74, 40), 'woodSJ': (82, 52, 26), 'tileJ': (176, 76, 46), 'tileSJ': (138, 54, 34), 'blueJ': (44, 96, 170), 'blueSJ': (30, 70, 130),
+ 'thatchJ': (186, 150, 74), 'thatchSJ': (146, 112, 50), 'broJ': (176, 116, 44), 'broSJ': (130, 82, 30), 'ao': (60, 50, 44)})
+JOINT = {'marble': 'marbleJ', 'marbleS': 'marbleSJ', 'stone': 'stoneJ', 'stoneS': 'stoneSJ', 'wood': 'woodJ', 'woodS': 'woodSJ',
+         'tile': 'tileJ', 'tileS': 'tileSJ', 'tileH': 'tile', 'blue': 'blueJ', 'blueS': 'blueSJ', 'blueH': 'blue', 'thatch': 'thatchJ', 'thatchS': 'thatchSJ',
+         'thatchD': 'woodS', 'bro': 'broJ', 'broS': 'broSJ', 'broH': 'bro'}
+def box_brut(s, x, y, z, w, d, h, top, left, right):
     s.poly([(x + w, y, z), (x + w, y + d, z), (x + w, y + d, z + h), (x + w, y, z + h)], right)
     s.poly([(x, y + d, z), (x + w, y + d, z), (x + w, y + d, z + h), (x, y + d, z + h)], left)
     s.poly([(x, y, z + h), (x + w, y, z + h), (x + w, y + d, z + h), (x, y + d, z + h)], top)
+    # appareil de pierre / planches sur les grandes faces
+    for (face, cl, L) in (('g', left, w), ('d', right, d)):
+        j = JOINT.get(cl)
+        if not j or h < 7 or L < 9: continue
+        bois = cl.startswith('wood')
+        if bois:
+            for t in range(3, int(L), 3):
+                a = (x + t, y + d, z) if face == 'g' else (x + w, y + t, z); b = (a[0], a[1], z + h)
+                s.line(a, b, j)
+            continue
+        for k, zz in enumerate(range(int(z) + 4, int(z + h) - 1, 4)):
+            a, b = ((x, y + d, zz), (x + w, y + d, zz)) if face == 'g' else ((x + w, y, zz), (x + w, y + d, zz))
+            s.line(a, b, j)
+            for t in range(3 if k % 2 else 6, int(L) - 1, 6):
+                p0 = (x + t, y + d, zz) if face == 'g' else (x + w, y + t, zz)
+                s.line(p0, (p0[0], p0[1], min(z + h, zz + 4)), j)
+        if z == 0:
+            a, b = ((x, y + d, .4), (x + w, y + d, .4)) if face == 'g' else ((x + w, y, .4), (x + w, y + d, .4))
+            s.line(a, b, JOINT.get(j, j) if False else ('stoneSJ' if 'marble' in cl else 'ao'))
+def box(s, x, y, z, w, d, h, top, left, right):
+    if not s.ruine: return box_brut(s, x, y, z, w, d, h, top, left, right)
+    # ruine : bloc découpé en cellules de ~5 unités, chacune cassée à sa hauteur
+    nx, ny = max(1, round(w / 5)), max(1, round(d / 5)); cw, cd = w / nx, d / ny
+    cells = sorted(((x + a * cw, y + b * cd) for a in range(nx) for b in range(ny)), key=lambda c: c[0] + c[1])
+    for (X, Y) in cells:
+        cap = s.ruine(X + cw / 2, Y + cd / 2)
+        if z >= cap - .3: s.debris.append((X + cw / 2, Y + cd / 2, left)); continue
+        hh = min(h, cap - z); r0 = s.ruine; s.ruine = None
+        box_brut(s, X, Y, z, cw, cd, hh, top, left, right); s.ruine = r0
+        if hh < h:
+            s.debris.append((X + cw / 2, Y + cd / 2, left))
+            rr = random.Random(int(X * 7 + Y * 13 + z))
+            for _ in range(int(cw * cd / 6) + 1): s.wpx(X + rr.uniform(.5, cw - .5), Y + rr.uniform(.5, cd - .5), z + hh, rr.choice((left, right, top)))
 
 def M(k):  # (top, gauche, droite) d'une matière
     return {'marble': ('marbleH', 'marble', 'marbleS'), 'stone': ('stoneH', 'stone', 'stoneS'), 'tile': ('tileH', 'tile', 'tileS'),
             'wood': ('woodH', 'wood', 'woodS'), 'bro': ('broH', 'bro', 'broS'), 'blue': ('blueH', 'blue', 'blueS'), 'sand': ('sandH', 'sand', 'sandS'),
-            'thatch': ('thatch', 'thatchS', 'thatchD'), 'dark': ('dark', 'dark', 'dark'), 'gold': ('goldH', 'gold', 'bro')}[k]
+            'thatch': ('thatch', 'thatchS', 'thatchD'), 'dark': ('dark', 'dark', 'dark'), 'gold': ('goldH', 'gold', 'bro'), 'stoneS': ('stone', 'stoneS', 'stoneD')}[k]
 
 def bx(s, x, y, z, w, d, h, m): box(s, x, y, z, w, d, h, *M(m))
 
+def tuiles(s, A, B, Cc, Dd, k, n):
+    """rangées de tuiles sur un pan (A-B = égout, D-C = faîte)"""
+    j = JOINT.get(k, k)
+    for q in range(1, n):
+        u = q / n; p = [A[i] + (Dd[i] - A[i]) * u for i in range(3)]; p2 = [B[i] + (Cc[i] - B[i]) * u for i in range(3)]
+        s.line(tuple(p), tuple(p2), j)
 def roof_x(s, x, y, z, w, d, rh, m, gable='marble'):
     """toit à deux pentes, faîte parallèle à X ; pignon visible sur la face +X"""
+    if s.ruine:
+        for k in range(6): s.debris.append((x + w * (k + .5) / 6, y + d * (.2 + .6 * (k % 2)), M(m)[1]))
+        return
     t, l, r = M(m)
     s.poly([(x, y, z), (x + w, y, z), (x + w, y + d / 2, z + rh), (x, y + d / 2, z + rh)], t)
     s.poly([(x + w, y, z), (x + w, y + d, z), (x + w, y + d / 2, z + rh)], M(gable)[2])
     s.poly([(x, y + d, z), (x + w, y + d, z), (x + w, y + d / 2, z + rh), (x, y + d / 2, z + rh)], l)
     for k in range(2, int(w), 3): s.line((x + k, y + d, z), (x + k, y + d / 2, z + rh), r)
+    if m in ('tile', 'blue', 'bro', 'thatch'):
+        tuiles(s, (x, y + d, z), (x + w, y + d, z), (x + w, y + d / 2, z + rh), (x, y + d / 2, z + rh), l, max(2, int(rh / 3)))
+        tuiles(s, (x, y, z), (x + w, y, z), (x + w, y + d / 2, z + rh), (x, y + d / 2, z + rh), t, max(2, int(rh / 3)))
+    s.line((x, y + d / 2, z + rh), (x + w, y + d / 2, z + rh), M(m)[0]); s.line((x, y + d, z), (x + w, y + d, z), JOINT.get(r, r))
 
 def roof_y(s, x, y, z, w, d, rh, m, gable='marble'):
     """faîte parallèle à Y ; pignon (fronton) sur la face +Y, face au joueur"""
+    if s.ruine:
+        for k in range(6): s.debris.append((x + w * (.2 + .6 * (k % 2)), y + d * (k + .5) / 6, M(m)[1]))
+        return
     t, l, r = M(m)
     s.poly([(x, y, z), (x, y + d, z), (x + w / 2, y + d, z + rh), (x + w / 2, y, z + rh)], t)
     s.poly([(x, y + d, z), (x + w, y + d, z), (x + w / 2, y + d, z + rh)], M(gable)[1])
     s.poly([(x + w, y, z), (x + w, y + d, z), (x + w / 2, y + d, z + rh), (x + w / 2, y, z + rh)], r)
     for k in range(2, int(d), 3): s.line((x + w, y + k, z), (x + w / 2, y + k, z + rh), M(m)[2] if m != 'tile' else 'tileD')
+    if m in ('tile', 'blue', 'bro', 'thatch'):
+        tuiles(s, (x + w, y, z), (x + w, y + d, z), (x + w / 2, y + d, z + rh), (x + w / 2, y, z + rh), r, max(2, int(rh / 3)))
+        tuiles(s, (x, y, z), (x, y + d, z), (x + w / 2, y + d, z + rh), (x + w / 2, y, z + rh), t, max(2, int(rh / 3)))
+    s.line((x + w / 2, y, z + rh), (x + w / 2, y + d, z + rh), M(m)[0])
+    # fronton : moulure et petit relief
+    g = M(gable); s.line((x, y + d, z), (x + w / 2, y + d, z + rh), g[0]); s.line((x + w / 2, y + d, z + rh), (x + w, y + d, z), g[2])
+    if rh >= 9: s.poly([(x + w / 2 - 3, y + d, z + 2), (x + w / 2 + 3, y + d, z + 2), (x + w / 2, y + d, z + 5)], JOINT.get(g[1], g[2]))
 
 def col(s, x, y, z, h, m='marble', r=1.5):
-    bx(s, x - r, y - r, z, 2 * r, 2 * r, h, m)
+    if h >= 8 and m in ('marble', 'stone'):
+        bx(s, x - r - .6, y - r - .6, z, 2 * r + 1.2, 2 * r + 1.2, 1, m)                  # base
+        bx(s, x - r, y - r, z + 1, 2 * r, 2 * r, h - 2, m)
+        t, l, rr = M(m)
+        if not s.ruine or s.ruine(x, y) > z + h - 1:
+            s.line((x - r + .5, y + r, z + 1.5), (x - r + .5, y + r, z + h - 1.5), t)       # cannelures
+            s.line((x + r, y - r + .8, z + 1.5), (x + r, y - r + .8, z + h - 1.5), JOINT[rr] if rr in JOINT else rr)
+        bx(s, x - r - .7, y - r - .7, z + h - 1, 2 * r + 1.4, 2 * r + 1.4, 1, m)           # chapiteau
+    else: bx(s, x - r, y - r, z, 2 * r, 2 * r, h, m)
 
 def outline_im(im, k='out'):
     a = im.load(); w, h = im.size; add = []
@@ -86,10 +174,15 @@ def outline_im(im, k='out'):
     for x, y in add: a[x, y] = P[k] + (255,)
 
 def ell_ring(s, cx, cy, z, r, k, fill=True):
+    if s.ruine and z > s.ruine(cx, cy) + .1: return
     pts = [pr(cx + r * math.cos(t), cy + r * math.sin(t), z) for t in [i * 2 * math.pi / 64 for i in range(64)]]
     s.spoly(pts, k)
 
 def cylinder(s, cx, cy, z, r, h, left, right, top):
+    if s.ruine:
+        cap = s.ruine(cx, cy)
+        if z >= cap - .3: s.debris.append((cx, cy, left)); return
+        if z + h > cap: s.debris.append((cx, cy, left)); h = max(1, int(cap - z))
     for zz in range(int(z), int(z + h)):
         pts = [pr(cx + r * math.cos(t), cy + r * math.sin(t), zz) for t in [i * 2 * math.pi / 64 for i in range(64)]]
         s.spoly(pts, left)
@@ -179,7 +272,7 @@ def island():
         x, y = i * T, j * T
         k = 'water' if (i, j) in WATER else 'grass'
         top.poly([(x, y, 0), (x + T, y, 0), (x + T, y + T, 0), (x, y + T, 0)], k)
-    top.im = texture_herbe(top.im); top.d = ImageDraw.Draw(top.im)
+    top.im = texture_herbe(top.im); top.D = top.d = ImageDraw.Draw(top.im)
     # étang + ruisseau jusqu'au bord, puis cascade
     pcx, pcy, prx, pry = POND
     a = math.atan2(pcy - CW0, pcx - CW0); ex, ey = CW0 + Rt(a) * T * math.cos(a), CW0 + Rt(a) * T * math.sin(a)
@@ -453,6 +546,50 @@ def plants():
         out.append((('rocher', 'rochers')[n % 2], random.choice((.8, 1.0, 1.2)), X, Y))
     return out
 
+# ---------------- accessoires (ignorés en ruine) ----------------
+P.update({'terre': (196, 110, 60), 'terreS': (150, 78, 42), 'terreH': (226, 150, 96), 'noirF': (40, 30, 26), 'flamme': (255, 170, 60)})
+def amphore(s, X, Y, z=0, k=('terre', 'terreS', 'terreH')):
+    if s.ruine: return
+    sx, sy = pr(X, Y, z); sx, sy = round(sx), round(sy); d = s.D
+    d.ellipse([sx - 2, sy - 6, sx + 2, sy - 1], fill=s.c(k[0])); d.rectangle([sx - 1, sy - 9, sx + 1, sy - 6], fill=s.c(k[0]))
+    d.rectangle([sx + 1, sy - 6, sx + 2, sy - 2], fill=s.c(k[1])); s.px(sx - 1, sy - 5, k[2]); s.px(sx - 1, sy - 4, k[2])
+    s.px(sx - 2, sy - 8, k[1]); s.px(sx + 2, sy - 8, k[1]); d.line([(sx - 1, sy - 10), (sx + 1, sy - 10)], fill=s.c(k[1]))
+    d.line([(sx - 1, sy - 4), (sx + 1, sy - 4)], fill=s.c('noirF'))
+def pot_fleurs(s, X, Y, fl='flowR'):
+    if s.ruine: return
+    sx, sy = pr(X, Y, 0); sx, sy = round(sx), round(sy); d = s.D
+    d.rectangle([sx - 2, sy - 4, sx + 2, sy], fill=s.c('terre')); d.rectangle([sx + 1, sy - 4, sx + 2, sy], fill=s.c('terreS'))
+    d.ellipse([sx - 4, sy - 9, sx + 4, sy - 3], fill=s.c('leafS')); d.ellipse([sx - 3, sy - 9, sx + 2, sy - 5], fill=s.c('leaf'))
+    for (dx, dy) in ((-2, -8), (1, -7), (-1, -5), (2, -9)): s.px(sx + dx, sy + dy, fl)
+def brasero(s, X, Y, z=0):
+    if s.ruine: return
+    bx(s, X - 1, Y - 1, z, 2, 2, 7, 'bro'); bx(s, X - 2.5, Y - 2.5, z + 7, 5, 5, 1.5, 'bro')
+    sx, sy = pr(X, Y, z + 8.5); sx, sy = round(sx), round(sy); d = s.D
+    d.polygon([(sx - 3, sy), (sx + 3, sy), (sx + 1, sy - 5), (sx, sy - 3), (sx - 1, sy - 6)], fill=s.c('fire'))
+    d.polygon([(sx - 1, sy), (sx + 2, sy), (sx, sy - 3)], fill=s.c('fireH'))
+def tonneau(s, X, Y):
+    if s.ruine: return
+    cylinder(s, X, Y, 0, 2.6, 6, 'wood', 'woodS', 'woodH')
+    for z in (1.5, 4.5): s.line((X - 2.6, Y + 1, z), (X + 1.5, Y + 2.6, z), 'woodD')
+def caisse(s, X, Y, z=0, t=4):
+    if s.ruine: return
+    bx(s, X, Y, z, t, t, t, 'wood'); s.line((X, Y + t, z), (X + t, Y + t, z + t), 'woodS'); s.line((X + t, Y, z), (X + t, Y + t, z + t), 'woodD')
+def marches(s, x, y, w, n, m='marble', pas=2):
+    """escalier devant une façade +Y : n marches de 'pas' d'avancée"""
+    for k in range(n): bx(s, x, y + k * pas, 0, w, pas * (n - k), (n - k) * 1.5 + .01, m) if False else None
+    for k in range(n): bx(s, x, y, 0, w, pas * (n - k), 1.5 * (k + 1), m)
+def banc(s, X, Y, L=8):
+    if s.ruine: return
+    bx(s, X, Y, 0, 1.5, 1.5, 2.5, 'marble'); bx(s, X + L - 1.5, Y, 0, 1.5, 1.5, 2.5, 'marble'); bx(s, X - .5, Y - .5, 2.5, L + 1, 2.5, 1, 'marble')
+def frise(s, x0, x1, y, z, k='blueD'):
+    """triglyphes le long d'une façade +Y"""
+    X = x0 + 1
+    while X < x1 - 1: s.poly([(X, y, z), (X + 1.2, y, z), (X + 1.2, y, z + 2.4), (X, y, z + 2.4)], k); X += 3
+def acrotere(s, X, Y, Z):
+    if s.ruine: return
+    sx, sy = pr(X, Y, Z); sx, sy = round(sx), round(sy); d = s.D
+    d.polygon([(sx - 2, sy), (sx + 2, sy), (sx, sy - 4)], fill=s.c('gold')); s.px(sx - 1, sy - 1, 'goldH'); s.px(sx, sy - 3, 'goldH')
+
 # ---------------- bâtiments ----------------
 def temple(s, i0, j0):
     x, y = i0 * T + 2, j0 * T + 2; w = d = 3 * T - 4
@@ -461,33 +598,59 @@ def temple(s, i0, j0):
     for cx in xs[:-1]: col(s, cx, y + 6, 6, 22)
     for cy in ys[1:-1]: col(s, x + 6, cy, 6, 22)
     bx(s, x + 9, y + 9, 6, w - 18, d - 18, 22, 'stone')
+    # porte dorée encadrée + statue d'Athéna dans la pénombre
+    s.poly([(x + w / 2 - 5, y + d - 9, 6), (x + w / 2 + 5, y + d - 9, 6), (x + w / 2 + 5, y + d - 9, 21), (x + w / 2 - 5, y + d - 9, 21)], 'marbleS')
+    s.poly([(x + w / 2 - 4, y + d - 9, 6), (x + w / 2 + 4, y + d - 9, 6), (x + w / 2 + 4, y + d - 9, 20), (x + w / 2 - 4, y + d - 9, 20)], 'gold')
+    s.line((x + w / 2, y + d - 9, 6), (x + w / 2, y + d - 9, 20), 'bro')
+    for zz in (9, 14): s.wpx(x + w / 2 - 2, y + d - 9, zz, 'goldH'); s.wpx(x + w / 2 + 2, y + d - 9, zz, 'goldH')
     for cx in xs: col(s, cx, y + d - 6, 6, 22)
     for cy in ys[:-1]: col(s, x + w - 6, cy, 6, 22)
-    # porte dorée sur la face avant
-    s.poly([(x + w / 2 - 4, y + d - 9, 6), (x + w / 2 + 4, y + d - 9, 6), (x + w / 2 + 4, y + d - 9, 20), (x + w / 2 - 4, y + d - 9, 20)], 'gold')
+    # escalier frontal
+    marches(s, x + w / 2 - 8, y + d, 16, 3, 'marble', 1.6) if False else None
     bx(s, x + 3, y + 3, 28, w - 6, d - 6, 4, 'marble')
-    s.line((x + 3, y + d - 3, 30), (x + w - 3, y + d - 3, 30), 'blue')
+    frise(s, x + 3, x + w - 3, y + d - 3, 28.8, 'blue')
+    s.line((x + 3, y + d - 3, 31.6), (x + w - 3, y + d - 3, 31.6), 'gold')
     roof_y(s, x + 3, y + 3, 32, w - 6, d - 6, 13, 'tile', 'marble')
-    cx, cy = pr(x + w / 2, y + d - 3, 37); s.d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=s.c('gold'))
+    cx, cy = pr(x + w / 2, y + d - 3, 37); s.d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=s.c('gold')); s.px(cx - 1, cy - 1, 'goldH')
+    acrotere(s, x + w / 2, y + d - 3, 45); acrotere(s, x + 3, y + d - 3, 32.5); acrotere(s, x + w - 3, y + d - 3, 32.5)
+    brasero(s, x - 1, y + d + 1); brasero(s, x + w + 1, y + d - 8)
 
 def bibliotheque(s, i0, j0):
     x, y = i0 * T + 3, j0 * T + 3; w = d = 3 * T - 6
     bx(s, x - 1, y - 1, 0, w + 2, d + 2, 3, 'marble')
     bx(s, x + 2, y + 2, 3, w - 4, d - 4, 20, 'marble')
+    # fenêtres hautes du rez-de-chaussée
+    for k in range(2):
+        cy = y + 9 + k * (d - 18); cx = x + 9 + k * (w - 18)
+        s.poly([(x + w - 2, cy - 2, 9), (x + w - 2, cy + 2, 9), (x + w - 2, cy + 2, 17), (x + w - 2, cy - 2, 17)], 'blueD')
+        s.line((x + w - 2, cy - 2, 17.5), (x + w - 2, cy + 2, 17.5), 'marbleH')
     for k in range(5):
         cy = y + 4 + k * (d - 8) / 4; col(s, x + w - 2, cy, 3, 20)
         cx = x + 4 + k * (w - 8) / 4; col(s, cx, y + d - 2, 3, 20)
+    s.poly([(x + w / 2 - 5, y + d - 2, 3), (x + w / 2 + 5, y + d - 2, 3), (x + w / 2 + 5, y + d - 2, 17), (x + w / 2 - 5, y + d - 2, 17)], 'marbleS')
     s.poly([(x + w / 2 - 4, y + d - 2, 3), (x + w / 2 + 4, y + d - 2, 3), (x + w / 2 + 4, y + d - 2, 15), (x + w / 2 - 4, y + d - 2, 15)], 'dark')
     s.poly([(x + w / 2 - 3, y + d - 2, 3), (x + w / 2 + 3, y + d - 2, 3), (x + w / 2 + 3, y + d - 2, 13), (x + w / 2 - 3, y + d - 2, 13)], 'gold')
+    s.line((x + w / 2, y + d - 2, 3), (x + w / 2, y + d - 2, 13), 'bro')
     bx(s, x, y, 23, w, d, 3, 'blue')
+    frise(s, x, x + w, y + d, 23.3, 'blueH')
     bx(s, x + 5, y + 5, 26, w - 10, d - 10, 13, 'marble')
     for k in range(3):
         cy = y + 9 + k * (d - 18) / 2
+        s.poly([(x + w - 5, cy - 2.5, 27.5), (x + w - 5, cy + 2.5, 27.5), (x + w - 5, cy + 2.5, 36.5), (x + w - 5, cy - 2.5, 36.5)], 'marbleS')
         s.poly([(x + w - 5, cy - 2, 28), (x + w - 5, cy + 2, 28), (x + w - 5, cy + 2, 36), (x + w - 5, cy - 2, 36)], 'blueD')
+        s.line((x + w - 5, cy, 28), (x + w - 5, cy, 36), 'blueS')
         cx = x + 9 + k * (w - 18) / 2
+        s.poly([(cx - 2.5, y + d - 5, 27.5), (cx + 2.5, y + d - 5, 27.5), (cx + 2.5, y + d - 5, 36.5), (cx - 2.5, y + d - 5, 36.5)], 'marbleS')
         s.poly([(cx - 2, y + d - 5, 28), (cx + 2, y + d - 5, 28), (cx + 2, y + d - 5, 36), (cx - 2, y + d - 5, 36)], 'blueD')
+        s.line((cx, y + d - 5, 28), (cx, y + d - 5, 36), 'blueS')
+        s.wpx(cx - 1, y + d - 5, 34, 'goldH')
     roof_y(s, x + 4, y + 4, 39, w - 8, d - 8, 11, 'blue', 'marble')
     cx, cy = pr(x + w / 2, y + d - 4, 43); s.d.ellipse([cx - 2, cy - 2, cx + 2, cy + 2], fill=s.c('gold')); s.px(cx - 1, cy - 1, 'out'); s.px(cx + 1, cy - 1, 'out')
+    # lutrin avec parchemin + pots
+    if not s.ruine:
+        bx(s, x + 6, y + d + 4, 0, 1.5, 1.5, 6, 'wood'); s.poly([(x + 4, y + d + 3, 6), (x + 10, y + d + 3, 6), (x + 10, y + d + 7, 8), (x + 4, y + d + 7, 8)], 'awnW')
+        s.line((x + 5, y + d + 5, 7), (x + 9, y + d + 5, 7), 'woodS')
+    pot_fleurs(s, x + w / 2 - 8, y + d + 2, 'flowW'); pot_fleurs(s, x + w / 2 + 8, y + d + 2, 'blueH')
 
 def forge(s, i0, j0, lv):
     x, y = i0 * T + 6, j0 * T + 6; w, d = 2 * T + 2, 2 * T
@@ -495,10 +658,8 @@ def forge(s, i0, j0, lv):
         bx(s, x, y, 0, w, d, 16, 'wood')
         for z in range(3, 16, 4): s.line((x, y + d, z), (x + w, y + d, z), 'woodS'); s.line((x + w, y, z), (x + w, y + d, z), 'woodD')
         roof_x(s, x - 2, y - 2, 16, w + 4, d + 4, 12, 'thatch', 'wood')
-        chim = None
     elif lv == 2:
         bx(s, x, y, 0, w, d, 18, 'stone')
-        for z in range(4, 18, 5): s.line((x, y + d, z), (x + w, y + d, z), 'stoneS'); s.line((x + w, y, z), (x + w, y + d, z), 'stoneD')
         bx(s, x + 4, y + 4, 18, 7, 7, 20, 'stone')
         roof_x(s, x - 2, y - 2, 18, w + 4, d + 4, 12, 'tile', 'stone')
         bx(s, x + 4, y + 4, 30, 7, 7, 10, 'stone')
@@ -508,72 +669,124 @@ def forge(s, i0, j0, lv):
         bx(s, x + 3, y + 3, 25, 9, 9, 22, 'bro')
         roof_x(s, x - 3, y - 3, 25, w + 6, d + 6, 13, 'bro', 'stone')
         bx(s, x + 3, y + 3, 34, 9, 9, 14, 'bro')
-    # foyer
-    s.poly([(x + 8, y + d, 0), (x + 18, y + d, 0), (x + 18, y + d, 10), (x + 8, y + d, 10)], 'dark')
-    s.poly([(x + 9, y + d, 0), (x + 17, y + d, 0), (x + 17, y + d, 8), (x + 9, y + d, 8)], 'fire')
-    s.poly([(x + 11, y + d, 0), (x + 15, y + d, 0), (x + 15, y + d, 5), (x + 11, y + d, 5)], 'fireH')
-    # enclume
-    bx(s, x + w + 4, y + d - 10, 0, 4, 4, 4, 'stone'); bx(s, x + w + 2, y + d - 11, 4, 8, 6, 3, 'stone')
+    yf = y + d + (2 if lv == 3 else 0)
+    # fenêtre rougeoyante sur le côté
+    for (a, b) in (((x + w + (2 if lv == 3 else 0), y + 6), (x + w + (2 if lv == 3 else 0), y + 11)),):
+        s.poly([(a[0], a[1], 6), (b[0], b[1], 6), (b[0], b[1], 11), (a[0], a[1], 11)], 'dark'); s.poly([(a[0], a[1] + 1, 6), (b[0], b[1] - 1, 6), (b[0], b[1] - 1, 9), (a[0], a[1] + 1, 9)], 'fire')
+    # foyer en arche
+    s.poly([(x + 7, yf, 0), (x + 19, yf, 0), (x + 19, yf, 11), (x + 7, yf, 11)], 'stoneS')
+    s.poly([(x + 8, yf, 0), (x + 18, yf, 0), (x + 18, yf, 10), (x + 8, yf, 10)], 'dark')
+    s.poly([(x + 9, yf, 0), (x + 17, yf, 0), (x + 17, yf, 7), (x + 9, yf, 7)], 'fire')
+    s.poly([(x + 11, yf, 0), (x + 15, yf, 0), (x + 15, yf, 4.5), (x + 11, yf, 4.5)], 'fireH')
+    # enclume sur billot, marteau, tonneau d'eau, râtelier d'armes, caisses
+    if not s.ruine:
+        bx(s, x + w + 4, y + d - 10, 0, 4, 4, 3, 'wood'); bx(s, x + w + 3, y + d - 11, 3, 6, 6, 1.5, 'stoneS'); bx(s, x + w + 2, y + d - 11, 4.5, 9, 5, 2, 'dark')
+        s.line((x + w + 5, y + d - 8, 6.6), (x + w + 9, y + d - 6, 7.5), 'woodH'); s.wpx(x + w + 9, y + d - 6, 8, 'stoneD')
+        tonneau(s, x + w + 6, y + d + 4)
+        bx(s, x - 6, y + d - 12, 0, 1.5, 1.5, 9, 'wood'); bx(s, x - 6, y + d - 2, 0, 1.5, 1.5, 9, 'wood'); s.line((x - 5, y + d - 12, 8), (x - 5, y + d - 1, 8), 'woodH')
+        for k in range(3):
+            Y = y + d - 10 + k * 3.5; s.line((x - 5, Y, 1), (x - 5, Y, 11), 'stoneH'); s.wpx(x - 5, Y, 11.5, 'stoneH'); s.line((x - 6, Y, 3), (x - 4, Y, 3), 'bro')
+        caisse(s, x + 22, y + d + 3); caisse(s, x + 22, y + d + 3, 4, 3)
     zt = {1: 30, 2: 42, 3: 50}[lv]; sx, sy = pr(x + 8, y + 8, zt)
-    for k, (dx, dy, r) in enumerate(((0, 0, 2), (2, -5, 3))):
-        s.d.ellipse([sx + dx - r, sy + dy - r, sx + dx + r, sy + dy + r], fill=s.c('smoke' if k == 0 else 'smokeH'))
+    for k, (dx, dy, r) in enumerate(((0, 0, 2), (2, -5, 3), (5, -11, 3.5))):
+        s.d.ellipse([sx + dx - r, sy + dy - r, sx + dx + r, sy + dy + r], fill=s.c(('smoke', 'smokeH', 'smokeH')[k]))
+    s.d.ellipse([sx - 1, sy + 2, sx + 1, sy + 3], fill=s.c('fireH'))
 
 def stade(s, i0, j0):
     cx, cy = i0 * T + 24, j0 * T + 24
     ell_ring(s, cx, cy, 0, 23, 'trackS'); ell_ring(s, cx, cy, 1, 22, 'track')
-    ell_ring(s, cx, cy, 1, 15, 'line'); ell_ring(s, cx, cy, 1, 14, 'grass'); ell_ring(s, cx, cy, 1, 9, 'grassH') if False else None
+    ell_ring(s, cx, cy, 1, 15, 'line'); ell_ring(s, cx, cy, 1, 14, 'grass')
     for r in (18.5,):
         pts = [pr(cx + r * math.cos(t), cy + r * math.sin(t), 1) for t in [i * 2 * math.pi / 64 for i in range(65)]]
-        s.d.line(pts, fill=s.c('line'))
-    # gradins à l'arrière
-    for k in range(3):
-        bx(s, cx - 24 + k * 3, cy - 26 + k * 3, 0, 6, 46 - 6 * k, 6 + 4 * (2 - k), 'stone') if False else None
-    bx(s, cx - 14, cy - 27, 0, 28, 5, 7, 'marble'); bx(s, cx - 14, cy - 22, 0, 28, 3, 3, 'marble')
-    for k, c in enumerate(('blue', 'red', 'blue')):
-        X, Y = cx - 14 + k * 14, cy - 27
-        s.line((X, Y, 8), (X, Y, 20), 'wood'); s.poly([(X, Y, 20), (X + 6, Y, 18), (X, Y, 16)], c)
+        if not s.ruine: s.D.line(pts, fill=s.c('line'))
+    if not s.ruine:
+        for k in range(4): s.line((cx + 15 + k * 2, cy - .5, 1), (cx + 15 + k * 2, cy + .5, 1), 'line')        # ligne de départ
+        s.line((cx + 15, cy, 1), (cx + 22, cy, 1), 'line')
+        for (dx, dy) in ((-6, 17), (6, 17)):                                                                       # haies
+            X, Y = cx + dx, cy + dy; s.line((X - 2, Y, 1), (X - 2, Y, 4), 'awnW'); s.line((X + 2, Y, 1), (X + 2, Y, 4), 'awnW'); s.line((X - 2, Y, 4), (X + 2, Y, 4), 'red')
+    # gradins en trois rangs à l'arrière
+    for k in range(3): bx(s, cx - 15, cy - 28 + k * 2.5, 0, 30, 2.5, 9 - 3 * k, 'marble')
+    bx(s, cx - 15, cy - 28, 9, 30, 2, 2, 'marble')
+    for k, c in enumerate(('blue', 'red', 'blue', 'red')):
+        X, Y = cx - 15 + k * 10, cy - 28
+        s.line((X, Y, 11), (X, Y, 22), 'wood'); s.poly([(X, Y, 22), (X + 6, Y, 20), (X, Y, 18)], c)
+    # spectateurs (points de couleur sur les gradins)
+    if not s.ruine:
+        rr = random.Random(4)
+        for k in range(3):
+            for t in range(2, 29, 3):
+                if rr.random() < .55: s.wpx(cx - 15 + t + rr.random(), cy - 27 + k * 2.5, 9 - 3 * k + 1.5, rr.choice(('red', 'blue', 'awnW', 'gold', 'skin')))
+    # podium
+    for (dx, h, m) in ((-4, 2, 'stone'), (0, 3.5, 'gold'), (4, 1.5, 'bro')):
+        bx(s, cx + dx - 2, cy - 2, 1, 4, 4, h, m)
 
 def agora(s, i0, j0):
     x, y = i0 * T + 2, j0 * T + 2; w, d = 3 * T - 4, 2 * T - 2
     bx(s, x, y, 0, w, d, 2, 'marble')
     bx(s, x + 2, y + 2, 2, w - 4, 8, 16, 'stone')
+    # portes de boutiques au fond de la stoa
+    for k in range(4):
+        X = x + 6 + k * (w - 12) / 3
+        s.poly([(X - 2, y + 10, 2), (X + 2, y + 10, 2), (X + 2, y + 10, 10), (X - 2, y + 10, 10)], 'dark')
+        s.poly([(X - 2, y + 10, 10), (X + 2, y + 10, 10), (X + 2, y + 10, 12), (X - 2, y + 10, 12)], ('red', 'blue', 'goldH', 'leaf')[k])
     for k in range(7):
         col(s, x + 4 + k * (w - 8) / 6, y + d - 4, 2, 16)
     for k in range(3): col(s, x + w - 4, y + 6 + k * (d - 10) / 2, 2, 16)
     bx(s, x, y, 18, w, d, 2, 'marble')
+    frise(s, x, x + w, y + d, 18.2, 'tileS')
     roof_x(s, x - 1, y - 1, 20, w + 2, d + 2, 9, 'tile', 'marble')
     # étals devant
     for k, (X, c) in enumerate(((x + 6, 'red'), (x + 26, 'blue'))):
         Y = y + d + 5
         bx(s, X, Y, 0, 12, 6, 5, 'wood')
+        if s.ruine: continue
         s.poly([(X - 1, Y - 1, 12), (X + 13, Y - 1, 12), (X + 13, Y + 8, 8), (X - 1, Y + 8, 8)], c)
         for t in range(0, 14, 4): s.line((X - 1 + t, Y + 8, 8), (X - 1 + t, Y - 1, 12), 'awnW')
+        s.line((X + 1, Y, 5), (X + 1, Y, 9), 'wood'); s.line((X + 11, Y, 5), (X + 11, Y, 9), 'wood')
         for t in range(3):
-            px, py = pr(X + 2 + t * 4, Y + 3, 6); s.d.ellipse([px - 1.5, py - 1.5, px + 1.5, py + 1.5], fill=s.c(('fire', 'leafH', 'goldH')[t]))
+            px, py = pr(X + 2 + t * 4, Y + 3, 6); s.D.ellipse([px - 1.5, py - 1.5, px + 1.5, py + 1.5], fill=s.c(('fire', 'leafH', 'goldH')[t])); s.px(px - 1, py - 1, 'awnW')
+    amphore(s, x + w - 2, y + d + 3); amphore(s, x + w + 1, y + d + 1); amphore(s, x + 2, y + d + 13, 0, ('blue', 'blueS', 'blueH'))
+    caisse(s, x + 20, y + d + 12, 0, 3.5)
 
 def colisee(s, i0, j0):
-    cx, cy = i0 * T + 24, j0 * T + 24; R, Hh = 23, 22
+    cx, cy = i0 * T + 24, j0 * T + 24; R = 23
+    Hh = 22 if not s.ruine else max(8, min(22, int(s.ruine(cx, cy))))
+    r0 = s.ruine; s.ruine = None                  # dessiné à la hauteur Hh, les brèches sont ajoutées après
     cylinder(s, cx, cy, 0, R, Hh, 'stone', 'stoneS', 'stoneH')
-    ell_ring(s, cx, cy, Hh, R - 4, 'stoneS'); ell_ring(s, cx, cy, Hh - 12, R - 6, 'sand')
-    # mur intérieur (arrière) visible
-    pts = [pr(cx + (R - 4) * math.cos(t), cy + (R - 4) * math.sin(t), Hh) for t in [math.pi * .75 + i * math.pi / 32 for i in range(33)]]
-    pts += [pr(cx + (R - 6) * math.cos(t), cy + (R - 6) * math.sin(t), Hh - 12) for t in [math.pi * 1.75 - i * math.pi / 32 for i in range(33)]]
-    s.spoly(pts, 'stoneS')
-    ell_ring(s, cx, cy, Hh - 12, R - 7, 'sand'); ell_ring(s, cx, cy, Hh - 12, 9, 'sandS'); ell_ring(s, cx, cy, Hh - 12, 8, 'sand')
-    # arcades sur la façade avant (deux étages)
-    for tier, z0 in enumerate((3, 12)):
+    for z in (11, 21):
+        if z < Hh:
+            pts = [pr(cx + R * math.cos(t), cy + R * math.sin(t), z) for t in [-math.pi / 4 + i * math.pi / 32 for i in range(33)]]; s.D.line(pts, fill=s.c('stoneH'))
+    # gradins intérieurs : anneaux concentriques qui descendent vers l'arène
+    ell_ring(s, cx, cy, Hh, R - 1, 'stoneH')
+    for k in range(6):
+        ell_ring(s, cx, cy, Hh - 1.6 * k, R - 3 - 1.6 * k, ('stone', 'stoneS')[k % 2])
+    za = Hh - 10
+    ell_ring(s, cx, cy, za, R - 13, 'stoneD'); ell_ring(s, cx, cy, za, R - 14, 'sand'); ell_ring(s, cx, cy, za, 6, 'sandS'); ell_ring(s, cx, cy, za, 5, 'sand')
+    # rebord avant redessiné par-dessus les gradins
+    pts = [pr(cx + R * math.cos(t), cy + R * math.sin(t), Hh) for t in [-math.pi / 4 + i * math.pi / 32 for i in range(33)]]
+    pts += [pr(cx + (R - 3) * math.cos(t), cy + (R - 3) * math.sin(t), Hh) for t in [math.pi * .75 - i * math.pi / 32 for i in range(33)]]
+    s.spoly(pts, 'stoneH')
+    # arcades sur deux étages
+    for tier, z0 in enumerate((2, 12)):
+        if z0 + 7 > Hh: continue
         for k in range(14):
             t = -math.pi / 4 + .25 + k * (math.pi - .5) / 13
-            X, Y = cx + R * math.cos(t), cy + R * math.sin(t)
-            sx, sy = pr(X, Y, z0)
-            s.d.rectangle([sx - 1, sy - 6, sx + 1, sy], fill=s.c('dark'))
-            s.px(sx, sy - 7, 'dark')
-    # brèche en ruine à droite
-    for (dx, dz) in ((0, 0), (2, -3), (4, -6)):
-        t = -math.pi / 4 - .1 + dx * .08
+            X, Y = cx + R * math.cos(t), cy + R * math.sin(t); sx, sy = pr(X, Y, z0); sx, sy = round(sx), round(sy)
+            s.D.rectangle([sx - 1, sy - 6, sx + 1, sy], fill=s.c('dark')); s.px(sx, sy - 7, 'dark', True)
+            s.px(sx - 2, sy - 7, 'stoneH', True); s.px(sx + 2, sy - 7, 'stoneH', True)
+            if tier == 0: s.px(sx, sy - 1, 'sand', True)
+    s.ruine = r0
+    if s.ruine:                                   # brèches : pans de mur cassés le long du rebord
+        rr = random.Random(7)
+        for t in sorted([i * 2 * math.pi / 22 for i in range(22)], key=lambda t: math.sin(t + math.pi / 4)):
+            X, Y = cx + (R - 1.5) * math.cos(t), cy + (R - 1.5) * math.sin(t); h = rr.choice((0, 0, 2, 4, 6, 9))
+            if h: r1 = s.ruine; s.ruine = None; bx(s, X - 1.5, Y - 1.5, Hh, 3, 3, h, 'stone'); s.ruine = r1
+        s.debris += [(cx + R * math.cos(t), cy + R * math.sin(t), 'stone') for t in (0, .8, 1.6, 2.4)]
+        return
     for k, c in enumerate(('red', 'blue', 'red')):
         t = math.pi * 1.1 + k * .5; X, Y = cx + R * math.cos(t), cy + R * math.sin(t)
         s.line((X, Y, Hh), (X, Y, Hh + 10), 'wood'); s.poly([(X, Y, Hh + 10), (X + 5, Y - 5, Hh + 9), (X, Y, Hh + 7)], c)
+    brasero(s, cx + 15, cy + 20); brasero(s, cx + 22, cy + 12)
 
 
 def d_colonne(s, X, Y):

@@ -4,7 +4,7 @@
 import sys, json, math, random
 sys.argv = sys.argv[:1] + ['/tmp/_iso_inutile']
 import iso
-from iso import C, T, bx, col, cylinder, ell_ring, pr, outline_im, chantier, PLOTS, P, roof_x, roof_y
+from iso import C, T, bx, col, cylinder, ell_ring, pr, outline_im, chantier, PLOTS, P, roof_x, roof_y, amphore, pot_fleurs, brasero, banc, tonneau, caisse
 
 OUT = 'out/bat2'
 import os; os.makedirs(OUT, exist_ok=True)
@@ -18,6 +18,7 @@ def fontaine(s, i0, j0):
     s.poly([(x, y, 0), (x + w, y, 0), (x + w, y + w, 0), (x, y + w, 0)], 'marbleS')
     for k in range(0, int(w), 6):
         s.line((x + k, y, 0), (x + k, y + w, 0), 'marbleD'); s.line((x, y + k, 0), (x + w, y + k, 0), 'marbleD')
+    pot_fleurs(s, x + 3, y + 3, 'flowR'); pot_fleurs(s, x + w - 3, y + 3, 'flowW'); banc(s, x + 2, y + w - 4, 7)
     # bassin
     cylinder(s, cx, cy, 0, 19, 5, 'marble', 'marbleS', 'marbleH')
     ell_ring(s, cx, cy, 5, 16.5, 'eauS'); ell_ring(s, cx, cy, 5, 14, 'eau')
@@ -46,6 +47,7 @@ def fontaine(s, i0, j0):
     d.polygon([(sx + 3, sy - 12), (sx + 8, sy - 15), (sx + 9, sy - 12), (sx + 4, sy - 9)], fill=G)   # corne d'abondance
     d.ellipse([sx + 7, sy - 18, sx + 11, sy - 14], fill=s.c('flowR')); s.px(sx + 9, sy - 17, 'flowY'); s.px(sx + 8, sy - 15, 'leaf')
     s.px(sx - 1, sy - 18, 'goldH'); s.px(sx - 2, sy - 6, 'goldH'); s.px(sx - 6, sy - 19, 'goldH')
+    pot_fleurs(s, x + w - 3, y + w - 3, 'blueH'); pot_fleurs(s, x + 3, y + w - 3, 'flowY') if False else None
 
 
 def animalerie(s, i0, j0):
@@ -73,6 +75,11 @@ def animalerie(s, i0, j0):
     # abreuvoir + foin
     bx(s, x + 6, y + 30, 0, 10, 4, 3, 'wood'); s.poly([(x + 7, y + 31, 3), (x + 15, y + 31, 3), (x + 15, y + 33, 3), (x + 7, y + 33, 3)], 'eau')
     bx(s, x + 26, y + 28, 0, 8, 6, 5, 'thatch'); bx(s, x + 27, y + 29, 5, 6, 4, 3, 'thatch')
+    if not s.ruine:
+        for (dx, dy, c) in ((14, 34, 'awnW'), (19, 37, 'woodH'), (35, 36, 'awnW')):
+            sx, sy = pr(x + dx, y + dy, 0); sx, sy = round(sx), round(sy)
+            s.d.ellipse([sx - 2, sy - 3, sx + 2, sy], fill=s.c(c)); s.px(sx - 2, sy - 4, c); s.px(sx - 3, sy - 4, 'fire'); s.px(sx - 2, sy - 5, 'red')
+    tonneau(s, x + w + 2, y + 18)
     # chouette perchée sur le poteau
     sx, sy = pr(x + w - 1, y + 24, 8); sx, sy = round(sx), round(sy)
     s.d.ellipse([sx - 2, sy - 6, sx + 2, sy], fill=s.c('woodH')); s.px(sx - 1, sy - 4, 'goldH'); s.px(sx + 1, sy - 4, 'goldH')
@@ -96,6 +103,10 @@ def trophees(s, i0, j0):
     d = s.d; G, GH, GS = s.c('gold'), s.c('goldH'), s.c('bro')
     d.rectangle([sx - 1, sy - 4, sx + 1, sy], fill=GS); d.polygon([(sx - 5, sy - 12), (sx + 5, sy - 12), (sx + 3, sy - 5), (sx - 3, sy - 5)], fill=G)   # coupe au sommet
     d.rectangle([sx - 3, sy - 12, sx - 2, sy - 7], fill=GH); s.px(sx - 6, sy - 11, 'gold'); s.px(sx + 6, sy - 11, 'bro')
+    for k, cyy in enumerate((y + 12, y + 24)):                    # boucliers accrochés au mur latéral
+        if s.ruine: break
+        sx, sy = pr(x + w - 6, cyy, 13); s.d.ellipse([sx - 3, sy - 3, sx + 3, sy + 3], fill=s.c(('bro', 'red')[k])); s.d.ellipse([sx - 1, sy - 1, sx + 1, sy + 1], fill=s.c('goldH'))
+    brasero(s, x - 2, y + w + 1); brasero(s, x + w + 1, y + w - 6)
     for X, c in ((x + 8, 'red'), (x + w - 14, 'blue')):           # bannières
         s.poly([(X, y + w - 3, 14), (X + 5, y + w - 3, 14), (X + 5, y + w - 3, 6), (X + 2.5, y + w - 3, 8), (X, y + w - 3, 6)], c)
         s.wpx(X + 2.5, y + w - 3, 12, 'gold')

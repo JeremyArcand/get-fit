@@ -155,12 +155,12 @@ def ruine3d(s, x, y, w, d, graine, mat='marble'):
     # herbes folles
     for _ in range(10):
         X, Y = x + random.random() * w, y + random.random() * d; sx, sy = pr(X, Y, 3); s.d.line([(sx, sy), (sx, sy - 3)], fill=s.c('leaf'))
+import ruines as R
 ruines = {}
 cibles = {k: (v[0], v[1], v[2], v[3]) for k, v in iso.BATS.items()}
 for k, (i0, j0) in zip(('fontaine', 'animalerie', 'trophees'), iso.PLOTS): cibles[k] = (i0, j0, 3, 3)
-for n, (k, (i0, j0, ni, nj)) in enumerate(cibles.items()):
-    s = C(); ruine3d(s, i0 * T + 3, j0 * T + 3, ni * T - 6, nj * T - 6, 30 + n * 7, 'marble')
-    outline_im(s.im); b = s.im.getbbox(); im = s.im.crop(b); im.save(f'{OUT}/ruine_{k}.png')
+for k, (i0, j0, ni, nj) in cibles.items():
+    im = R.ruine(k); b = im.getbbox(); im = im.crop(b); im.save(f'{OUT}/ruine_{k}.png')
     ruines[k] = [b[0] - ox, b[1] - oy, im.width, im.height, round((i0 + ni / 2) * T + (j0 + nj / 2) * T)]
 j = json.load(open(f'{OUT}/village.json')); j['ruines'] = ruines; json.dump(j, open(f'{OUT}/village.json', 'w'), separators=(',', ':'))
 print('ruines ok', ox, oy)
