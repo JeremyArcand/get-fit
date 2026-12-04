@@ -492,7 +492,22 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .modesIle button+button{border-left:1px solid #ffffff55}.modesIle button[aria-disabled]{opacity:.45}
 .modesIle button.on{opacity:1;background:#c8612e}.modesIle button.heroique.on{background:#b8860b}.modesIle button.corrompu.on{background:#6b2d8a}
 .adv.enc .modesIle{display:none}
-.btn.atk.heroique{background:#b8860b}.btn.atk.corrompu{background:#6b2d8a}
+.btn.atk.heroique{background:#b8860b}
+.arene{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.arene .cat{display:flex;flex-direction:column;gap:6px;padding:8px;border:2px solid var(--ligne,#e4d6c0);border-radius:10px;background:#fffaf1}
+.arene .cat.ferme{opacity:.55}.arene .cat.fini{background:#f3f8ea;border-color:#9cc27a}
+.arene .vig{width:58px;height:58px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:8px;background:radial-gradient(circle at 50% 70%,#e8cc9c,#c4a26c)}
+.arene .vig i{display:block;background-repeat:no-repeat;background-position:0 0;image-rendering:pixelated;transform-origin:center}
+.arene .vig b{font:800 24px Cinzel,serif;color:#7a5a3a}
+.arene .haut{display:flex;align-items:center;gap:10px}.arene .bas{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.arene .inf{flex:1;min-width:0}.arene .inf>b{font:800 14px Cinzel,serif}
+.arene .tiers{display:flex;gap:4px;margin:4px 0;flex-wrap:wrap}
+.arene .tiers span{font:700 10px Figtree,sans-serif;padding:2px 6px;border-radius:99px;background:#eee3d0;color:#8a7a66}
+.arene .tiers span.cur{background:#c8612e;color:#fff}.arene .tiers span.ok{background:#6a9a3a;color:#fff}
+.arene small{font-size:11px;color:#7a6a56;display:flex;gap:4px;align-items:center}
+.arene .btn{width:auto;flex:none;padding:6px 10px;font-size:12px;line-height:1.2}.arene .btn small{color:#fff;opacity:.9;font-size:10px;justify-content:center}
+.btn.atk.veteran{background:#9a6a2a}.btn.atk.champion{background:#b8282c}
+.fiche .tick{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fff3d6;border:2px solid #e0b040;color:#8a5a10;font:800 13px Figtree,sans-serif}.btn.atk.corrompu{background:#6b2d8a}
 .monde.corrompu .sol,.monde.corrompu .veg,.monde.corrompu .bat{filter:saturate(.55) hue-rotate(235deg) brightness(.72) contrast(1.1)}
 .mondeV{position:absolute;inset:0;overflow:auto;scrollbar-width:none;background:linear-gradient(#5aa9e6,#9fd3f5 40%,#cfe9fb);overscroll-behavior:contain}
 .mondeIn{position:relative;margin:0 auto}
@@ -851,7 +866,7 @@ function plaqueBat(id,c){const e=etatBat(id);if(e==='ruine')return'En ruine · r
 
 /* ===== Village qui se reconstruit : ruines → chantier → bâtiment actif, chemins et villageois ===== */
 const VJ={"chemins":{"bibliotheque":[293,186,85,42],"colisee":[402,223,133,59],"forge":[294,236,62,37],"stade":[402,242,83,50],"agora":[389,242,79,71],"fontaine":[373,61,165,136],"animalerie":[146,165,197,92],"trophees":[182,252,207,79],"terrain3":[405,282,113,68]},"routes":{"temple":[[422,197,496],[406,206,512],[390,216,528],[406,225,544],[390,235,560]],"bibliotheque":[[310,206,512],[326,216,528],[342,206,512],[358,216,528],[374,225,544],[390,235,560]],"colisee":[[518,235,560],[502,225,544],[486,235,560],[470,245,576],[454,235,560],[438,225,544],[422,235,560],[406,225,544],[390,235,560]],"forge":[[310,264,608],[326,254,592],[342,245,576],[358,235,560],[374,245,576],[390,235,560]],"stade":[[470,283,640],[454,273,624],[438,264,608],[422,254,592],[406,245,576],[390,235,560]],"agora":[[406,302,672],[422,293,656],[438,283,640],[454,273,624],[438,264,608],[422,254,592],[406,245,576],[390,235,560]],"fontaine":[[438,91,320],[454,81,304],[470,72,288],[486,81,304],[502,91,320],[486,101,336],[502,110,352],[518,120,368],[502,129,384],[486,139,400],[470,149,416],[454,139,400],[438,149,416],[422,158,432],[406,168,448],[390,177,464],[406,187,480],[422,197,496],[406,206,512],[390,216,528],[406,225,544],[390,235,560]],"animalerie":[[166,177,464],[182,187,480],[198,197,496],[214,206,512],[230,197,496],[246,206,512],[262,216,528],[246,225,544],[262,235,560],[278,245,576],[294,235,560],[310,225,544],[326,216,528],[342,206,512],[358,216,528],[374,225,544],[390,235,560]],"trophees":[[198,312,688],[214,302,672],[230,293,656],[246,302,672],[262,312,688],[278,321,704],[294,312,688],[310,302,672],[326,293,656],[342,283,640],[358,273,624],[374,264,608],[390,254,592],[374,245,576],[390,235,560]],"terrain3":[[502,341,736],[486,331,720],[470,321,704],[454,331,720],[438,321,704],[422,312,688],[406,302,672],[422,293,656],[438,283,640],[454,273,624],[438,264,608],[422,254,592],[406,245,576],[390,235,560]],"portail":[[678,235,560],[662,225,544],[646,216,528],[630,206,512],[614,197,496],[598,187,480],[582,177,464],[566,187,480],[550,197,496],[534,206,512],[518,216,528],[502,225,544],[486,235,560],[470,245,576],[454,235,560],[438,225,544],[422,235,560],[406,225,544],[390,235,560]]},"retirer":[["v_olivier_10",182,153]],"grille":["...................................",".............gg.gg.................","...........gg.g.g..g...............","........gg.ggg.ggggggggg...........",".......g.ggg.ggg.g..g.gg.g.........",".......ggg.ggggggg.gggg.ggg........",".....g.ggggppp.g..gggggggggg.......",".....g.ggggpgppp...g.ggg.gg........",".......g...p.g.pgg..ppppppp..g.....","....g.gg...g..gp.gggpgggg.gggg.....",".......g...g..ppggg.p...g.g.ggg....","....gggggggg..p...ggp...ggg.gg.....","....gggggggg.gp...ggp...g...g..g...",".....g......g.p...ggppggg...g..gg..",".....g.gggg.ggpppgggppg.g..g.ggg...","...gg.g.g.ggg..gpgppppggggggggg.g..",".....gg.ggggggggpppggpg...g..g..gg.","..gggg.ggg...pppppppppp...g.ggggg..","..ggg.gggg...ppgpppggpp...gggggg.g.","...ggggg.g...gpgp.pggppgppp...gggg.","..gggggg.gpppgpgpgpggpppp.g...gg...","..gg...pppp.pppgpgpgg...ggg...g.gg.","..gg...g.g..g.g...pgg.......gggggg.","..gg...gg.gg.gg...p.g.......g...g..","...ggggg.ggg.gg...pgggg.....g...g..","...g.ggg....gggppppgg.......g.g....","....ggg..g.ggggpgg.....gggggggg....","....g..ggggg...pg.ggg.g.g..ggg.....","......g.gggg...gggg...ggg.g.g......","......gg.g.g...gg.ggggg..g.........",".......ggg.gggggg.g..gg............","..........gg.ggg.ggggg.............","............gg.gg.g.g..............","...................................","..................................."],"portes":{"temple":[16,14],"bibliotheque":[13,18],"colisee":[21,13],"forge":[16,21],"stade":[22,17],"agora":[21,20],"fontaine":[11,8],"animalerie":[7,21],"trophees":[15,27],"terrain3":[26,19],"portail":[26,8]},"org":[390,-101],"ruines":{"temple":[408,136,97,76,464],"bibliotheque":[226,138,105,80,480],"colisee":[514,187,103,68,544],"forge":[231,245,96,70,640],"stade":[453,268,103,68,672],"agora":[354,290,86,66,720],"fontaine":[340,55,98,55,304],"animalerie":[65,136,101,61,448],"trophees":[100,264,100,69,672]}};
-const RECON={forge:[120,.5,"améliorer ton équipement"],colisee:[150,1,'les défis de la semaine'],stade:[150,1,"plus d'énergie maximale"],agora:[250,2,'le marché de décorations'],bibliotheque:[300,2,'les talents'],animalerie:[400,3,'les compagnons et leurs œufs'],trophees:[500,3,'les trophées et le bestiaire'],fontaine:[600,4,'les invocations de héros et les expéditions']};
+const RECON={forge:[120,.5,"améliorer ton équipement"],colisee:[150,1,"l'arène des gladiateurs et les défis de la semaine"],stade:[150,1,"plus d'énergie maximale"],agora:[250,2,'le marché de décorations'],bibliotheque:[300,2,'les talents'],animalerie:[400,3,'les compagnons et leurs œufs'],trophees:[500,3,'les trophées et le bestiaire'],fontaine:[600,4,'les invocations de héros et les expéditions']};
 const VILLAGEOIS=[['ouvrier','Ouvrier',['On rebâtit tout, pierre par pierre !','Une colonne de plus et on y est.']],['boulanger','Boulanger',['Du pain frais pour les héros !','Une séance, puis une miche : la recette du succès.']],['marchande','Marchande',['Des olives, des figues, du miel !','Tu as vu ce que vend la boutique aujourd\'hui ?']],['forgeron','Forgeron',['Le fer se bat quand il est chaud… comme toi !','Ta musculation fait monter ma Forge.']],['pretresse','Prêtresse',['Le Temple veille sur ton sommeil.','Une bonne nuit vaut mille offrandes.']],['garde','Garde',['Halte ! Ah, c\'est toi, héros.','Les monstres n\'ont qu\'à bien se tenir.']],['berger','Berger',['Mes moutons marchent plus que toi aujourd\'hui ?','Chaque pas compte, crois-moi.']],['pecheur','Pêcheur',['Ça mord pas… mais toi tu cours bien !','L\'étang est calme ce matin.']],['philosophe','Philosophe',['Un esprit sain dans un corps sain.','Connais-toi toi-même… et ta fréquence cardiaque.']],['enfant','Enfant',['Quand je serai grand, je serai un héros comme toi !','Tu m\'apprends à courir aussi vite ?']]];
 const bati=()=>{S.bati??={temple:1};return S.bati};
 function etatBat(id){if(id==='temple'||!RECON[id])return'actif';const b=bati()[id];if(b===1)return'actif';if(b?.fin){if(Date.now()>=b.fin){bati()[id]=1;S.batiFini=id;save();return'actif'}return'chantier'}return'ruine'}
@@ -885,7 +900,7 @@ let MW=VJ,RG=null,RGS={},ILE='arcadie',EI=null,ENC=false;VJ.etang=[400,377.6,30.
 ['arcadie','parnasse'].forEach(k=>fetch(`assets/regions/${k}.json`).then(r=>r.json()).then(j=>{RGS[k]=j;if(k===ILE)RG=j;if(onglet()==='carte')render()}).catch(()=>{}));
 const choisirIle=k=>{ILE=k;RG=RGS[k]};
 fetch('assets/regions/ennemis.json').then(r=>r.json()).then(j=>{EI=j;if(onglet()==='carte')render()}).catch(()=>{});
-let DCDS={},DCD=null;fetch('assets/regions/combat_decors.json').then(r=>r.json()).then(j=>DCDS.arcadie=j).catch(()=>{});fetch('assets/regions/combat_parnasse.json').then(r=>r.json()).then(j=>DCDS.parnasse=j).catch(()=>{});
+let DCDS={},DCD=null,LIEU_C=null;fetch('assets/regions/combat_colisee.json').then(r=>r.json()).then(j=>DCDS.colisee=j).catch(()=>{});fetch('assets/regions/combat_decors.json').then(r=>r.json()).then(j=>DCDS.arcadie=j).catch(()=>{});fetch('assets/regions/combat_parnasse.json').then(r=>r.json()).then(j=>DCDS.parnasse=j).catch(()=>{});
 let DCB=null;fetch('assets/regions/deco_combat.json').then(r=>r.json()).then(j=>DCB=j).catch(()=>{});
 let EISO={};fetch('assets/regions/iso_ennemis.json').then(r=>r.json()).then(j=>{EISO=j;if(onglet()==='carte')render()}).catch(()=>{});
 const tEcran=(i,j)=>[MW.org[0]+(i-j)*16,MW.org[1]+(i+j+1)*9.6,(i+j)*16+16];
@@ -1204,8 +1219,16 @@ function contenuBat(id){const c=compute(),last=S.days.slice(-14),dr=c.today.rhrA
   +`<h3 class="rub">${ic('colonne')}Marché<small>décorations</small></h3><div class="lig t12">Embellis ton île.${or}</div>`+DECO.map(d=>`<div class="tal row"><img class="px" src="assets/deco/${d[0]}.png" alt="" height="40"><div style="flex:1"><b>${esc(d[1])}</b></div>${S.deco.includes(d[0])?`<span class="pill">${ic('check')}Sur l'île</span>`:btn(`data-deco="${d[0]}"`,`${ic('or')}${nb(d[2])}`,S.gold>=d[2])}</div>`).join(''),
  temple:()=>`<div class="card"><div class="row sp"><h3>Temple</h3><span class="pill">${ic('lune')}${c.today.etat}</span></div><div class="mute">Récupération · score de sommeil, 14 dernières nuits</div><div class="sleep">${last.map(d=>`<i style="height:${d.sleep*.46}px;background:${d.sleep>=80?'#5aa84a':d.sleep<60?'#ce3c34':'#e8b838'}" title="Score ${d.sleep}"></i>`).join('')}</div>
   <div class="tal lig">${ic(c.today.etat==='Reposé'?'xp':c.today.etat==='Fatigué'?'energie':'info',1)}<span>${c.today.etat==='Reposé'?'Bien dormi : l\'XP des séances d\'aujourd\'hui compte ×1,25.':c.today.etat==='Fatigué'?'Nuit difficile : −10 énergie aujourd\'hui. Une bonne nuit efface tout.':'Nuit correcte : aucun effet aujourd\'hui. 80 ou plus au score de sommeil donne Reposé.'}</span></div></div>`,
- colisee:()=>{const D=defisSemaine(c),reste=8-(c.n-semI(c)*7);
-  return`<div class="row sp"><h3>Colisée</h3><span class="pill">${ic('trophee')}${D.filter(x=>x.fait).length}/3</span></div><div class="lig t12">${ic('sablier')}Défis mesurés avec ta montre. Nouveaux défis dans ${reste} jour${reste>1?'s':''}.</div>`
+ colisee:()=>{const D=defisSemaine(c),reste=8-(c.n-semI(c)*7),tk=tickets(c);
+  return`<div class="row sp"><h3>Arène des gladiateurs</h3><span class="tick">${ic('haltere')}${createur()?'∞':tk} ticket${tk>1?'s':''}</span></div>
+  <div class="lig t12">${ic('haltere')}Chaque séance de gym te donne 1 ticket. Bats les 3 défis d'un monstre pour gagner son objet unique.</div>
+  <div class="arene">${ARENE.map(([m,sl,objet])=>{const ok=catOuverte(m),w=arene().w[m]||[],t=tierSuiv(m),fini=!t,iso=EISO[`${m}_${t?.[0]||'champion'}`];
+   return`<div class="cat${ok?'':' ferme'}${fini?' fini':''}"><div class="haut"><div class="vig">${ok&&iso?(k=>`<i style="background-image:url(assets/regions/iso_${m}_${t?.[0]||'champion'}.png);width:${iso.w*k}px;height:${iso.h*k}px;background-size:${iso.w*2*k}px ${iso.h*k}px"></i>`)(Math.min(1,50/iso.h,54/iso.w)):`<b>${ok?NOM_E[m].replace(/^(Une?|Les?|La|L') ?/,'')[0].toUpperCase():'?'}</b>`}</div>
+    <div class="inf"><b>${ok?NOM_E[m].replace(/^(Une?|Les?|La|L') ?/,'').replace(/^./,x=>x.toUpperCase()):'????'}</b>
+    <div class="tiers">${TIERS.map(([v,nom])=>`<span class="${w.includes(v)?'ok':t?.[0]===v?'cur':''}">${w.includes(v)?'✓ ':''}${nom}</span>`).join('')}</div>
+    </div></div><div class="bas"><small>${fini?`${ic('check')}${objet} gagné !`:`${ic('coffre')}${objet}`}</small>
+    ${ok&&t?`<button class="btn atk ${t[0]}" data-arene="${m}" ${tk>0&&c.energy>=20||createur()?'':'disabled'}>${t[1]} · 1 ticket · 20 ⚡</button>`:!ok?'<small>Rencontre-le dans la campagne</small>':''}</div></div>`}).join('')}</div>
+  <div class="row sp" style="margin-top:14px"><h3>Défis de la semaine</h3><span class="pill">${ic('trophee')}${D.filter(x=>x.fait).length}/3</span></div><div class="lig t12">${ic('sablier')}Défis mesurés avec ta montre. Nouveaux défis dans ${reste} jour${reste>1?'s':''}.</div>`
   +D.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px;display:flex;gap:6px;align-items:center">${ic('parchemin')}${x.t}</b><span class="t12">${nb(x.v)}/${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:4px"><span class="lig" style="margin:0">${ic('or')}<b>+${x.or}</b></span>${x.pris?`<span class="pill">${ic('check')}Réclamé</span>`:btn(`data-defi="${x.id}"`,`${ic('trophee')}Réclamer`,x.fait)}</div></div>`).join('')
   +`<div class="tal lig">${ic('coffre',1)}<span>Les 3 défis réclamés : un objet et 2 drachmes en prime.</span></div>`},
  fontaine:()=>vFontaine(c),
@@ -1351,6 +1374,17 @@ function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.rou
  return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:Math.ceil(L)+(boss?1:0)}}
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
+/* ===== Arène du Colisée : 1 ticket par séance de gym ; chaque monstre a 3 défis (vétéran, corrompu, champion) ; finir les 3 donne un objet unique ===== */
+const ARENE=[['harpie','cape','Cape aux plumes de harpie'],['satyre','casque','Couronne du satyre'],['sanglier','armure','Cuirasse du sanglier'],['lion','bouclier','Bouclier du lion de Némée'],
+ ['cyclope','arme','Massue du cyclope'],['talos','amulette','Cœur de bronze de Talos'],['minotaure','arme','Hache du Minotaure'],['meduse','bouclier','Égide de Méduse'],['cerbere','amulette','Collier de Cerbère']];
+const TIERS=[['veteran','Vétéran',1],['corrompu','Corrompu',2],['champion','Champion',3]];
+const arene=()=>S.arene??={debut:Math.max(0,S.days.length-1),used:0,w:{},prix:[]};
+const seancesGym=c=>S.days.slice(arene().debut).reduce((t,d)=>t+d.acts.filter(a=>CAT[a.t]==='force').length,0);
+const tickets=c=>createur()?99:Math.max(0,1+seancesGym(c)-arene().used);
+const premierN=m=>{for(let n=1;n<MONSTRE.length;n++)if(MONSTRE[n]===m)return n;return 1};
+const catOuverte=m=>createur()||m==='harpie'||MONSTRE.some((x,n)=>x===m&&n<=faites());
+const tierSuiv=m=>TIERS.find(([v])=>!(arene().w[m]||[]).includes(v));
+const nArene=m=>{let n=Math.max(premierN(m),Math.min(faites(),MONSTRE.length-1));if(n%10===0)n--;return n};
 const ANC=[0,1,2,3,4,5,6,11,12,13,21,22,23,31,32,33,41,42,43,51,52];
 function migrer10(){if(S.v10)return;S.v10=1;if(S.saga)S.saga=ANC[Math.min(20,S.saga)]||S.saga;(S.quests||[]).forEach(q=>{if(q.n&&q.n<=20)q.n=ANC[q.n]})}
 /* Modes d'une île : Normal, puis Héroïque (monstres vétérans) une fois l'île finie, puis Corrompu (île et monstres corrompus) */
@@ -1556,8 +1590,8 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const cle=`${e.m}_${e.v||'normal'}`,cbm=EISO[cle]?.cb,nom=e.m==='harpie'?'harpie_normal':e.nom,pm=cbm?{images:[2,4,2]}:EI.planches[nom],[fx,fy,fh,fw]=cbm?[...cbm.pieds,cbm.haut,cbm.w]:EI.pieds[nom],src=cbm?`assets/regions/cb_${cle}.png`:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=cbm?[cbm.w,cbm.h]:pm.cadre;
  const K=cbm?2:Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
  const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
- DCD=DCDS[MW.id||'arcadie']||null;const decor=DCD?Object.keys(DCD)[Math.floor(Math.random()*Object.keys(DCD).length)]:null;
- d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${MW.id||'arcadie'}${decor?'_'+decor:''}.png)">
+ const LIEU=LIEU_C||MW.id||'arcadie';DCD=DCDS[LIEU]||null;const decor=DCD?Object.keys(DCD)[Math.floor(Math.random()*Object.keys(DCD).length)]:null;
+ d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${LIEU}${decor?'_'+decor:''}.png)">
   <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cH"></i></div></div><span id="cHt"></span></div>
   <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cM"></i></div></div><span id="cMt"></span></div>
   <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-54}px;top:${HY-122}px"></div>
@@ -1795,6 +1829,12 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='zvPlus')return zoomIle(ZOOMS.find(z=>z>zIle+.01)??3);
  if(b.id==='zvMoins')return zoomIle([...ZOOMS].reverse().find(z=>z<zIle-.01)??.35);
  if(b.dataset.fp){const o=objet(+b.dataset.fp),c=compute();if(!o||S.gold<coutPlus(o)||o.p>=Math.min(10,c.forge))return;S.gold-=coutPlus(o);o.p++;Son.sfx('marteau');compterUp();save();majFiche(b);toast(`${o.n} +${o.p}`);return}
+ if(b.dataset.arene){const c=compute(),m=b.dataset.arene,t=tierSuiv(m);if(!t||!catOuverte(m)||tickets(c)<1&&!createur()||c.energy<20&&!createur())return;
+  b.closest('dialog')?.close();const n=nArene(m),e=SHEETS?.planches[m+'_'+t[0]]?{nom:m+'_'+t[0],m,v:t[0]}:{nom:'harpie',m:'harpie',v:t[0]};
+  arene().used+=createur()?0:1;if(!createur()&&S.en)S.en.v-=20;save();LIEU_C='colisee';Son.sfx('portail');
+  combatPage(e,n,win=>{if(!win){save();return'La foule hue… Reviens après ta prochaine séance de gym.'}const A=arene(),z=zoneDe(n),gold=Math.round(z.lvl*40*t[2]*(.9+Math.random()*.2)),dr=t[2];S.gold+=gold;S.dr=(S.dr||0)+dr;(A.w[m]??=[]).push(t[0]);let txt=`+${gold} or · +${dr} drachme${dr>1?'s':''}`;
+   if(!tierSuiv(m)&&!A.prix.includes(m)){A.prix.push(m);const[,sl,nomO]=ARENE.find(x=>x[0]===m),mods=Object.keys(MOD[sl]),o={id:++S.seq,s:sl,m:mods[Math.min(mods.length-1,ARENE.findIndex(x=>x[0]===m)%mods.length)],n:nomO,r:3,p:0,u:1};S.inv.push(o);setTimeout(()=>Son.sfx('butin',3),1200);txt+=` · <b>${nomO}</b> (objet unique) !`}
+   save();return txt},()=>{LIEU_C=null;render()});return}
  if(b.dataset.defi){const c=compute(),x=defisSemaine(c).find(x=>x.id===b.dataset.defi);if(!x||!x.fait||x.pris)return;const k=semI(c);if(S.defis?.k!==k)S.defis={k,pris:[]};S.defis.pris.push(x.id);Son.sfx('defi');S.gold+=x.or;let m=`Défi réussi : +${x.or} or`;
   if(S.defis.pris.length===3){const o=tirerObjet(c,'du Colisée');S.dr=(S.dr||0)+2;m+=` · ${o.n} (${RAR[o.r][0]}) · +2 drachmes`}save();majFiche(b);toast(m);return}
  if(b.dataset.tal){const c=compute(),id=b.dataset.tal;if(id==='reset'){S.tal={};save();majFiche(b);toast('Talents réinitialisés');return}
