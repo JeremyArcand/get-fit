@@ -878,7 +878,7 @@ let EISO={};fetch('assets/regions/iso_ennemis.json').then(r=>r.json()).then(j=>{
 const tEcran=(i,j)=>[MW.org[0]+(i-j)*16,MW.org[1]+(i+j+1)*9.6,(i+j)*16+16];
 const marchable=(i,j)=>{const r=MW.grille[j];return!!r&&r[i]!==undefined&&r[i]!=='.'};
 function posH(){if(MW!==VJ){let p=MW.pos;if(!p||!marchable(p[0],p[1]))p=MW.entree.porte;return p}let p=S.posH;if(!p||!marchable(p[0],p[1]))p=[18,18];return p}
-function chercherChemin(a,b){const K=(i,j)=>j*64+i,G=MW.grille,cout=(i,j)=>G[j][i]==='p'?1:1.6,h=(i,j)=>Math.hypot(i-b[0],j-b[1]);
+function chercherChemin(a,b){const K=(i,j)=>j*64+i,G=MW.grille,cout=(i,j)=>G[j][i]==='p'?1:MW===VJ?1.6:8,h=(i,j)=>Math.hypot(i-b[0],j-b[1]);
  const ouv=[[h(...a),0,a[0],a[1]]],g=new Map([[K(...a),0]]),prev=new Map(),ferme=new Set();
  while(ouv.length){let m=0;for(let k=1;k<ouv.length;k++)if(ouv[k][0]<ouv[m][0])m=k;const[,gc,i,j]=ouv.splice(m,1)[0],k0=K(i,j);if(ferme.has(k0))continue;ferme.add(k0);
   if(i===b[0]&&j===b[1]){const L=[[i,j]];let k=k0;while(prev.has(k)){k=prev.get(k);L.unshift([k%64,Math.floor(k/64)])}return L}
@@ -931,7 +931,7 @@ function urlMarche(eq){const c=Poupee.planche('face',eq);if(!c)return'';if(march
   const lev=f===1?0:24,sol=24-lev;g.drawImage(c,sol,Y0,24,H-Y0,X+sol,Y0,24,H-Y0);g.drawImage(c,lev,Y0,24,H-Y0,X+lev,Y0-4,24,H-Y0)}
  const u=o.toDataURL();if(marcheFace.size>20)marcheFace.clear();marcheFace.set(c,u);return u}
 function solVersTuile(cx,cy){const sol=document.querySelector('#monde .sol');if(!sol)return null;const r=sol.getBoundingClientRect(),mx=(cx-r.left)/zIle,my=(cy-r.top)/zIle,u=(mx-MW.org[0])/16,v=(my-MW.org[1])/9.6-1;return[Math.round((u+v)/2),Math.round((v-u)/2)]}
-document.addEventListener('click',ev=>{if(busy||sansClic||ENC||ev.target.closest('button,.zoomer,.etiq,.pig,.ficheN,.duelBar'))return;const m=ev.target.closest('#monde');if(!m||m.closest('.pan')?.dataset.glisse)return;const t=solVersTuile(ev.clientX,ev.clientY);if(t&&plusProche(...t)){Son.sfx('pas');allerVers(t,{marque:1,joueur:1})}});
+document.addEventListener('click',ev=>{if(busy||sansClic||ENC||MW!==VJ||ev.target.closest('button,.zoomer,.etiq,.pig,.ficheN,.duelBar'))return;const m=ev.target.closest('#monde');if(!m||m.closest('.pan')?.dataset.glisse)return;const t=solVersTuile(ev.clientX,ev.clientY);if(t&&plusProche(...t)){Son.sfx('pas');allerVers(t,{marque:1,joueur:1})}});
 /* ---- la vie de l'île : oiseaux, pigeons de la place, papillons, vent, reflets ---- */
 const monde2sol=(X,Y)=>[MW.org[0]+X-Y,MW.org[1]+(X+Y)*.6],profY=y=>Math.max(1,Math.round((y-MW.org[1])/.6));
 const herosEcran=()=>HM?.el?.isConnected&&HM.xy?HM.xy:tEcran(...posH());
@@ -1333,18 +1333,23 @@ const VMULT={normal:1,veteran:1.3,corrompu:1.7,champion:2.2,shiny:1.5};
 const forceDe=x=>Math.round(x.pv/4+x.atk*2+x.def*2);
 function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos();return{pv:Math.round((100+10*c.hero+t.pv+b.pv)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*c.hero+t.atk+b.atk)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),def:5+c.hero+t.def+b.def,esq:10+b.esq}}
 /* esquive : 10 % de base ; pourra monter plus tard avec des points de talent ou d'entraînement */
-function statsMonstre(n,e){const z=zoneDe(n),L=z.lvl+SAGA.nodes.filter(o=>o.n<n&&zoneDe(o.n).id===z.id).length,boss=SAGA.nodes[n-1].boss||donjon(n),
- m=(VMULT[e?.v]??1)*(boss?1.4:1)*(e?.m==='mimic'?1.3:1),pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);
- return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:L+(boss?2:1)}}
+function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.round((1+.32*(n-1)+(boss?1:0))*10)/10,
+ m=(boss?1.25:VMULT[e?.v]??1)*(e?.m==='mimic'?1.3:1),pv=Math.round((60+22*L)*m),atk=Math.round((8+2.2*L)*m),def=Math.round((3+L)*m);
+ return{L,boss,pv,atk,def,force:forceDe({pv,atk,def}),conseil:Math.ceil(L)+(boss?1:0)}}
 const proba=(c,z)=>Math.max(.1,Math.min(.95,.5+(c.hero-z.lvl)*.08+bonusEq()+.02*tal('heracles')));
 const faites=()=>S.saga||0;
+/* chance de victoire estimée : petite simulation du combat automatique (mêmes règles que l'écran de combat) */
+function chanceVs(c,n,e){const H=statsHeros(c),M=statsMonstre(n,e||ennemiDe(n,false)),cp=(a,d,m)=>Math.max(1,Math.round((a*(.85+Math.random()*.3)-d*.5)*m*(Math.random()<.1?1.5:1)));let w=0;const N=300;
+ for(let r=0;r<N;r++){let hp=H.pv,mp=M.pv,j=0,t=0;for(;;){t++;if(j>=100){mp-=Math.max(1,Math.round(H.atk*2.5-M.def*.3));j=0}else{mp-=cp(H.atk,M.def,1);j=Math.min(100,j+14)}
+  if(mp<=0){w++;break}if(Math.random()*100<H.esq)j=Math.min(100,j+12);else{hp-=cp(M.atk,H.def,t%3?1:1.6);j=Math.min(100,j+20)}if(hp<=0||t>200)break}}
+ return Math.max(.01,Math.min(.99,w/N))}
 const jouable=(c,n)=>createur()||n<=faites()+1&&zoneDe(n).req(c);
 const etatEtape=(c,n)=>n<=faites()?'fait':!createur()&&!zoneDe(n).req(c)?'verrou':n===faites()+1?'actuelle':'libre';
 const derniere=n=>{const z=zoneDe(n).id;return!SAGA.nodes.some(o=>o.n>n&&zoneDe(o.n).id===z)};
 const donjon=n=>!!CHEF[zoneDe(n).id]&&derniere(n);
 const passages=n=>S.quests.filter(q=>q.n===n&&q.win&&!q.mimic).length;
 function ennemiDe(n,shiny){const h={nom:'harpie',m:'harpie',v:''};const fx=createur()&&S.cr?.ennemi;if(fx&&fx!=='harpie'&&SHEETS?.planches[fx]){const[m,v]=fx.split('_');return{nom:fx,m,v:v==='ouvert'?'':v||''}}if(fx==='harpie')return h;if(n===1||!SHEETS)return h;
- const d=donjon(n),m=d?CHEF[zoneDe(n).id]:MONSTRE[n],p=passages(n),v=shiny?'shiny':d?'champion':p>=2?'corrompu':p===1?'veteran':'normal';
+ const d=donjon(n),m=d?CHEF[zoneDe(n).id]:MONSTRE[n],v=shiny?'shiny':d?'champion':'normal';
  return SHEETS.planches[m+'_'+v]?{nom:m+'_'+v,m,v}:h}
 const titreE=e=>NOM_E[e.m]+(VERS_E[e.v]?` ${VERS_E[e.v]}`:'');
 // Coffres : 1 étape sur 12 en cache un, tiré chaque semaine ; c'est un mimic.
@@ -1424,7 +1429,7 @@ function vRegion(c){const R=MW,cur=faites()+1;ILE_W=R.ile[0]+300;ILE_H=R.ile[1]+
  <div class="ileTitre"><b>${zoneDe(R.spots[R.spots.length-1].n).nom}</b><span>Touche un monstre pour l'affronter</span></div>`}
 const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut*.5:planche(e,boss).p[2]*(boss?.7:.5)};
 function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Retour à la carte des îles"><img src="assets/regions/vig_${RG?.id||'arcadie'}.png" alt="" style="width:56px;height:53px"><span>Îles</span></button>`}
-function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),e=ennemiDe(n,false),z=zoneDe(n),et=etatEtape(c,n),ok=jouable(c,n),p=Math.round(proba(c,z)*100),inconnu=n>faites()+1&&!createur();
+function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),e=ennemiDe(n,false),z=zoneDe(n),et=etatEtape(c,n),ok=jouable(c,n),p=Math.round(chanceVs(c,n,e)*100),inconnu=n>faites()+1&&!createur();
  document.querySelector('.ficheN')?.remove();const d=document.createElement('div');d.className='ficheN';
  const btn=et==='verrou'?`<button class="btn" disabled>Verrouillé · ${z.txt||''}</button>`:!ok?`<button class="btn" disabled>Bats d'abord le niveau ${faites()+1}</button>`:c.energy<20&&!createur()?`<button class="btn" disabled>Énergie insuffisante (20 ⚡)</button>`:`<button class="btn atk" data-q="${n}">${et==='fait'?'Rejouer':'Combattre'} · 20 ⚡</button>`;
  d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${faites()+1}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom} · chances ≈ ${p} %</small>${btn}`;
@@ -1508,9 +1513,9 @@ function vMonde(c){const W2=Math.min(innerWidth,520),pas=190,H2=ILES.length*pas+
  </div></div><div class="ileTitre"><b>Carte des îles</b><span>Touche une île pour y entrer</span></div>`}
 /* ===== Combat : le héros rejoint le monstre, puis l'écran de combat s'ouvre (face à face) ===== */
 async function combatIle(e,n,fin){const sp=MW.spots.find(s=>s.n===n),el=$('herosV');if(!sp||!el)return;document.querySelector('.ficheN')?.remove();ENC=true;$('adv').classList.add('enc');
- await new Promise(ok=>{if(!allerVers(sp.h,{joueur:1,puis:ok}))setTimeout(ok,0)});
  const sw=document.createElement('div');sw.className='swoosh';document.body.append(sw);Son.sfx('portail');await new Promise(r=>setTimeout(r,420));
- combatPage(e,n,fin,()=>{ENC=false;$('adv').classList.remove('enc');MW.pos=sp.h;mapSel=null;render()});setTimeout(()=>sw.remove(),700)}
+ combatPage(e,n,fin,()=>{ENC=false;$('adv').classList.remove('enc');mapSel=null;const R0=MW,d=R0.spots.filter(s=>s.n<=faites()).pop();render();
+  if(d&&MW===R0)setTimeout(()=>{if(!allerVers(d.h,{vit:VIT_JOUEUR,puis:()=>{R0.pos=d.h}}))R0.pos=d.h},350)});setTimeout(()=>sw.remove(),700)}
 /* décor de combat tiré au hasard : rochers, torches, ossements, colonnes, fleurs, nuages… */
 function semerDeco(sc,kind){const R=Math.random,out=[];
  // flammes animées des torches et des vasques du décor
@@ -1555,9 +1560,8 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();let t;
   if(win){Son.sfx('victoire');mEl.classList.add('meurt');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
    if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
-  else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}
-   if(MW!==VJ){const prev=MW.spots.find(s=>s.n===n-1);MW.pos=prev?prev.h:MW.entree.porte}}
-  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('#cOk').onclick=()=>{if(win&&sp)MW.pos=sp.h;fermer();if(!win&&MW!==VJ)setTimeout(()=>{const prev=MW.spots.find(s=>s.n===n-1);MW.pos=prev?prev.h:MW.entree.porte;render()},400)}};
+  else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
+  $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('#cOk').onclick=()=>fermer()};
  (async()=>{await T(1300);txt('Le combat commence !');
   while(!fini&&d.isConnected){tour++;const charge=tour%3===0;
    // le héros attaque (ou déclenche son coup spécial)
@@ -1801,7 +1805,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.ilemonde){const k=b.dataset.ilemonde,c=compute(),e=etatIle(c,k);if(k==='village'){S.tabA='village';save();Son.sfx('portail');return render()}
   if(e==='verrou'){const z=ZONES.find(z=>z.id===k);return toast(`${z.nom} : il faut ${z.txt}`)}
   if(e==='bientot')return toast('Bientôt !');if(busy)return;b.classList.add('entre');nuee(()=>{if(RGS[k]){choisirIle(k);vueCarte='ile'}else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()});return}
- if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;const n=+b.dataset.mob,sp=MW.spots?.find(s=>s.n===n);document.querySelector('.ficheN')?.remove();if(!sp||!allerVers(sp.h,{joueur:1,puis:()=>ficheNiveau(n)}))ficheNiveau(n);return}
+ if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;const n=+b.dataset.mob;document.querySelector('.ficheN')?.remove();ficheNiveau(n);return}
  if(b.dataset.fermefiche!==undefined){document.querySelector('.ficheN')?.remove();return}
  if(b.dataset.portile){if(b.closest('.pan')?.dataset.glisse)return;const k=b.dataset.portile;allerVers(MW[k].porte,{joueur:1,puis:()=>{if(k==='entree'){if(MW.id==='arcadie'){S.tabA='village';save();Son.sfx('portail');render()}else nuee(()=>{vueCarte='monde';render()})}else{if(faites()<MW.spots[MW.spots.length-1].n)return toast('Bats tous les monstres de l\'île pour ouvrir ce portail');const i=ILES.findIndex(x=>x[0]===MW.id),nx=ILES[i+1]?.[0];nuee(()=>{if(nx&&RGS[nx]&&etatIle(compute(),nx)!=='verrou'){choisirIle(nx);vueCarte='ile'}else vueCarte='monde';render()})}}});return}
  if(b.dataset.carteov!==undefined)return ouvrirCarte();
