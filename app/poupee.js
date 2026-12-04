@@ -30,6 +30,10 @@ const Poupee = (() => {
   for (const row of cles(vue, eq)) {
    if (row === rowArme) { tenue(g, img[vue], row, V); continue }
    if ((vue === 'face' || vue === 'profil') && (row === V.rows.brasG || row === V.rows.brasD)) { brasDessine(g, img[vue], row, V); continue }
+   if ((vue === 'face' || vue === 'profil') && row === V.rows.corps) {   // l'épaule du torse est retirée : c'est le haut du bras redessiné qui la forme
+    g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h); const cx = vueCx(V);
+    for (let f = 0; f < V.n; f++) { g.clearRect(f * V.w, 21, cx - 7, 11); if (vue === 'face') g.clearRect(f * V.w + cx + 7, 21, V.w - cx - 7, 11) }
+    continue }
    g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h);
   }
   if (cache.size > 40) cache.clear();
@@ -69,7 +73,15 @@ const Poupee = (() => {
    if (x1 < 0) continue;
    if (x1 - x0 > 7) { g.drawImage(t, f * V.w, 0, V.w, V.h, f * V.w, 0, V.w, V.h); continue }   // ce n'est pas une barre : on garde le dessin d'origine
    const gauche = (x0 + x1) / 2 - f * V.w < vueCx(V), b = gauche ? brasC[0] : brasC[1];
-   g.drawImage(b, gauche ? x0 - 2 : x1 - b.width + 2, y0 - 2);
+   const bx = gauche ? x0 - 2 : x1 - b.width + 2, by = y0 - 4; g.drawImage(b, bx, by);
+   // raccord : le contour entre le haut du bras et le torse disparaît, puis on referme la silhouette
+   const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), q = id.data, dark = i => q[i] === CONT[0] && q[i + 1] === CONT[1] && q[i + 2] === CONT[2], plein = i => q[i + 3] > 200 && !dark(i);
+   const jx = gauche ? bx + b.width - 2 : bx + 1;
+   for (let y = by; y < by + 8; y++) for (let x = jx - 2; x <= jx + 2; x++) { const i = (y * W + x) * 4; if (dark(i) && plein(i - 4) && plein(i + 4)) for (let c = 0; c < 4; c++) q[i + c] = q[i - 4 + c] }
+   const s0 = new Uint8ClampedArray(q);
+   for (let y = 18; y < by + 12; y++) for (let x = f * V.w; x < (f + 1) * V.w; x++) { const i = (y * W + x) * 4; if (s0[i + 3]) continue;
+    if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, c]) => { const j = ((y + c) * W + x + a) * 4; return s0[j + 3] > 200 && !(s0[j] === CONT[0] && s0[j + 1] === CONT[1] && s0[j + 2] === CONT[2]) })) { q[i] = CONT[0]; q[i + 1] = CONT[1]; q[i + 2] = CONT[2]; q[i + 3] = 255 } }
+   g.putImageData(id, 0, 0);
   }
  }
  const vueCx = V => V.w > 60 ? 27 : 24;
