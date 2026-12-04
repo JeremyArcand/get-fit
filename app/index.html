@@ -503,6 +503,7 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .swoosh{position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(115deg,#000 0 26px,#fff0 26px 52px);animation:swoosh .7s ease-in-out forwards}
 @keyframes swoosh{0%{clip-path:inset(0 100% 0 0)}45%{clip-path:inset(0 0 0 0);background-color:#fff}55%{clip-path:inset(0 0 0 0)}100%{clip-path:inset(0 0 0 100%)}}
 .bataille{position:fixed;inset:0;z-index:70;display:flex;flex-direction:column;background:#1b1410;animation:apparait .3s}
+body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:paused}
 .bataille.sort{animation:disparait .35s forwards}@keyframes disparait{to{opacity:0}}
 .bataille .scene{position:relative;width:390px;height:600px;margin:0 auto;flex:none;background:0 0/390px 600px no-repeat;image-rendering:pixelated;overflow:hidden}
 .bataille .scene{transform-origin:50% 0}
@@ -981,7 +982,7 @@ function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forg
  ${[[20,60,'nuage1',38],[330,0,'nuage2',52],[700,50,'nuage3',44],[60,900,'nuage2',60],[560,980,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
  <div class="sol">
  ${Object.entries(VJ.chemins).filter(([k])=>actif(k)).map(([k,[x,y,w,h]])=>`<img class="chem" src="assets/ile/chemin_${k}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`).join('')}
- ${VEG.filter(([n,x,y])=>!VJ.retirer.some(r=>r[0]===n&&r[1]===x&&r[2]===y)).map(([n,x,y,w,h,d])=>`<img class="veg${/rocher/.test(n)?'':' arbre'}" src="assets/ile/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d};animation-delay:${(x/160-10).toFixed(2)}s">`).join('')}
+ ${VEG.filter(([n,x,y])=>!VJ.retirer.some(r=>r[0]===n&&r[1]===x&&r[2]===y)).map(([n,x,y,w,h,d],i)=>`<img class="veg${/rocher/.test(n)||i%3?'':' arbre'}" src="assets/ile/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d};animation-delay:${(x/160-10).toFixed(2)}s">`).join('')}
  ${DECO.filter(d=>S.deco.includes(d[0])).map(d=>DECO_ILE[d[0]].map(k=>`<img src="assets/ile/${k.replace(/2$/,'')}.png" alt="${esc(d[1])}" style="${at(k)}">`).join('')).join('')}
  ${BATS.map(([id,nom])=>{const e=etatBat(id);if(e==='actif')return`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button>`;const[x,y,w,h,d]=VJ.ruines[id];return`<button class="bat ${e}" data-bat="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="${nom} en ruine"><img src="assets/ile/ruine_${id}.png" alt="" width="${w}" height="${h}">${e==='chantier'?'<span class="echaf"></span>':''}</button>`}).join('')}
  ${PLOTS.map(([x,y,w,h,d],i)=>i<3?'':`<button class="bat" data-terrain="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="Terrain à bâtir"><img src="assets/ile/chantier.png" alt="" width="${w}" height="${h}"></button>`).join('')}
@@ -1410,7 +1411,7 @@ function vRegion(c){const R=MW,cur=faites()+1;ILE_W=R.ile[0]+300;ILE_H=R.ile[1]+
  return`<div class="pan" id="pan"><div class="ile" id="ileBox" style="width:${ILE_W*zIle}px;height:${ILE_H*zIle}px"><div class="monde" id="monde" style="transform:scale(${zIle});width:${ILE_W}px;height:${ILE_H}px">
  ${[[20,60,'nuage1',38],[330,0,'nuage2',52],[620,50,'nuage3',44],[60,820,'nuage2',60],[520,880,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
  <div class="sol" style="width:${R.ile[0]}px;height:${R.ile[1]}px;background-image:url(assets/regions/ile_${R.id}.png);background-size:${R.ile[0]}px ${R.ile[1]}px">
- ${R.veg.map(([n,x,y,w,h,d])=>`<img class="veg${/rocher|col_/.test(n)?'':' arbre'}" src="assets/regions/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d};animation-delay:${(x/160-10).toFixed(2)}s">`).join('')}
+ ${R.veg.map(([n,x,y,w,h,d],i)=>`<img class="veg${/rocher|col_/.test(n)||i%3?'':' arbre'}" src="assets/regions/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d};animation-delay:${(x/160-10).toFixed(2)}s">`).join('')}
  ${['entree','sortie'].map(k=>{const[x,y,w,h,d]=R[k].img;return`<button class="bat portail" data-portile="${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="${k==='entree'?'Portail vers le village':'Portail vers la suite de la carte'}"><img src="assets/regions/portail.png" alt="" width="${w}" height="${h}"></button>`}).join('')}
  ${R.spots.map(sp=>{const[x,y]=ecranF(...sp.c),fait=sp.n<=faites(),z=Math.round(profY(y));
   const marque=`<i class="clair${sp.n===cur?' actuel':''}${fait?' fait':''}" style="transform:translate(${x-22}px,${y-9}px)"></i>`;
@@ -1534,7 +1535,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   <div class="basC"><div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
   <div class="spec"><div class="jaugeS"><span>⚡ Coup spécial · se déclenche tout seul quand la jauge est pleine</span><div class="jS" id="cJb"><i id="cJ"></i></div></div></div>
   <div class="actC"><button class="btn" id="cVite">Accélérer</button><button class="btn" id="cFuir">Fuir</button></div></div>`;
- document.body.append(d);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
+ document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(1,(innerHeight-230)/600,innerWidth/390);sc0.style.scale=k0;sc0.style.marginBottom=`${-600*(1-k0)}px`}
  const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
  const coul=(el,f)=>{el.style.width=Math.max(0,f*100)+'%';el.className=f>.5?'':f>.2?'jaune':'rouge'};
  const maj=()=>{coul($d('#cH'),hp/H.pv);coul($d('#cM'),mp/M.pv);$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
@@ -1551,7 +1552,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  $d('#cVite').onclick=ev=>{vite=vite===1?2.5:1;ev.target.textContent=vite>1?'Vitesse ×2,5':'Accélérer'};
  $d('#cFuir').onclick=ev=>{if(fini||fuite)return;fuite=true;ev.target.textContent='Fuite à la fin du tour…';ev.target.disabled=true};
  Son.musique(M.boss?'boss':'combat');maj();
- const fermer=()=>{d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
+ const fermer=()=>{document.body.classList.remove('enCombat');d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
  const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();let t;
   if(win){Son.sfx('victoire');mEl.classList.add('meurt');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
    if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
@@ -1703,7 +1704,7 @@ function vBoutique(c){const A=achatsB(),O=offresDuJour(),or=`<span class="t12" s
 function panneau(id){const d=fiche(id==='quetes'?vQuetes(compute()):vBoutique(compute()),id==='quetes'?'Quêtes du jour':'Boutique',`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bimg" src="assets/ui/gui/${id}_btn.png" alt="" width="96" height="96"></div>`);d.dataset.panneau=id}
 function majPanneau(b){const d=b.closest('dialog[data-panneau]');render();if(d){const f=d.querySelector('.fin'),y=f.scrollTop;f.innerHTML=d.dataset.panneau==='quetes'?vQuetes(compute()):vBoutique(compute());f.scrollTop=y}}
 function vBoutonsVillage(c){const k=qjAReclamer(c);return`<button class="vbtn" data-panneau="quetes" aria-label="Quêtes du jour${k?`, ${k} à réclamer`:''}"><img src="assets/ui/gui/quetes_btn.png" alt=""><span>Quêtes</span>${k?`<i class="pastille">${k}</i>`:''}</button><button class="vbtn" data-panneau="boutique" aria-label="Boutique"><img src="assets/ui/gui/boutique_btn.png" alt=""><span>Boutique</span></button>`}
-function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=='aventure'?null:onglet()==='carte'?zoneRoute:'village');if(!S.days.length)S.days.push({date:jourISO(),acts:[],sleep:null,steps:0,rhrG:null,vide:1});if(createur()){S.gold=Math.max(S.gold||0,999999);S.dr=Math.max(S.dr||0,999)}const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
+function render(){if(!document.querySelector('.bataille'))document.body.classList.remove('enCombat');if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=='aventure'?null:onglet()==='carte'?zoneRoute:'village');if(!S.days.length)S.days.push({date:jourISO(),acts:[],sleep:null,steps:0,rhrG:null,vide:1});if(createur()){S.gold=Math.max(S.gold||0,999999);S.dr=Math.max(S.dr||0,999)}const c=compute(),t=onglet(),av=S.mode==='aventure';$('piedTxt').textContent=S.source==='garmin'?'Données réelles de ta Garmin Venu 3, synchronisées toutes les heures.':'Mode créateur : données fictives, tout débloqué. Connecte ta montre dans Profil pour ta vraie partie.';
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=chipsHtml(c);if(!createur()){if(S.nivVu&&c.hero>S.nivVu){Son.sfx('niveau');setTimeout(()=>toast(`Niveau ${c.hero} !`),50)}if(c.hero!==S.nivVu)S.nivVu=c.hero}
