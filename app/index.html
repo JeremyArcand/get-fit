@@ -439,6 +439,18 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .sol .marque{position:absolute;left:0;top:0;width:16px;height:10px;border:2px solid #fff;border-radius:50%;pointer-events:none;animation:marque .7s ease-out forwards;z-index:1}
 @keyframes marque{from{opacity:1;scale:.4}to{opacity:0;scale:1.4}}
 #monde .sol{cursor:pointer}
+.veg.arbre{transform-origin:50% 100%;animation:vent 5s ease-in-out infinite}
+@keyframes vent{0%,100%{transform:skewX(0)}22%{transform:skewX(-3.5deg)}40%{transform:skewX(1deg)}58%{transform:skewX(-1.6deg)}76%{transform:skewX(.4deg)}}
+.vie{position:absolute;left:0;top:0;z-index:5000;pointer-events:none}
+.vie i,.sol .pap,.sol .pig{position:absolute;left:0;top:0;background:url(assets/ile/vie.png) no-repeat;image-rendering:pixelated;will-change:transform}
+.vie .ois{width:13px;height:9px}
+.sol .pig{width:9px;height:8px;background-position:0 -9px;cursor:pointer;filter:drop-shadow(0 1px 0 #0003)}
+.sol .pap{width:7px;height:5px;pointer-events:none}
+.souffle{position:absolute;width:48px;height:14px;background:url(assets/ile/vent.png) no-repeat;image-rendering:pixelated;pointer-events:none;animation:souffle 3.2s ease-in-out forwards}
+@keyframes souffle{0%{opacity:0;translate:0 0}25%,70%{opacity:1}100%{opacity:0;translate:96px -6px}}
+.sol .eclat{position:absolute;width:3px;height:1px;background:#fff;animation:eclat 2.6s infinite;pointer-events:none}
+@keyframes eclat{0%,68%,100%{opacity:0}78%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.veg.arbre,.souffle,.sol .eclat{animation:none}}
 .vil{position:absolute;left:0;top:0;width:14px;height:20px;padding:0;border:0;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform;transform-origin:7px 19px}
 .bat.ruine img{filter:saturate(.8)}
 .bat.chantier .echaf{position:absolute;left:50%;top:10%;width:14px;height:20px;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;animation:marteler .5s steps(1) infinite}
@@ -810,13 +822,47 @@ function pasHeros(now){const h=HM;if(!h||!h.el.isConnected||!h.pts){bouclH=0;ret
   if(h.ani)setTimeout(()=>{if(h.ani.isConnected&&!h.pts){h.ani.style.transition='transform .35s';h.ani.style.transform=`translate(${Math.round(x+2)}px,${Math.round(y-30)}px)`;setTimeout(()=>h.ani.style.transition='',400)}},150);bouclH=0;return}
  requestAnimationFrame(pasHeros)}
 function solVersTuile(cx,cy){const sol=document.querySelector('#monde .sol');if(!sol)return null;const r=sol.getBoundingClientRect(),mx=(cx-r.left)/zIle,my=(cy-r.top)/zIle,u=(mx-VJ.org[0])/16,v=(my-VJ.org[1])/9.6-1;return[Math.round((u+v)/2),Math.round((v-u)/2)]}
-document.addEventListener('click',ev=>{if(busy||sansClic||ev.target.closest('button,.zoomer,.etiq'))return;const m=ev.target.closest('#monde');if(!m||m.closest('.pan')?.dataset.glisse)return;const t=solVersTuile(ev.clientX,ev.clientY);if(t&&plusProche(...t)){Son.sfx('pas');allerVers(t,1)}});
+document.addEventListener('click',ev=>{if(busy||sansClic||ev.target.closest('button,.zoomer,.etiq,.pig'))return;const m=ev.target.closest('#monde');if(!m||m.closest('.pan')?.dataset.glisse)return;const t=solVersTuile(ev.clientX,ev.clientY);if(t&&plusProche(...t)){Son.sfx('pas');allerVers(t,1)}});
+/* ---- la vie de l'île : oiseaux, pigeons de la place, papillons, vent, reflets ---- */
+const monde2sol=(X,Y)=>[VJ.org[0]+X-Y,VJ.org[1]+(X+Y)*.6],profY=y=>Math.max(1,Math.round((y-VJ.org[1])/.6));
+const herosEcran=()=>HM?.el?.isConnected&&HM.xy?HM.xy:tEcran(...posH());
+function animerVie(){const m=$('monde'),sol=m?.querySelector('.sol');if(!sol)return;
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const vie=document.createElement('div');vie.className='vie';m.append(vie);
+ const R=Math.random,mk=(cl,par)=>{const e=document.createElement('i');e.className=cl;par.append(e);return e};
+ for(let k=0;k<7;k++){const a=R()*6.28,r=R()*.75,[x,y]=monde2sol(400+30.4*r*Math.cos(a),377.6+20.8*r*Math.sin(a)),e=mk('eclat',sol);e.style.cssText=`left:${Math.round(x-1)}px;top:${Math.round(y)}px;z-index:${profY(y)};animation-delay:${(-R()*2.6).toFixed(2)}s`}
+ const V={t:performance.now(),vols:[],pigs:[],paps:[],prochainVol:2+R()*4,prochainVent:1+R()*2,retour:[]};
+ const dalles=[];VJ.grille.forEach((r,j)=>[...r].forEach((c,i)=>{if(c==='p')dalles.push([i,j])}));
+ const placePig=()=>{const[hx0,hy0]=herosEcran();let t,n=0;do{t=dalles[Math.floor(R()*dalles.length)];n++}while(n<30&&Math.hypot(tEcran(...t)[0]-hx0,tEcran(...t)[1]-hy0)<70);const X=t[0]*16+3+R()*10,Y=t[1]*16+3+R()*10,el=mk('pig',sol);const p={el,X,Y,X0:X,Y0:Y,f:0,tf:R(),sens:R()<.5?1:-1};el.addEventListener('click',e=>{e.stopPropagation();envol(p)});V.pigs.push(p)};
+ const envol=p=>{if(p.vol)return;p.vol=1;p.el.remove();V.pigs=V.pigs.filter(q=>q!==p);const[x,y]=monde2sol(p.X,p.Y),s=R()<.5?-1:1;
+  V.vols.push({el:mk('ois',vie),x:x+150,y:y+130,vx:s*(60+R()*30),vy:-55-R()*20,ph:R()*6,f:R()*4,vie:4});Son.sfx('envol');V.retour.push(performance.now()+12e3+R()*1e4)};
+ for(let k=0;k<4;k++)placePig();
+ for(let k=0;k<3;k++){const[hx,hy]=monde2sol(150+R()*360,200+R()*320);const el=mk('pap',sol);el.style.backgroundPositionY=`-${17+k*5}px`;V.paps.push({el,hx,hy,ph:R()*6,ph2:R()*6})}
+ const f=now=>{if(!sol.isConnected)return;const dt=Math.min(.1,Math.max(0,(now-V.t)/1000));V.t=now;const T=now/1000;
+  // vols d'oiseaux qui traversent le ciel
+  if((V.prochainVol-=dt)<=0){V.prochainVol=7+R()*9;const s=R()<.5?1:-1,n=2+Math.floor(R()*4),y0=120+R()*620,x0=s>0?-30:1084,vx=s*(55+R()*20);
+   for(let k=0;k<n;k++)V.vols.push({el:mk('ois',vie),x:x0-s*k*15,y:y0+(k%2?1:-1)*Math.ceil(k/2)*8,vx,vy:(R()-.5)*6,ph:R()*6,f:R()*4,vie:30});if(R()<.4)Son.sfx('cui')}
+  for(const o of V.vols){o.x+=o.vx*dt;o.y+=o.vy*dt+Math.sin(T*2+o.ph)*.15;o.vie-=dt;o.f+=dt*(o.vy<-20?14:9);const fr=Math.floor(o.f)%6,img=[0,1,2,1,1,1][fr];
+   o.el.style.transform=`translate(${Math.round(o.x)}px,${Math.round(o.y)}px)${o.vx<0?' scaleX(-1)':''}`;o.el.style.backgroundPositionX=`-${img*13}px`;if(o.vy<-5)o.vy*=Math.pow(.6,dt)}
+  V.vols=V.vols.filter(o=>{if(o.vie<=0||o.x<-60||o.x>1120||o.y<-40){o.el.remove();return false}return true});
+  // pigeons qui picorent sur la place, et s'envolent quand le héros approche
+  const[hx,hy]=herosEcran();
+  for(const p of [...V.pigs]){if((p.tf-=dt)<=0){const r=R();if(r<.15){p.X=Math.max(p.X0-6,Math.min(p.X0+6,p.X+(R()-.5)*6));p.Y=Math.max(p.Y0-6,Math.min(p.Y0+6,p.Y+(R()-.5)*6));p.sens=R()<.5?1:-1;p.f=0}else p.f=r<.6?1:r<.8?2:0;p.tf=.25+R()*.8}
+   const[x,y]=monde2sol(p.X,p.Y);if(Math.hypot(x-hx,y-hy)<26){envol(p);continue}
+   p.el.style.transform=`translate(${Math.round(x-4)}px,${Math.round(y-7)}px)${p.sens<0?' scaleX(-1)':''}`;p.el.style.zIndex=profY(y);p.el.style.backgroundPositionX=`-${p.f*9}px`}
+  V.retour=V.retour.filter(t=>{if(now<t)return true;placePig();return false});
+  // papillons
+  for(const p of V.paps){const x=p.hx+Math.sin(T*.6+p.ph)*22+Math.sin(T*2.7+p.ph2)*4,y=p.hy+Math.sin(T*.8+p.ph2)*12,alt=8+Math.sin(T*3.1+p.ph)*3;
+   p.el.style.transform=`translate(${Math.round(x-3)}px,${Math.round(y-alt)}px)`;p.el.style.zIndex=profY(y);p.el.style.backgroundPositionX=`-${(Math.floor(T*9+p.ph*3)%2)*7}px`}
+  // souffles de vent
+  if((V.prochainVent-=dt)<=0){V.prochainVent=2.2+R()*3;const e=mk('souffle',vie);e.style.left=Math.round(260+R()*520)+'px';e.style.top=Math.round(260+R()*420)+'px';e.style.backgroundPositionY=R()<.5?'0':'-14px';setTimeout(()=>e.remove(),3300)}
+  requestAnimationFrame(f)};requestAnimationFrame(f)}
 function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id,at=k=>{const[x,y,w,h,d]=ISO[k];return`left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}`};
  return`<div class="pan" id="pan"><div class="ile" id="ileBox" style="width:${ILE_W*zIle}px;height:${ILE_H*zIle}px"><div class="monde" id="monde" style="transform:scale(${zIle})">
  ${[[20,60,'nuage1',38],[330,0,'nuage2',52],[700,50,'nuage3',44],[60,900,'nuage2',60],[560,980,'nuage1',48]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*9}s">`).join('')}
  <div class="sol">
  ${Object.entries(VJ.chemins).filter(([k])=>actif(k)).map(([k,[x,y,w,h]])=>`<img class="chem" src="assets/ile/chemin_${k}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`).join('')}
- ${VEG.filter(([n,x,y])=>!VJ.retirer.some(r=>r[0]===n&&r[1]===x&&r[2]===y)).map(([n,x,y,w,h,d])=>`<img class="veg" src="assets/ile/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}">`).join('')}
+ ${VEG.filter(([n,x,y])=>!VJ.retirer.some(r=>r[0]===n&&r[1]===x&&r[2]===y)).map(([n,x,y,w,h,d])=>`<img class="veg${/rocher/.test(n)?'':' arbre'}" src="assets/ile/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d};animation-delay:${(x/160-10).toFixed(2)}s">`).join('')}
  ${DECO.filter(d=>S.deco.includes(d[0])).map(d=>DECO_ILE[d[0]].map(k=>`<img src="assets/ile/${k.replace(/2$/,'')}.png" alt="${esc(d[1])}" style="${at(k)}">`).join('')).join('')}
  ${BATS.map(([id,nom])=>{const e=etatBat(id);if(e==='actif')return`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button>`;const[x,y,w,h,d]=VJ.ruines[id];return`<button class="bat ${e}" data-bat="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="${nom} en ruine"><img src="assets/ile/ruine_${id}.png" alt="" width="${w}" height="${h}">${e==='chantier'?'<span class="echaf"></span>':''}</button>`}).join('')}
  ${PLOTS.map(([x,y,w,h,d],i)=>i<3?'':`<button class="bat" data-terrain="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="Terrain à bâtir"><img src="assets/ile/chantier.png" alt="" width="${w}" height="${h}"></button>`).join('')}
@@ -1355,7 +1401,7 @@ function render(){if(!document.querySelector('dialog.duel'))Son.musique(S.mode!=
  document.body.classList.toggle('suivi',!av);document.body.classList.toggle('aventure',av);
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';
  if(av){$('chips').innerHTML=chipsHtml(c);if(!createur()){if(S.nivVu&&c.hero>S.nivVu){Son.sfx('niveau');setTimeout(()=>toast(`Niveau ${c.hero} !`),50)}if(c.hero!==S.nivVu)S.nivVu=c.hero}
-  if(t==='village'){Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}$('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):'';$('heroCard').innerHTML=vHeroCard(c);
+  if(t==='village'){Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();animerVie();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}$('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):'';$('heroCard').innerHTML=vHeroCard(c);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route';v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?vCarte(c):t==='heros'?vHeros(c):'';if(t==='carte'){if(rt)montrerRoute(c);else initMap(c)}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];

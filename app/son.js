@@ -45,6 +45,8 @@ const Son = (() => {
  /* ---------- bruitages ---------- */
  const SFX = {
   clic: t => note(t, 1320, .03, 'square', .08),
+  cui: t => { note(t, 2400, .05, 'sine', .05); note(t + .07, 2900, .04, 'sine', .05); note(t + .2, 2600, .05, 'sine', .04); },
+  envol: t => { for (let k = 0; k < 4; k++) note(t + k * .035, 700 + k * 180, .03, 'triangle', .05); },
   pas: t => { note(t, 392, .05, 'triangle', .09); note(t + .06, 523, .05, 'triangle', .07); },
   ouvrir: t => { note(t, 660, .05, 'square', .12); note(t + .05, 990, .07, 'square', .12); },
   fermer: t => { note(t, 880, .05, 'square', .1); note(t + .05, 587, .07, 'square', .1); },
