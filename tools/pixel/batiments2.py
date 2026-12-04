@@ -4,7 +4,7 @@
 import sys, json, math, random
 sys.argv = sys.argv[:1] + ['/tmp/_iso_inutile']
 import iso
-from iso import C, T, bx, col, cylinder, ell_ring, pr, outline_im, chantier, PLOTS, P
+from iso import C, T, bx, col, cylinder, ell_ring, pr, outline_im, chantier, PLOTS, P, roof_x, roof_y
 
 OUT = 'out/bat2'
 import os; os.makedirs(OUT, exist_ok=True)
@@ -48,6 +48,36 @@ def fontaine(s, i0, j0):
     s.px(sx - 1, sy - 18, 'goldH'); s.px(sx - 2, sy - 6, 'goldH'); s.px(sx - 6, sy - 19, 'goldH')
 
 
+def animalerie(s, i0, j0):
+    """Animalerie : écurie en bois au toit de chaume, enclos, abreuvoir, foin, niche"""
+    x, y = i0 * T + 3, j0 * T + 3; w = 3 * T - 6
+    s.poly([(x, y, 0), (x + w, y, 0), (x + w, y + w, 0), (x, y + w, 0)], 'grassH')
+    random.seed(5)
+    for _ in range(30): s.wpx(x + random.random() * w, y + random.random() * w, 0, random.choice(('grass', 'grass2', 'dirt')))
+    # écurie au fond
+    bx(s, x + 2, y + 2, 0, 24, 18, 14, 'wood')
+    for k in range(4, 24, 4): s.line((x + 2 + k, y + 20, 0), (x + 2 + k, y + 20, 14), 'woodS')
+    s.poly([(x + 10, y + 20, 0), (x + 18, y + 20, 0), (x + 18, y + 20, 10), (x + 10, y + 20, 10)], 'dark')   # porte
+    s.line((x + 10, y + 20, 10), (x + 18, y + 20, 0), 'woodH'); s.line((x + 10, y + 20, 0), (x + 18, y + 20, 10), 'woodH')
+    roof_x(s, x, y, 14, 28, 22, 10, 'thatch', 'wood')
+    # niche à droite
+    bx(s, x + 31, y + 4, 0, 9, 9, 6, 'wood'); roof_x(s, x + 30, y + 3, 6, 11, 11, 4, 'tile', 'wood')
+    s.poly([(x + 40, y + 7, 0), (x + 40, y + 10, 0), (x + 40, y + 10, 4), (x + 40, y + 7, 4)], 'dark')
+    # enclos devant
+    pts = [(x + 1, y + 24), (x + w - 1, y + 24), (x + w - 1, y + w - 1), (x + 1, y + w - 1)]
+    for (X, Y) in pts: bx(s, X - 1, Y - 1, 0, 2, 2, 7, 'wood')
+    for k in range(1, 4): bx(s, x + k * (w - 2) / 4, y + w - 2, 0, 1.5, 1.5, 6, 'wood')
+    for (a, b) in ((1, 2), (2, 3), (3, 0)):
+        (X1, Y1), (X2, Y2) = pts[a], pts[b]
+        s.line((X1, Y1, 6), (X2, Y2, 6), 'woodH'); s.line((X1, Y1, 3), (X2, Y2, 3), 'wood')
+    # abreuvoir + foin
+    bx(s, x + 6, y + 30, 0, 10, 4, 3, 'wood'); s.poly([(x + 7, y + 31, 3), (x + 15, y + 31, 3), (x + 15, y + 33, 3), (x + 7, y + 33, 3)], 'eau')
+    bx(s, x + 26, y + 28, 0, 8, 6, 5, 'thatch'); bx(s, x + 27, y + 29, 5, 6, 4, 3, 'thatch')
+    # chouette perchée sur le poteau
+    sx, sy = pr(x + w - 1, y + 24, 8); sx, sy = round(sx), round(sy)
+    s.d.ellipse([sx - 2, sy - 6, sx + 2, sy], fill=s.c('woodH')); s.px(sx - 1, sy - 4, 'goldH'); s.px(sx + 1, sy - 4, 'goldH')
+
+
 def bbox_rel(draw, n):
     i0, j0 = PLOTS[n]
     a = C(); random.seed(40 + n); chantier(a, i0, j0); outline_im(a.im); ba = a.im.getbbox()
@@ -56,10 +86,10 @@ def bbox_rel(draw, n):
 
 
 dec = {}
-for nom, fn, n in (('fontaine', fontaine, 0),):
+for nom, fn, n in (('fontaine', fontaine, 0), ('animalerie', animalerie, 1)):
     im, off = bbox_rel(fn, n); im.save(f'{OUT}/{nom}.png'); dec[nom] = {'plot': n, 'dx': off[0], 'dy': off[1], 'w': im.width, 'h': im.height}
 json.dump(dec, open(f'{OUT}/decalages.json', 'w'))
 print(dec)
 big = Image = None
 from PIL import Image
-im = Image.open(f'{OUT}/fontaine.png'); bg = Image.new('RGBA', im.size, (120, 170, 110, 255)); bg.alpha_composite(im); bg.resize((im.width * 4, im.height * 4), 0).save('/tmp/fontaine_bat.png')
+im = Image.open(f'{OUT}/animalerie.png'); bg = Image.new('RGBA', im.size, (120, 170, 110, 255)); bg.alpha_composite(im); bg.resize((im.width * 4, im.height * 4), 0).save('/tmp/fontaine_bat.png')
