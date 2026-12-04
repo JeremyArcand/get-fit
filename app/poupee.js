@@ -29,6 +29,7 @@ const Poupee = (() => {
   const rowArme = vue === 'face' && eq.arme && /glaive|epee/.test(eq.arme[0]) ? V.rows[`arme.${eq.arme[0]}.${eq.arme[1]}`] : -1;
   for (const row of cles(vue, eq)) {
    if (row === rowArme) { tenue(g, img[vue], row, V); continue }
+   if ((vue === 'face' || vue === 'profil') && (row === V.rows.brasG || row === V.rows.brasD)) { brasDessine(g, img[vue], row, V); continue }
    g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h);
   }
   if (cache.size > 40) cache.clear();
@@ -43,6 +44,35 @@ const Poupee = (() => {
   for (let f = 0; f < V.n; f++) { g.save(); g.translate(0, 38 + (y1 - y0 + 1)); g.scale(1, -1); g.drawImage(src, f * V.w + x0, row * V.h + y0, x1 - x0 + 1, y1 - y0 + 1, f * V.w + x0 - 1, 0, x1 - x0 + 1, y1 - y0 + 1); g.restore() }
  }
  const PEAU = [[246, 196, 146], [222, 158, 108], [184, 118, 76], [136, 80, 52]], CONT = [30, 20, 18];
+ // bras redessinés (l'ancien bras était une simple barre) : épaule ronde, biceps, pli du coude, avant-bras, poing
+ const FORME = [[0, 2, 5], [1, 1, 5], [2, 0, 5], [3, 0, 5], [4, 0, 5], [5, 0, 4], [6, 1, 4], [7, 1, 4], [8, 1, 4], [9, 1, 4], [10, 1, 4], [11, 1, 4], [12, 1, 4], [13, 1, 3], [14, 1, 3], [15, 0, 4], [16, 0, 4], [17, 0, 4], [18, 1, 3]];
+ let brasC = null;
+ function brasSprite(miroir) {
+  const W = 9, H = FORME.length + 2, c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d'), id = g.createImageData(W, H), d = id.data;
+  const set = (x, y, col) => { const i = (y * W + x) * 4; d[i] = col[0]; d[i + 1] = col[1]; d[i + 2] = col[2]; d[i + 3] = 255 };
+  const [HI, BA, SH] = PEAU;
+  for (const [r, a, b] of FORME) { const y = r + 1, n = b - a;
+   for (let x = a + 1; x <= b + 1; x++) { const t = x - (a + 1); let col = t === 0 ? HI : t === n ? SH : BA;
+    if ((r === 2 || r === 3 || r === 4) && t === 1) col = HI; if ((r === 7 || r === 17) && t > 0 && t < n) col = SH; if (r >= 15 && t === 0) col = BA;
+    const xx = miroir ? W - 1 - x : x; if (miroir) col = t === 0 ? BA : t === n && n > 1 ? SH : col === HI ? BA : col; set(xx, y, col) } }
+  const s = new Uint8ClampedArray(d);
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (!s[(y * W + x) * 4 + 3] && [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([a, b]) => x + a >= 0 && x + a < W && y + b >= 0 && y + b < H && s[((y + b) * W + x + a) * 4 + 3])) set(x, y, CONT);
+  g.putImageData(id, 0, 0); return c;
+ }
+ function brasDessine(g, src, row, V) {
+  brasC ??= [brasSprite(false), brasSprite(true)];
+  const t = document.createElement('canvas'); t.width = V.w * V.n; t.height = V.h; const tg = t.getContext('2d'); tg.drawImage(src, 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h);
+  const d = tg.getImageData(0, 0, t.width, t.height).data;
+  for (let f = 0; f < V.n; f++) {
+   let x0 = 1e9, x1 = -1, y0 = 1e9;
+   for (let y = 0; y < V.h; y++) for (let x = f * V.w; x < (f + 1) * V.w; x++) if (d[(y * t.width + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y) }
+   if (x1 < 0) continue;
+   if (x1 - x0 > 7) { g.drawImage(t, f * V.w, 0, V.w, V.h, f * V.w, 0, V.w, V.h); continue }   // ce n'est pas une barre : on garde le dessin d'origine
+   const gauche = (x0 + x1) / 2 - f * V.w < vueCx(V), b = gauche ? brasC[0] : brasC[1];
+   g.drawImage(b, gauche ? x0 - 2 : x1 - b.width + 2, y0 - 2);
+  }
+ }
+ const vueCx = V => V.w > 60 ? 27 : 24;
  const egal = (d, i, c) => d[i] === c[0] && d[i + 1] === c[1] && d[i + 2] === c[2];
  const estPeau = (d, i) => d[i + 3] > 200 && PEAU.some(c => egal(d, i, c));
  // agrandissement ×2 façon pixel art (EPX) : les diagonales sont lissées sans flou
