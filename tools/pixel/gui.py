@@ -268,11 +268,17 @@ def ic_note(f):
     f.r(7, 3, 7, 12, B0); f.r(14, 1, 14, 10, B0); f.r(7, 2, 14, 3, B0); f.r(7, 2, 14, 2, B1)
 
 
+def ic_drachme(f):
+    f.ell(7.5, 8, 6.5, 6.5, lambda d, x, y: S1 if d > .66 else S3 if x < 7 and y < 7 else S2)
+    f.ell(7.5, 8.5, 2.6, 3, lambda d, x, y: (120, 110, 100))         # chouette d'Athéna
+    f.p(6, 7, G2); f.p(9, 7, G2); f.p(7, 10, (90, 80, 70)); f.p(8, 10, (90, 80, 70)); f.p(5, 4, BLANC)
+
+
 ICONES = [('or', ic_or), ('energie', ic_energie), ('xp', ic_xp), ('atk', ic_atk), ('def', ic_def), ('pv', ic_pv), ('marteau', ic_marteau),
           ('fusion', ic_fusion), ('sac', ic_sac), ('equiper', ic_equiper), ('retirer', ic_retirer), ('livre', ic_livre), ('trophee', ic_trophee),
           ('parchemin', ic_parchemin), ('cadenas', ic_cadenas), ('sablier', ic_sablier), ('lune', ic_lune), ('haltere', ic_haltere), ('pas', ic_pas),
           ('coffre', ic_coffre), ('carte', ic_carte), ('plus', ic_plus), ('aller', ic_aller), ('rejouer', ic_rejouer), ('combat', ic_combat),
-          ('colonne', ic_colonne), ('check', ic_check), ('info', ic_info), ('niveau', ic_niveau), ('fermer', ic_fermer), ('son', ic_son), ('muet', ic_muet), ('note', ic_note)]
+          ('colonne', ic_colonne), ('check', ic_check), ('info', ic_info), ('niveau', ic_niveau), ('fermer', ic_fermer), ('son', ic_son), ('muet', ic_muet), ('note', ic_note), ('drachme', ic_drachme), ('etoile', ic_xp)]
 sheet = Image.new('RGBA', (16 * len(ICONES), 16))
 for i, (n, fn) in enumerate(ICONES):
     f = Px(16, 16); fn(f); sheet.alpha_composite(f.img(contour=n not in ('fermer',)), (i * 16, 0))

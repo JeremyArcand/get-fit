@@ -1,5 +1,5 @@
-const CACHE = 'getfit-v30';
-const FILES = ['./', 'index.html', 'son.js', 'poupee.js', ...['icones', 'cadre', 'fente', 'slot', 'tag', 'ruban', 'b_argile', 'b_or', 'b_vert', 'b_bleu', 'b_parchemin', 'b_pierre', 'b_rouge', 'carte_btn', 'boutique_btn', 'quetes_btn'].map(n => `assets/ui/gui/${n}.png`), 'route.js', 'assets/route/route.png', 'assets/route/route.json', ...['dos', 'face', 'profil', 'icones'].map(n => `assets/heros/${n}.png`), 'assets/heros/heros.json', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
+const CACHE = 'getfit-v31';
+const FILES = ['./', 'index.html', 'son.js', 'poupee.js', ...['icones', 'cadre', 'fente', 'slot', 'tag', 'ruban', 'b_argile', 'b_or', 'b_vert', 'b_bleu', 'b_parchemin', 'b_pierre', 'b_rouge', 'carte_btn', 'boutique_btn', 'quetes_btn'].map(n => `assets/ui/gui/${n}.png`), 'route.js', 'assets/route/route.png', 'assets/route/route.json', ...['dos', 'face', 'profil', 'icones'].map(n => `assets/heros/${n}.png`), 'assets/heros/heros.json', 'assets/heros/persos.png', 'assets/ile/fontaine.png', 'manifest.webmanifest', 'assets/icons/app-192.png', 'assets/icons/app-512.png',
   'assets/scenes/village.png', 'assets/scenes/saga_base.png', 'assets/scenes/saga_nodes.json', 'assets/scenes/combat_base.png',
   'assets/sprites/hero_attack.png', 'assets/sprites/harpy_fly.png', 'assets/sprites/harpy_attack.png',
   ...['coeur', 'lune', 'pas', 'haltere', 'flamme', 'batterie', 'chrono', 'forge', 'stade', 'agora', 'temple', 'nuage1', 'nuage2', 'nuage3', 'portail_sheet'].map(n => `assets/ui/${n}.png`),
