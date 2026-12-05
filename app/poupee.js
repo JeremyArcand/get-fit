@@ -85,35 +85,33 @@ const Poupee = (() => {
    g.putImageData(id, 0, 0);
   }
  }
- // pose « flex » (vue de face, une image) : armes posées, deux bras pliés vers le haut, biceps contractés
- function brasFlex(g, sx, sy, miroir) {
-  const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), M = new Map();
-  const bul = x => x >= -5 && x <= -1 ? Math.round(2.2 * Math.sin(Math.PI * (x + 5.5) / 5)) : 0;
-  const dans = (x, y) => (x >= -7 && x <= 1 && y >= -bul(x) && y <= 4) || (x >= -10 && x <= -6 && y >= -8 && y <= 3 - (x === -10 ? 1 : 0)) || (x >= -11 && x <= -6 && y >= -12 && y <= -8 && !((x === -11 || x === -6) && y === -12));
-  for (let y = -15; y <= 6; y++) for (let x = -14; x <= 2; x++) if (dans(x, y)) M.set(x + ',' + y, 1);
-  const [HI, BA, SH, DP] = PEAU, set = (x, y, c) => { const X = miroir ? sx - x : sx + x, Y = sy + y; if (X < 0 || Y < 0 || X >= W || Y >= H) return; const i = (Y * W + X) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 };
-  for (const k of M.keys()) { const [x, y] = k.split(',').map(Number), haut = !M.has(x + ',' + (y - 1)), bas = !M.has(x + ',' + (y + 1)), g0 = !M.has((x - 1) + ',' + y), dr = !M.has((x + 1) + ',' + y);
-   let c = BA; if (haut || g0) c = HI; if (bas || (dr && x < -7)) c = SH;
-   if (x > -6 && y === 2 && x < 0) c = SH;            // pli sous le biceps
-   if ((y === -10 || y === -11) && x > -11 && x < -6 && (x + y) % 2 === 0) c = SH; // doigts
-   if (x === -6 && y >= 0 && y <= 1) c = DP;          // pli du coude
-   set(x, y, miroir ? (c === HI ? BA : c === SH && g0 ? BA : c) : c) }
-  // contour seulement là où il n'y a rien (le bras se fond dans le torse)
-  for (const k of M.keys()) { const [x, y] = k.split(',').map(Number);
-   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (M.has(nx + ',' + ny)) continue; const X = miroir ? sx - nx : sx + nx, Y = sy + ny; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const i = (Y * W + X) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
+ // pose « flex » (vue de face) : armes posées, bras qui montent puis biceps contractés. 3 images : 0 = bras qui montent, 1 = flex, 2 = flex serré
+ const POSES = [
+  [[0, 1, -5, 6, 2.3], [-5, 6, -9, 1, 2], [-10, -1, -10, -1, 2.4], [-2.5, 3, -2.5, 3, 2]],
+  [[1, 1, -7, 2, 2.3], [-8, 1, -9, -7, 2.1], [-9, -10, -9, -10, 2.6], [-3.5, -.2, -3.5, -.2, 2.4], [1, -.5, 1, -.5, 2.2]],
+  [[1, 1, -7, 2, 2.3], [-8, 1, -8.5, -7, 2.1], [-8.5, -10, -8.5, -10, 2.6], [-3.5, -.8, -3.5, -.8, 2.9], [1, -.8, 1, -.8, 2.4]]];
+ const capsule = (x, y, [ax, ay, bx, by, r]) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0, px = ax + t * dx - x, py = ay + t * dy - y; return px * px + py * py <= r * r };
+ function brasFlex(g, sx, sy, miroir, pose) {
+  const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), M = new Set(), P = POSES[pose];
+  for (let y = -16; y <= 10; y++) for (let x = -15; x <= 4; x++) if (P.some(c => capsule(x, y, c))) M.add(x + ',' + y);
+  const [HI, BA, SH, DP] = PEAU, has = (x, y) => M.has(x + ',' + y), X = x => miroir ? sx - x : sx + x;
+  const set = (x, y, c) => { const xx = X(x), yy = sy + y; if (xx < 0 || yy < 0 || xx >= W || yy >= H) return; const i = (yy * W + xx) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 };
+  for (const k of M) { const [x, y] = k.split(',').map(Number), haut = !has(x, y - 1), bas = !has(x, y + 1), cg = !has(miroir ? x + 1 : x - 1, y) && !miroir || !has(x - 1, y) && miroir && false;
+   let c = BA; if (haut || (!has(x - 1, y) && !miroir)) c = HI; if (bas) c = SH; if (!has(x - 1, y) && miroir) c = BA;
+   if (pose && x > -7 && x < 0 && y === 2) c = SH;                        // pli sous le biceps
+   if (pose && y >= -11 && y <= -9 && (x + y) % 2 === 0 && x < -6) c = SH;  // doigts du poing
+   set(x, y, c) }
+  for (const k of M) { const [x, y] = k.split(',').map(Number);
+   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (has(nx, ny)) continue; const xx = X(nx), yy = sy + ny; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const i = (yy * W + xx) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
   g.putImageData(id, 0, 0);
  }
  function flex(eq) {
   if (!meta || !img.face?.naturalWidth) return null;
   const e = { ...eq }; delete e.arme; delete e.bouclier; const k = 'flex' + JSON.stringify(e); if (cache.has(k)) return cache.get(k);
-  const V = meta.face, base = planche('face', e, true), c = document.createElement('canvas'); c.width = V.w; c.height = V.h; const g = c.getContext('2d');
-  g.drawImage(base, 0, 0, V.w, V.h, 0, 0, V.w, V.h);
-  const t = document.createElement('canvas'); t.width = V.w; t.height = V.h; const tg = t.getContext('2d');
-  for (const [r, gauche] of [[V.rows.brasG, 1], [V.rows.brasD, 0]]) {
-   tg.clearRect(0, 0, V.w, V.h); tg.drawImage(img.face, 0, r * V.h, V.w, V.h, 0, 0, V.w, V.h); const d = tg.getImageData(0, 0, V.w, V.h).data;
-   let x0 = 1e9, x1 = -1, y0 = 1e9; for (let y = 0; y < V.h; y++) for (let x = 0; x < V.w; x++) if (d[(y * V.w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y) }
-   if (x1 < 0) continue; const g2 = (x0 + x1) / 2 < vueCx(V);
-   brasFlex(g, g2 ? x0 + 3 : x1 - 3, y0 + 1, !g2) }
+  const V = meta.face, base = planche('face', e, true), c = document.createElement('canvas'); c.width = V.w * 3; c.height = V.h; const g = c.getContext('2d'), cx = vueCx(V);
+  for (let f = 0; f < 3; f++) { g.drawImage(base, 0, 0, V.w, V.h, f * V.w, 0, V.w, V.h);
+   // épaule = bord du torse (la zone d'épaule du torse est vide : le bras s'y soude sans couture)
+   brasFlex(g, f * V.w + cx - 8, 22, false, f); brasFlex(g, f * V.w + cx + 7, 22, true, f) }
   cache.set(k, c); return c;
  }
  const vueCx = V => V.w > 60 ? 27 : 24;
@@ -152,7 +150,7 @@ const Poupee = (() => {
   og.putImageData(od, 0, 0); return o;
  }
  // visage redessiné à ×2 : sourcils, yeux (blanc, iris, reflet), nez, bouche. mode : 'cligne' | 'fatigue'
- function visage(d, W, ox, oy, mode, regard) {
+ function visage(d, W, ox, oy, mode, regard, sourire) {
   // on ne dessine que sur la peau visible (pas sur un casque qui couvre le visage)
   const nu = (x, y) => { const i = ((y + oy) * W + x + ox) * 4; return x + ox >= 0 && x + ox < W && (estPeau(d, i) || d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] < 200 && d[i] > d[i + 2] + 10 && y >= 32 && y <= 36) };
   let peau = 0; for (let y = 36; y < 46; y++) for (let x = 44; x < 58; x++) if (nu(x, y)) peau++;
@@ -169,7 +167,8 @@ const Poupee = (() => {
   }
   for (let y = 36; y < 41; y++) px(51, y, SH); for (let y = 36; y < 39; y++) px(50, y, HI);
   px(49, 41, SH); px(50, 41, DP); px(51, 41, DP); px(52, 41, SH);
-  for (let x = 47; x < 54; x++) px(x, 44, L1); for (let x = 48; x < 53; x++) px(x, 45, L2); px(46, 43, SH); px(54, 43, SH);
+  if (sourire) { for (let x = 48; x < 53; x++) { px(x, 44, BL); px(x, 45, L1) } px(47, 44, L1); px(53, 44, L1); px(46, 43, L1); px(54, 43, L1); px(45, 42, SH); px(55, 42, SH) }
+  else { for (let x = 47; x < 54; x++) px(x, 44, L1); for (let x = 48; x < 53; x++) px(x, 45, L2); px(46, 43, SH); px(54, 43, SH) }
  }
  // ombrage : bords éclairés en haut à gauche, assombris en bas à droite ; mine du jour (fatigué : terne ; reposé : chaud)
  function ombre(d, W, H, mine) {
@@ -191,13 +190,13 @@ const Poupee = (() => {
    let a = -1, b = -1; const fx0 = f * V.w * 2, fx1 = fx0 + V.w * 2;
    for (let x = fx0; x < fx1; x++) if (d[(24 * W + x) * 4 + 3] > 200) { if (a < 0) a = x; b = x }
    if (a < 0 || b - a < 20) continue;
-   visage(d, W, Math.round((a + b) / 2 - 49), 0, o.cligne ? 'cligne' : o.mine === 'fatigue' ? 'fatigue' : null, o.regard);
+   visage(d, W, Math.round((a + b) / 2 - 49), 0, o.cligne ? 'cligne' : o.mine === 'fatigue' && !o.sourire ? 'fatigue' : null, o.regard, o.sourire);
   }
   ombre(d, W, H, o.mine); gg.putImageData(id, 0, 0); return g;
  }
  const cacheHD = new Map();
  function urlHD(c, vue, o = {}) {
-  if (!c) return ''; const k = vue + (o.cligne ? 'c' : '') + (o.regard ?? '') + (o.mine || ''); let m = cacheHD.get(c); if (!m) { m = {}; if (cacheHD.size > 30) cacheHD.clear(); cacheHD.set(c, m) }
+  if (!c) return ''; const k = vue + (o.cligne ? 'c' : '') + (o.regard ?? '') + (o.sourire ? 's' : '') + (o.mine || ''); let m = cacheHD.get(c); if (!m) { m = {}; if (cacheHD.size > 30) cacheHD.clear(); cacheHD.set(c, m) }
   return m[k] ??= hd(c, vue, o).toDataURL();
  }
  const urls = new Map();
