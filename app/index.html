@@ -1060,7 +1060,7 @@ function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forg
  </div></div>
  <div class="etiq" id="etiq">${[...BATS,['portail','Portail']].map(([id,nom])=>{const[x,y,w]=posBat(id,img(id)),X=150+x+w/2,Y=130+y+2;return`<span class="plaque${id==='portail'?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${nom}</b>${plaqueBat(id,c)}</span>`}).join('')}</div>
  </div></div>
- <div class="zoomer zv"><button id="zvPlus" aria-label="Zoom avant">+</button><button id="zvMoins" aria-label="Zoom arrière">−</button></div>
+ 
  ${S.vuIle?'':'<div class="hint" id="hint">Glisse pour explorer · pince pour zoomer</div>'}`}
 function majZv(){const a=$('zvPlus'),b=$('zvMoins'),e=$('etiq');if(a){a.disabled=zIle>=3;b.disabled=zIle<=.35}if(e)e.classList.toggle('loin',zIle<.75)}
 function zoomIle(nz,fx,fy){const p=$('pan'),box=$('ileBox'),m=$('monde');if(!p)return;nz=Math.max(.35,Math.min(3,nz));
