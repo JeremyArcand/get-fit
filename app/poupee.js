@@ -87,9 +87,9 @@ const Poupee = (() => {
  }
  // pose « flex » (vue de face) : armes posées, bras qui montent puis biceps contractés. 3 images : 0 = bras qui montent, 1 = flex, 2 = flex serré
  const POSES = [
-  [[0, 1, -5, 6, 2.3], [-5, 6, -9, 1, 2], [-10, -1, -10, -1, 2.4], [-2.5, 3, -2.5, 3, 2]],
-  [[1, 1, -7, 2, 2.3], [-8, 1, -9, -7, 2.1], [-9, -10, -9, -10, 2.6], [-3.5, -.2, -3.5, -.2, 2.4], [1, -.5, 1, -.5, 2.2]],
-  [[1, 1, -7, 2, 2.3], [-8, 1, -8.5, -7, 2.1], [-8.5, -10, -8.5, -10, 2.6], [-3.5, -.8, -3.5, -.8, 2.9], [1, -.8, 1, -.8, 2.4]]];
+  [[0, 1, -5, 6, 2.3], [-5, 6, -9, 2, 2], [-10, 0, -10, 0, 2.4], [-2.5, 3, -2.5, 3, 2]],
+  [[1, 1, -7, 2, 2.3], [-8, 1, -8.5, -4, 2.1], [-8.5, -6.5, -8.5, -6.5, 2.5], [-3.5, -.2, -3.5, -.2, 2.4], [1, -.5, 1, -.5, 2.2]],
+  [[1, 1, -7, 2, 2.3], [-8, 1, -8, -4, 2.1], [-8, -6.5, -8, -6.5, 2.5], [-3.5, -.8, -3.5, -.8, 2.9], [1, -.8, 1, -.8, 2.4]]];
  const capsule = (x, y, [ax, ay, bx, by, r]) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0, px = ax + t * dx - x, py = ay + t * dy - y; return px * px + py * py <= r * r };
  function brasFlex(g, sx, sy, miroir, pose) {
   const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), M = new Set(), P = POSES[pose];
@@ -99,7 +99,7 @@ const Poupee = (() => {
   for (const k of M) { const [x, y] = k.split(',').map(Number), haut = !has(x, y - 1), bas = !has(x, y + 1), cg = !has(miroir ? x + 1 : x - 1, y) && !miroir || !has(x - 1, y) && miroir && false;
    let c = BA; if (haut || (!has(x - 1, y) && !miroir)) c = HI; if (bas) c = SH; if (!has(x - 1, y) && miroir) c = BA;
    if (pose && x > -7 && x < 0 && y === 2) c = SH;                        // pli sous le biceps
-   if (pose && y >= -11 && y <= -9 && (x + y) % 2 === 0 && x < -6) c = SH;  // doigts du poing
+   if (pose && y >= -8 && y <= -6 && (x + y) % 2 === 0 && x < -6) c = SH;  // doigts du poing
    set(x, y, c) }
   for (const k of M) { const [x, y] = k.split(',').map(Number);
    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (has(nx, ny)) continue; const xx = X(nx), yy = sy + ny; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const i = (yy * W + xx) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
@@ -111,7 +111,7 @@ const Poupee = (() => {
   const V = meta.face, base = planche('face', e, true), c = document.createElement('canvas'); c.width = V.w * 3; c.height = V.h; const g = c.getContext('2d'), cx = vueCx(V);
   for (let f = 0; f < 3; f++) { g.drawImage(base, 0, 0, V.w, V.h, f * V.w, 0, V.w, V.h);
    // épaule = bord du torse (la zone d'épaule du torse est vide : le bras s'y soude sans couture)
-   brasFlex(g, f * V.w + cx - 8, 22, false, f); brasFlex(g, f * V.w + cx + 7, 22, true, f) }
+   brasFlex(g, f * V.w + cx - 8, 27, false, f); brasFlex(g, f * V.w + cx + 7, 27, true, f) }
   cache.set(k, c); return c;
  }
  const vueCx = V => V.w > 60 ? 27 : 24;
