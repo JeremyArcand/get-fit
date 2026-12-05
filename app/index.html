@@ -1903,7 +1903,7 @@ const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=obje
 function majPoupees(){if(!Poupee.pret)return Poupee.charger().then(majPoupees,()=>{});const eq=eqVis();if(ROUTE)ROUTE.r.maj({heros:Poupee.planche('dos',eq)});const mine=mineHeros();document.querySelectorAll('[data-poupee]').forEach(el=>{let u='';const v=el.dataset.poupee;try{u=v==='faceMarche'?urlMarche(eq):v==='face'||v==='profil'?Poupee.urlHD(Poupee.planche(v,eq),v,{mine}):Poupee.url(v,eq)}catch(e){}if(u){el.style.backgroundImage=`url(${u})`;el.classList.add('ok');el.dataset.u=u}})}
 /* le héros est vivant : il cligne des yeux de temps en temps ; sa mine suit la nuit (montre) */
 /* vitrine : regards de côté et, de temps en temps (~10-15 s), il pose ses armes au sol et fait un flex */
-let flexT=0;
+let flexT=0;const FLEX_ON=false; // flex en pause : pose à redessiner
 function calque(el,cls,u,taille){let c=el.querySelector(':scope>.'+cls);if(!c){c=document.createElement('i');c.className='lay '+cls;el.append(c)}
  if(c.dataset.u!==u){c.dataset.u=u;c.dataset.pret='';const im=new Image();im.src=u;(im.decode?im.decode():Promise.resolve()).then(()=>{c.style.backgroundImage=`url(${u})`;if(taille){c.style.backgroundSize=taille;c.style.backgroundPosition='0 0'}c.dataset.pret=1},()=>{})}
  return c.dataset.pret?c:null}
@@ -1916,7 +1916,7 @@ function flexer(el,fl){const sc=el.parentElement,armes=['arme','bouclier'].map(k
  setTimeout(()=>{fl.classList.remove('on');el.classList.remove('flexe');sol.forEach(x=>x.remove())},t)}
 setInterval(()=>{if(document.hidden||!Poupee.pret)return;const el=document.querySelector('.vitrine .heroFig.ok');if(!el||!el.isConnected||el.classList.contains('flexe'))return;
  const eq=eqVis(),mine=mineHeros(),reg=calque(el,'reg',Poupee.urlHD(Poupee.planche('face',eq),'face',{regard:1,mine})),fl=calque(el,'flx',Poupee.urlHD(Poupee.flex(eq),'face',{mine,sourire:1}),'432px 192px');
- flexT++;if(fl&&flexT>=4&&Math.random()<.5){flexT=0;flexer(el,fl)}
+ flexT++;if(FLEX_ON&&fl&&flexT>=4&&Math.random()<.5){flexT=0;flexer(el,fl)}
  else if(reg&&Math.random()<.45){reg.classList.add('on');setTimeout(()=>reg.classList.remove('on'),900)}},2500);
 const mineHeros=()=>{try{const e=compute().today.etat;return e==='Fatigué'?'fatigue':e==='Reposé'?'repose':null}catch(e){return null}};
 setInterval(()=>{if(document.hidden||!Poupee.pret)return;const eq=eqVis(),mine=mineHeros();document.querySelectorAll('[data-poupee=face].ok,[data-poupee=profil].ok').forEach(el=>{if(!el.isConnected)return;const v=el.dataset.poupee,u=Poupee.urlHD(Poupee.planche(v,eq),v,{cligne:1,mine});if(!u)return;
