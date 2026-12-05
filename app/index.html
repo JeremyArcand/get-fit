@@ -850,7 +850,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
+const JEU=['xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -872,7 +872,22 @@ function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.la
 function ficheGx(){fiche(`<h3>Connecter ma montre</h3><div class="mute">Ton héros repart de zéro avec tes vraies données Garmin. Le mode créateur est gardé de côté, tu pourras y revenir.</div>
  <label class="t12" for="gxU" style="display:block;margin-top:10px">Adresse du Worker</label><input id="gxU" type="url" value="${esc(gx()?.url||GX_URL)}" autocomplete="off">
  <label class="t12" for="gxT" style="display:block;margin-top:8px">Mot de passe (APP_TOKEN)</label><input id="gxT" type="password" autocomplete="current-password">
- <div class="err" id="gxE"></div><button class="btnp" id="gxGo" style="margin-top:10px">Connecter</button>`,'Connecter ma montre')}
+ <div class="err" id="gxE"></div><button class="btnp" id="gxGo" style="margin-top:10px">Connecter</button>
+ <details class="insc" style="margin-top:14px"><summary class="lien">Pas de mot de passe ? Créer mon compte avec un code d'invitation</summary>
+ <div class="t12 mute" style="margin-top:6px">Ta clé Garmin est envoyée directement au serveur et y est gardée chiffrée. Personne ne te la demandera par message.</div>
+ <label class="t12" for="gxC" style="display:block;margin-top:8px">Code d'invitation</label><input id="gxC" autocomplete="off">
+ <label class="t12" for="gxN" style="display:block;margin-top:8px">Ton prénom</label><input id="gxN" autocomplete="given-name">
+ <label class="t12" for="gxK" style="display:block;margin-top:8px">Ta clé API Garmin</label><input id="gxK" type="password" autocomplete="off">
+ <div class="err" id="gxIE"></div><button class="btnp" id="gxIns" style="margin-top:10px">Créer mon compte</button></details>`,'Connecter ma montre')}
+/* un ami crée son compte sur le même serveur : il reçoit son propre mot de passe (à noter pour ses autres appareils) */
+async function inscrireGx(b){const v=id=>document.getElementById(id).value.trim(),url=v('gxU').replace(/\/$/,''),er=document.getElementById('gxIE');
+ if(!v('gxC')||!v('gxK')){er.textContent='Entre le code d\'invitation et ta clé Garmin.';return}b.disabled=true;b.textContent='Création…';
+ try{const r=await fetch(url+'/inscription',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code:v('gxC'),nom:v('gxN'),cle:v('gxK')})}),j=await r.json();
+  if(!r.ok||!j.token)throw new Error(j.erreur||`Erreur ${r.status}`);
+  document.getElementById('gxT').value=j.token;document.getElementById('gxK').value='';
+  er.innerHTML=`<span style="color:#2f6a2a">Compte créé ! Ton mot de passe : <b style="user-select:all;word-break:break-all">${esc(j.token)}</b><br>Note-le : il sert à te reconnecter sur un autre appareil.</span>`;
+  b.textContent='Récupération de 42 jours Garmin…';await fetch(url+'/sync?days=42',{headers:{Authorization:'Bearer '+j.token}}).catch(()=>{});b.textContent='Compte créé ✓';setTimeout(()=>connecterGx(document.getElementById('gxGo')),2500)}
+ catch(e){er.textContent=e.message==='Failed to fetch'?'Serveur injoignable : vérifie l\'adresse.':e.message;b.disabled=false;b.textContent='Créer mon compte'}}
 async function connecterGx(b){const url=document.getElementById('gxU').value.trim(),token=document.getElementById('gxT').value.trim(),er=document.getElementById('gxE');
  if(!url||!token){er.textContent='Entre l\'adresse et le mot de passe.';return}b.disabled=true;b.textContent='Connexion…';
  try{await appelGx({url,token},'/status')}catch(e){er.textContent=e.message==='Failed to fetch'?'Worker injoignable : vérifie l\'adresse.':e.message;b.disabled=false;b.textContent='Connecter';return}
@@ -2014,6 +2029,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}
  if(b.id==='gxCo')return ficheGx();
  if(b.id==='gxGo')return connecterGx(b);
+ if(b.id==='gxIns')return inscrireGx(b);
  if(b.id==='gxSync')return syncGarmin(true,true);
  if(b.id==='gxDemo')return versDemo();
  if(b.id==='gxReel')return versReel();

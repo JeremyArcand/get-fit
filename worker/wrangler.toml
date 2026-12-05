@@ -13,3 +13,5 @@ id = "525568f210734aa1b6cb081d6b189b0d"
 # Secrets (jamais dans le dépôt) :
 #   wrangler secret put GARMIN_API_KEY
 #   wrangler secret put APP_TOKEN      (jeton partagé avec l'app)
+#   wrangler secret put MASTER_KEY     (longue phrase secrète : chiffre les clés Garmin des amis)
+#   wrangler secret put INVITE_CODE    (code à donner à un ami pour qu'il crée son compte)
