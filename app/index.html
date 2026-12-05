@@ -577,6 +577,9 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .stg{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;margin-top:2px}.stg div{display:flex;align-items:center;gap:4px;padding:5px 6px;background:#f6e7c8;border:2px solid #c9a56f;min-width:0}.stg span{font:800 10px Figtree,sans-serif;color:#7a5c3a;letter-spacing:.03em}.stg b{margin-left:auto;font:800 15px Figtree,sans-serif;color:#3a2616;font-variant-numeric:tabular-nums}
 .vinfo .bonusD{align-self:stretch;margin-top:auto}.vinfo .bonusD summary{width:100%;justify-content:center;box-sizing:border-box}
 .vinfo .nomh{font:800 18px Cinzel,serif;color:#3a2616;line-height:1.1}
+.infoL{margin-top:6px}.infoL .lig{display:flex;align-items:center;gap:8px;padding:7px 2px;border-bottom:1px solid #e1cfb6}.infoL .lig:last-child{border:0}.infoL .lig span{flex:1}.infoL .lig b{text-align:right;font-variant-numeric:tabular-nums}
+.enBar{height:10px;background:#e6d6bd;border:2px solid #1b1410;margin:6px 0 4px}.enBar i{display:block;height:100%;background:linear-gradient(90deg,#f0b43c,#ffd76a)}
+[data-infoch]{cursor:pointer}
 .bataille .jaugeS{flex:1;color:#fff;font:800 12px Figtree,sans-serif;text-shadow:0 1px 0 #1b1410}
 .bataille .jS{position:relative;height:18px;margin-top:4px;border:3px solid #1b1410;border-radius:10px;background:#0d1a3a;overflow:hidden;box-shadow:0 3px 0 #1b1410}
 .bataille .jS i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s,background .3s}
@@ -1927,8 +1930,23 @@ setInterval(()=>{if(document.hidden||!Poupee.pret)return;const eq=eqVis(),mine=m
  // le calque est préparé (et décodé) en avance ; on cligne seulement au tour suivant s'il vient de changer
  if(c.dataset.u!==u){c.dataset.u=u;const im=new Image();im.src=u;(im.decode?im.decode():Promise.resolve()).then(()=>{c.style.backgroundImage=`url(${u})`},()=>{});return}
  if(Math.random()<.35)return;c.classList.add('on');setTimeout(()=>c.classList.remove('on'),140)})},3200);
+/* fenêtres d'info des compteurs du haut (or, drachmes, énergie) */
+const mmss=s2=>`${Math.floor(s2/60)}:${String(s2%60).padStart(2,'0')}`;
+function infoChip(k){const c=compute(),td=c.today;c.taux??=tauxEn(td.etat);c.prochain??=0;const L=(i,t,v)=>`<div class="lig">${ic(i)}<span>${t}</span><b>${v}</b></div>`;
+ if(k==='or')return fiche(`<h3>${ic('or',1)} Or : ${nb(S.gold)}</h3><div class="mute t12">Comment en gagner</div><div class="infoL">
+  ${L('combat','Victoire en combat','30 + 3 × niveau')}${L('haltere','Séance d\'entraînement','+50')}${L('pas','Pas (1 or / 200 pas)',`+${orPas(td)} auj. · max 60`)}${L('parchemin','Quêtes du jour','or en récompense')}${L('coffre','Colisée et coffres','or + objets')}
+  ${tal('hermes')||bonusPersos().or?L('etoile','Tes bonus',`+${10*tal('hermes')+bonusPersos().or} % d'or`):''}</div>`,'Or');
+ if(k==='dr')return fiche(`<h3>${ic('drachme',1)} Drachmes : ${S.dr||0}</h3><div class="infoL">${L('haltere','Chaque séance d\'entraînement','+1')}</div><div class="mute t12" style="margin-top:6px">Monnaie rare : seul l'entraînement en donne.</div>`,'Drachmes');
+ const d=fiche(`<h3>${ic('energie',1)} Énergie : <span id="ieV">${c.energy}</span> / ${c.cap}</h3><div class="enBar"><i id="ieB" style="width:${Math.round(c.energy/c.cap*100)}%"></i></div>
+  <div class="infoL">${L('energie','Prochaine recharge',`<span id="ieP">${c.prochain?`+${dec(c.taux)} dans ${mmss(c.prochain)}`:'pleine'}</span>`)}${L('sablier','Pleine dans',`<span id="ieF">—</span>`)}
+  ${L('lune','Vitesse',`+${dec(c.taux)} / 5 min${td.etat==='Reposé'?' (reposé : ×1,5)':td.etat==='Fatigué'?' (fatigué : ×0,6)':''}`)}</div>
+  <div class="mute t12" style="margin-top:8px">Comment en gagner</div><div class="infoL">${L('haltere','Séance d\'entraînement',`+${40+5*tal('second')}`)}${L('pv','Body Battery au réveil',td.bb!=null?`départ ${Math.round(40+td.bb*.6)}`:'—')}${L('colonne','Stade et talents','max plus haut')}</div>
+  <div class="mute t12" style="margin-top:8px">Un combat coûte 20 d'énergie.</div>`,'Énergie');
+ const maj=()=>{if(!d.isConnected||!d.open)return clearInterval(tm);const c2=compute();c2.taux??=c.taux;c2.prochain??=0;const r=c2.cap-c2.energy,ttl=c2.prochain?c2.prochain+Math.max(0,Math.ceil(r/c2.taux)-1)*EN_PAS/1000:0;
+  $('ieV').textContent=c2.energy;$('ieB').style.width=Math.round(c2.energy/c2.cap*100)+'%';$('ieP').textContent=c2.prochain?`+${dec(c2.taux)} dans ${mmss(c2.prochain)}`:'pleine';$('ieF').textContent=ttl?(ttl>=3600?`${Math.floor(ttl/3600)} h ${String(Math.floor(ttl%3600/60)).padStart(2,'0')}`:mmss(Math.round(ttl))):'pleine'},tm=setInterval(maj,1000);maj()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-infoch]');if(b&&!busy)infoChip(b.dataset.infoch)});
 function chipsHtml(c){const m=c.prochain?`${Math.floor(c.prochain/60)}:${String(c.prochain%60).padStart(2,'0')}`:'';
- return`<span class="chip" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" aria-label="${S.dr||0} drachmes">${ic('drachme')}${S.dr||0}</span><span class="chip" title="${c.prochain?`+${dec(c.taux)} dans ${m}`:'Énergie pleine'}" aria-label="${c.energy} énergie sur ${c.cap}">${ic('energie')}${c.energy}${c.prochain&&!createur()?`<small class="t11" style="color:#6b5a48">${m}</small>`:''}</span>${createur()?'<span class="chip test" title="Profil de test : tes vraies données sont dans Profil">TEST</span>':''}<button class="chip son" data-son aria-label="Son : ${{tout:'musique et sons',sons:'sons seulement',muet:'coupé'}[Son.mode()]}">${ic({tout:'note',sons:'son',muet:'muet'}[Son.mode()])}</button>`}
+ return`<span class="chip" role="button" tabindex="0" data-infoch="or" aria-label="${nb(S.gold)} or">${ic('or')}${nb(S.gold)}</span><span class="chip" role="button" tabindex="0" data-infoch="dr" aria-label="${S.dr||0} drachmes">${ic('drachme')}${S.dr||0}</span><span class="chip" role="button" tabindex="0" data-infoch="en" title="${c.prochain?`+${dec(c.taux)} dans ${m}`:'Énergie pleine'}" aria-label="${c.energy} énergie sur ${c.cap}">${ic('energie')}${c.energy}${c.prochain&&!createur()?`<small class="t11" style="color:#6b5a48">${m}</small>`:''}</span>${createur()?'<span class="chip test" title="Profil de test : tes vraies données sont dans Profil">TEST</span>':''}<button class="chip son" data-son aria-label="Son : ${{tout:'musique et sons',sons:'sons seulement',muet:'coupé'}[Son.mode()]}">${ic({tout:'note',sons:'son',muet:'muet'}[Son.mode()])}</button>`}
 setInterval(()=>{if(S.mode!=='aventure'||busy||document.hidden)return;const el=$('chips');if(el)el.innerHTML=chipsHtml(compute());const ch=Object.keys(RECON).find(k=>bati()[k]?.fin);if(ch&&onglet()==='village'&&etatBat(ch)==='actif'&&!document.querySelector('dialog[open]'))render()},1000);
 
 /* ===== Quêtes du jour (parchemin) et Boutique du marchand ===== */
