@@ -23,13 +23,13 @@ const Poupee = (() => {
  }
  function planche(vue, eq, sansBras) {
   if (!meta || !img[vue] || !img[vue].naturalWidth) return null;
-  const cle = vue + JSON.stringify(eq) + (sansBras ? 'sb' : ''); if (cache.has(cle)) return cache.get(cle);
+  const cle = vue + JSON.stringify(eq) + (sansBras ? 'sb' + sansBras : ''); if (cache.has(cle)) return cache.get(cle);
   const V = meta[vue], c = document.createElement('canvas'); c.width = V.w * V.n; c.height = V.h;
   const g = c.getContext('2d');
   const rowArme = vue === 'face' && eq.arme && /glaive|epee/.test(eq.arme[0]) ? V.rows[`arme.${eq.arme[0]}.${eq.arme[1]}`] : -1;
   for (const row of cles(vue, eq)) {
    if (row === rowArme) { tenue(g, img[vue], row, V); continue }
-   if ((vue === 'face' || vue === 'profil') && (row === V.rows.brasG || row === V.rows.brasD)) { if (!sansBras) brasDessine(g, img[vue], row, V); continue }
+   if ((vue === 'face' || vue === 'profil') && (row === V.rows.brasG || row === V.rows.brasD)) { if (!(sansBras === true || sansBras === 'D' && row === V.rows.brasD || sansBras === 'G' && row === V.rows.brasG)) brasDessine(g, img[vue], row, V); continue }
    if ((vue === 'face' || vue === 'profil') && row === V.rows.corps) {   // l'épaule du torse est retirée : c'est le haut du bras redessiné qui la forme
     g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h); const cx = vueCx(V);
     for (let f = 0; f < V.n; f++) { g.clearRect(f * V.w, 21, cx - 7, 11); if (vue === 'face') g.clearRect(f * V.w + cx + 7, 21, V.w - cx - 7, 11) }
@@ -120,16 +120,48 @@ const Poupee = (() => {
    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (has(nx, ny)) continue; const xx = X(nx), yy = sy + ny; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const i = (yy * W + xx) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
   g.putImageData(id, 0, 0);
  }
- function flex(eq) {
-  if (!meta || !img.face?.naturalWidth) return null;
-  const e = { ...eq }; delete e.arme; delete e.bouclier; const k = 'flex' + JSON.stringify(e); if (cache.has(k)) return cache.get(k);
-  const V = meta.face, base = planche('face', e, true), c = document.createElement('canvas'); c.width = V.w * 3; c.height = V.h; const g = c.getContext('2d'), cx = vueCx(V);
-  for (let f = 0; f < 3; f++) { g.drawImage(base, 0, 0, V.w, V.h, f * V.w, 0, V.w, V.h);
-   // épaule = bord du torse (la zone d'épaule du torse est vide : le bras s'y soude sans couture)
-   if (GRILLE[f]) { brasGrille(g, f * V.w + cx - 8, 27, false, GRILLE[f]); brasGrille(g, f * V.w + cx + 7, 27, true, GRILLE[f]) }
-   else { brasFlex(g, f * V.w + cx - 8, 27, false, f); brasFlex(g, f * V.w + cx + 7, 27, true, f) } }
+ // bras « capsules » simples (sans ombrage spécial) : P = [[ax, ay, bx, by, rayon], …]
+ function brasCaps(g, sx, sy, miroir, P) {
+  const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), M = new Set();
+  for (let y = -20; y <= 16; y++) for (let x = -16; x <= 4; x++) if (P.some(c => capsule(x, y, c))) M.add(x + ',' + y);
+  const [HI, BA, SH] = PEAU, has = (x, y) => M.has(x + ',' + y), X = x => miroir ? sx - x : sx + x;
+  for (const k of M) { const [x, y] = k.split(',').map(Number), xx = X(x), yy = sy + y; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue;
+   const c = !has(x, y + 1) ? SH : (!has(x - 1, y) && !miroir) || !has(x, y - 1) ? HI : (!has(x + 1, y) && !miroir) || (!has(x - 1, y) && miroir) ? SH : BA, i = (yy * W + xx) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 }
+  for (const k of M) { const [x, y] = k.split(',').map(Number);
+   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { if (has(x + a, y + b)) continue; const xx = X(x + a), yy = sy + y + b; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const i = (yy * W + xx) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
+  g.putImageData(id, 0, 0);
+ }
+ // petit bras de flex à l'échelle du bras normal (colonne de droite = soudure à l'épaule)
+ const PETIT = {
+  flex: ['.ooo.......', 'oHBSo......', 'oHBSo......', 'oBSSo......', '.oBSo.ooo..', '.oHSooHHBo.', '.oHDHHBBSo.', '.oHDHBBBBBB', '.oHBDBBBBBB', '.oSBBSSBBBB', '..oSSSSSSBB', '...oooooooo'],
+  serre: ['.ooo.......', 'oHBSo......', 'oHBSo.ooo..', 'oBSSooHHBo.', '.oBSoHHBSo.', '.oHDHHBBSo.', '.oHDHBBBSo.', '.oHDBBBBBBB', '.oHBDBBBBBB', '.oSBBSSBBBB', '..oSSSSSSBB', '...oooooooo']};
+ // arme brandie : on reprend le dessin de l'arme (poignée en bas) et on le pose dans le poing levé
+ function armeLevee(g, fx, V, eq, px, py) {
+  const r = eq.arme && V.rows[`arme.${eq.arme[0]}.${eq.arme[1]}`]; if (r == null) return;
+  const t = document.createElement('canvas'); t.width = V.w; t.height = V.h; const tg = t.getContext('2d'); tg.drawImage(img.face, 0, r * V.h, V.w, V.h, 0, 0, V.w, V.h);
+  const d = tg.getImageData(0, 0, V.w, V.h).data; let x0 = V.w, x1 = -1, y0 = V.h, y1 = -1;
+  for (let y = 0; y < V.h; y++) for (let x = 0; x < V.w; x++) if (d[(y * V.w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y) }
+  if (x1 < 0) return; const w = x1 - x0 + 1, h = y1 - y0 + 1;
+  g.drawImage(t, x0, y0, w, h, fx + Math.round(px - w / 2), Math.round(py - h + 6), w, h);
+ }
+ // poses de la vitrine (vue de face). Chaque pose = quelques images ; l'app les joue au hasard.
+ //  flex : un seul bras se plie (armes au sol) · hanches : poings sur les hanches · brandir : il lève son arme
+ const POSES_V = { flex: 3, hanches: 2, brandir: 2 };
+ function pose(eq, nom) {
+  if (!meta || !img.face?.naturalWidth || !POSES_V[nom]) return null;
+  const e = { ...eq }; if (nom !== 'brandir') { delete e.arme; delete e.bouclier } else delete e.arme;
+  const k = 'pose' + nom + JSON.stringify(eq); if (cache.has(k)) return cache.get(k);
+  const V = meta.face, n = POSES_V[nom], base = planche('face', e, nom === 'hanches' ? true : 'D'), c = document.createElement('canvas'); c.width = V.w * n; c.height = V.h; const g = c.getContext('2d'), cx = vueCx(V);
+  for (let f = 0; f < n; f++) { const fx = f * V.w; g.drawImage(base, 0, 0, V.w, V.h, fx, 0, V.w, V.h);
+   if (nom === 'flex') { if (f === 0) brasCaps(g, fx + cx - 8, 28, false, [[0, 1, -4, 5, 1.9], [-4, 5, -6, 0, 1.7], [-6.5, -1.5, -6.5, -1.5, 2]]); else brasGrille(g, fx + cx - 7, 29, false, f === 1 ? PETIT.flex : PETIT.serre) }
+   if (nom === 'hanches') { const P = f ? [[0, 0, -5, 5, 1.9], [-5, 5.5, -1.5, 10, 1.8], [-1, 10.5, -1, 10.5, 1.9]] : [[0, 0, -4, 6, 1.9], [-4, 6, -1, 10, 1.8], [-.5, 10.5, -.5, 10.5, 1.9]];
+    brasCaps(g, fx + cx - 8, 28, false, P); brasCaps(g, fx + cx + 7, 28, true, P) }
+   if (nom === 'brandir') { const P = f ? [[0, 0, -6, 0, 1.9], [-6, 0, -6, -6, 1.8], [-6, -7.5, -6, -7.5, 2]] : [[0, 0, -5, 4, 1.9], [-5, 4, -7, -1, 1.8], [-7, -2.5, -7, -2.5, 2]];
+    brasCaps(g, fx + cx - 8, 28, false, P); armeLevee(g, fx, V, eq, cx - 8 + P[2][0], 28 + P[2][1]) }
+  }
   cache.set(k, c); return c;
  }
+ const flex = eq => pose(eq, 'flex');
  const vueCx = V => V.w > 60 ? 27 : 24;
  // déforme une image (une frame) ligne par ligne : facteur de largeur k(y) autour d'un centre c(y)
  function remap(g, fx, V, lignes) {
@@ -220,5 +252,5 @@ const Poupee = (() => {
   const c = planche(vue, eq); if (!c) return '';
   if (!urls.has(c)) urls.set(c, c.toDataURL()); return urls.get(c);
  }
- return { charger, planche, url, urlHD, flex, get pret() { return !!meta }, get meta() { return meta } };
+ return { charger, planche, url, urlHD, flex, pose, POSES_V, get pret() { return !!meta }, get meta() { return meta } };
 })();
