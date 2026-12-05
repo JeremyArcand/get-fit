@@ -21,15 +21,15 @@ const Poupee = (() => {
   }
   return L;
  }
- function planche(vue, eq) {
+ function planche(vue, eq, sansBras) {
   if (!meta || !img[vue] || !img[vue].naturalWidth) return null;
-  const cle = vue + JSON.stringify(eq); if (cache.has(cle)) return cache.get(cle);
+  const cle = vue + JSON.stringify(eq) + (sansBras ? 'sb' : ''); if (cache.has(cle)) return cache.get(cle);
   const V = meta[vue], c = document.createElement('canvas'); c.width = V.w * V.n; c.height = V.h;
   const g = c.getContext('2d');
   const rowArme = vue === 'face' && eq.arme && /glaive|epee/.test(eq.arme[0]) ? V.rows[`arme.${eq.arme[0]}.${eq.arme[1]}`] : -1;
   for (const row of cles(vue, eq)) {
    if (row === rowArme) { tenue(g, img[vue], row, V); continue }
-   if ((vue === 'face' || vue === 'profil') && (row === V.rows.brasG || row === V.rows.brasD)) { brasDessine(g, img[vue], row, V); continue }
+   if ((vue === 'face' || vue === 'profil') && (row === V.rows.brasG || row === V.rows.brasD)) { if (!sansBras) brasDessine(g, img[vue], row, V); continue }
    if ((vue === 'face' || vue === 'profil') && row === V.rows.corps) {   // l'épaule du torse est retirée : c'est le haut du bras redessiné qui la forme
     g.drawImage(img[vue], 0, row * V.h, V.w * V.n, V.h, 0, 0, V.w * V.n, V.h); const cx = vueCx(V);
     for (let f = 0; f < V.n; f++) { g.clearRect(f * V.w, 21, cx - 7, 11); if (vue === 'face') g.clearRect(f * V.w + cx + 7, 21, V.w - cx - 7, 11) }
@@ -85,6 +85,37 @@ const Poupee = (() => {
    g.putImageData(id, 0, 0);
   }
  }
+ // pose « flex » (vue de face, une image) : armes posées, deux bras pliés vers le haut, biceps contractés
+ function brasFlex(g, sx, sy, miroir) {
+  const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), M = new Map();
+  const bul = x => x >= -5 && x <= -1 ? Math.round(2.2 * Math.sin(Math.PI * (x + 5.5) / 5)) : 0;
+  const dans = (x, y) => (x >= -7 && x <= 1 && y >= -bul(x) && y <= 4) || (x >= -10 && x <= -6 && y >= -8 && y <= 3 - (x === -10 ? 1 : 0)) || (x >= -11 && x <= -6 && y >= -12 && y <= -8 && !((x === -11 || x === -6) && y === -12));
+  for (let y = -15; y <= 6; y++) for (let x = -14; x <= 2; x++) if (dans(x, y)) M.set(x + ',' + y, 1);
+  const [HI, BA, SH, DP] = PEAU, set = (x, y, c) => { const X = miroir ? sx - x : sx + x, Y = sy + y; if (X < 0 || Y < 0 || X >= W || Y >= H) return; const i = (Y * W + X) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 };
+  for (const k of M.keys()) { const [x, y] = k.split(',').map(Number), haut = !M.has(x + ',' + (y - 1)), bas = !M.has(x + ',' + (y + 1)), g0 = !M.has((x - 1) + ',' + y), dr = !M.has((x + 1) + ',' + y);
+   let c = BA; if (haut || g0) c = HI; if (bas || (dr && x < -7)) c = SH;
+   if (x > -6 && y === 2 && x < 0) c = SH;            // pli sous le biceps
+   if ((y === -10 || y === -11) && x > -11 && x < -6 && (x + y) % 2 === 0) c = SH; // doigts
+   if (x === -6 && y >= 0 && y <= 1) c = DP;          // pli du coude
+   set(x, y, miroir ? (c === HI ? BA : c === SH && g0 ? BA : c) : c) }
+  // contour seulement là où il n'y a rien (le bras se fond dans le torse)
+  for (const k of M.keys()) { const [x, y] = k.split(',').map(Number);
+   for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (M.has(nx + ',' + ny)) continue; const X = miroir ? sx - nx : sx + nx, Y = sy + ny; if (X < 0 || Y < 0 || X >= W || Y >= H) continue; const i = (Y * W + X) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
+  g.putImageData(id, 0, 0);
+ }
+ function flex(eq) {
+  if (!meta || !img.face?.naturalWidth) return null;
+  const e = { ...eq }; delete e.arme; delete e.bouclier; const k = 'flex' + JSON.stringify(e); if (cache.has(k)) return cache.get(k);
+  const V = meta.face, base = planche('face', e, true), c = document.createElement('canvas'); c.width = V.w; c.height = V.h; const g = c.getContext('2d');
+  g.drawImage(base, 0, 0, V.w, V.h, 0, 0, V.w, V.h);
+  const t = document.createElement('canvas'); t.width = V.w; t.height = V.h; const tg = t.getContext('2d');
+  for (const [r, gauche] of [[V.rows.brasG, 1], [V.rows.brasD, 0]]) {
+   tg.clearRect(0, 0, V.w, V.h); tg.drawImage(img.face, 0, r * V.h, V.w, V.h, 0, 0, V.w, V.h); const d = tg.getImageData(0, 0, V.w, V.h).data;
+   let x0 = 1e9, x1 = -1, y0 = 1e9; for (let y = 0; y < V.h; y++) for (let x = 0; x < V.w; x++) if (d[(y * V.w + x) * 4 + 3]) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y) }
+   if (x1 < 0) continue; const g2 = (x0 + x1) / 2 < vueCx(V);
+   brasFlex(g, g2 ? x0 + 3 : x1 - 3, y0 + 1, !g2) }
+  cache.set(k, c); return c;
+ }
  const vueCx = V => V.w > 60 ? 27 : 24;
  // déforme une image (une frame) ligne par ligne : facteur de largeur k(y) autour d'un centre c(y)
  function remap(g, fx, V, lignes) {
@@ -121,7 +152,7 @@ const Poupee = (() => {
   og.putImageData(od, 0, 0); return o;
  }
  // visage redessiné à ×2 : sourcils, yeux (blanc, iris, reflet), nez, bouche. mode : 'cligne' | 'fatigue'
- function visage(d, W, ox, oy, mode) {
+ function visage(d, W, ox, oy, mode, regard) {
   // on ne dessine que sur la peau visible (pas sur un casque qui couvre le visage)
   const nu = (x, y) => { const i = ((y + oy) * W + x + ox) * 4; return x + ox >= 0 && x + ox < W && (estPeau(d, i) || d[i + 3] > 200 && d[i] + d[i + 1] + d[i + 2] < 200 && d[i] > d[i + 2] + 10 && y >= 32 && y <= 36) };
   let peau = 0; for (let y = 36; y < 46; y++) for (let x = 44; x < 58; x++) if (nu(x, y)) peau++;
@@ -131,7 +162,7 @@ const Poupee = (() => {
   for (let y = 32; y < 48; y++) for (let x = 38; x < 64; x++) { const i = ((y + oy) * W + x + ox) * 4; if (x + ox >= 0 && x + ox < W && estPeau(d, i)) px(x, y, x >= 59 ? SH : x <= 41 && y < 40 ? HI : BA) }
   for (const [a, b] of [[43, 48], [54, 59]]) for (let x = a; x < b; x++) { px(x, 31, SOUR); if (x > a && x < b - 1) px(x, 30, SOUR) }
   if (mode === 'cligne') { for (const [a, b] of [[44, 48], [54, 58]]) for (let x = a; x < b; x++) px(x, 35, CONT) }
-  else for (const [a, b, ix] of [[44, 48, 44], [54, 58, 54]]) {
+  else for (const [a, b, i0] of [[44, 48, 44], [54, 58, 54]]) { const ix = regard == null ? i0 : a + 1 + regard;
    for (let x = a; x < b; x++) { px(x, 33, CONT); px(x, 34, BL); px(x, 35, BL) }
    for (const y of [34, 35]) { px(ix, y, IR); px(ix + 1, y, IR) } px(ix + 1, 34, [255, 255, 255]);
    if (mode === 'fatigue') for (let x = a; x < b; x++) { px(x, 34, SH); px(x, 37, SH) }
@@ -160,13 +191,13 @@ const Poupee = (() => {
    let a = -1, b = -1; const fx0 = f * V.w * 2, fx1 = fx0 + V.w * 2;
    for (let x = fx0; x < fx1; x++) if (d[(24 * W + x) * 4 + 3] > 200) { if (a < 0) a = x; b = x }
    if (a < 0 || b - a < 20) continue;
-   visage(d, W, Math.round((a + b) / 2 - 49), 0, o.cligne ? 'cligne' : o.mine === 'fatigue' ? 'fatigue' : null);
+   visage(d, W, Math.round((a + b) / 2 - 49), 0, o.cligne ? 'cligne' : o.mine === 'fatigue' ? 'fatigue' : null, o.regard);
   }
   ombre(d, W, H, o.mine); gg.putImageData(id, 0, 0); return g;
  }
  const cacheHD = new Map();
  function urlHD(c, vue, o = {}) {
-  if (!c) return ''; const k = vue + (o.cligne ? 'c' : '') + (o.mine || ''); let m = cacheHD.get(c); if (!m) { m = {}; if (cacheHD.size > 30) cacheHD.clear(); cacheHD.set(c, m) }
+  if (!c) return ''; const k = vue + (o.cligne ? 'c' : '') + (o.regard ?? '') + (o.mine || ''); let m = cacheHD.get(c); if (!m) { m = {}; if (cacheHD.size > 30) cacheHD.clear(); cacheHD.set(c, m) }
   return m[k] ??= hd(c, vue, o).toDataURL();
  }
  const urls = new Map();
@@ -174,5 +205,5 @@ const Poupee = (() => {
   const c = planche(vue, eq); if (!c) return '';
   if (!urls.has(c)) urls.set(c, c.toDataURL()); return urls.get(c);
  }
- return { charger, planche, url, urlHD, get pret() { return !!meta }, get meta() { return meta } };
+ return { charger, planche, url, urlHD, flex, get pret() { return !!meta }, get meta() { return meta } };
 })();
