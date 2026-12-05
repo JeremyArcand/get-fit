@@ -860,7 +860,7 @@ function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||syncEnCours)retur
  minuteurJeu=setTimeout(async()=>{try{const r=await fetch(G.url.replace(/\/$/,'')+'/save',{method:'PUT',headers:{Authorization:'Bearer '+G.token,'Content-Type':'application/json'},body:JSON.stringify(etatJeu())});
   const j=await r.json();if(j.plusRecente)syncGarmin(false)}catch(e){}},1500)}
 async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
- try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0))appliquerJeu(J);payerPas();G.last=Date.now();G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
+ try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0))appliquerJeu(J);payerPas();G.last=Date.now();if(force)G.lf=G.last;G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
  catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='profil')render()}finally{syncEnCours=false}}
 function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
  if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
@@ -2075,7 +2075,8 @@ document.addEventListener('input',ev=>{if(ev.target.id==='mM')document.getElemen
 document.addEventListener('change',ev=>{const k=ev.target.dataset?.cr;if(!k||!createur())return;S.cr??={};const v=ev.target.value;
  if(k==='ennemi')S.cr.ennemi=v||null;else{const n=parseInt(v);S.cr[k]=n?Math.max(+ev.target.min,Math.min(+ev.target.max,n)):null}save();render();toast('Réglage appliqué')});
 render();
-const syncAuto=()=>{const G=gx();if(S.source==='garmin'&&G&&(!G.last||Date.now()-G.last>6e5))syncGarmin(false)};
+/* à l'ouverture : si la dernière vraie relecture chez Garmin date de plus de 15 min, on la redemande (nouvelle séance visible sans attendre l'heure) */
+const syncAuto=()=>{const G=gx();if(S.source!=='garmin'||!G)return;const f=!G.lf||Date.now()-G.lf>9e5;if(f||!G.last||Date.now()-G.last>6e5)syncGarmin(f)};
 syncAuto();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAuto()});
 fetch('assets/scenes/saga_nodes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SAGA=j;migrer10();save()}).catch(()=>{sagaErr=true}).finally(()=>{if(onglet()==='carte')render()});
 fetch('assets/sprites/ennemis/sheets.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SHEETS=j;if(onglet()==='carte'&&SAGA)render()}).catch(()=>{});
