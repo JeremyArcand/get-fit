@@ -2,7 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Get Fit — prototype</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#c4623a">
@@ -20,7 +22,7 @@
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
 .app{max-width:440px;margin:0 auto;min-height:100vh;padding:0 14px 96px}
-header{display:flex;justify-content:space-between;align-items:center;padding:16px 2px 8px}
+header{display:flex;justify-content:space-between;align-items:center;padding:calc(16px + env(safe-area-inset-top)) 2px 8px}
 h1,h2,h3{font-family:Cinzel,serif;margin:0;line-height:1.1}
 h1{font-size:24px}h2{font-size:19px;margin:18px 0 10px}h3{font-size:16px}
 .date{font-size:13px;color:var(--mute)}
@@ -128,7 +130,7 @@ dialog.duel::backdrop{background:#000a}
 body.suivi{color-scheme:light}
 body.suivi .app{padding-left:16px;padding-right:16px}
 img.px{image-rendering:pixelated;flex:none;display:block}
-header{align-items:flex-end;padding:16px 0 6px}
+header{align-items:flex-end;padding:calc(16px + env(safe-area-inset-top)) 0 6px}
 h1{font-weight:800;font-size:26px}
 .niv{font:12px Silkscreen,monospace;background:#1b1410;color:#ffcf3a;padding:4px 8px;border-radius:4px;white-space:nowrap}
 .meander{height:8px;margin:4px 0 10px;border-radius:0;opacity:.6;background:repeating-linear-gradient(90deg,#c4623a 0 8px,transparent 8px 14px)}
@@ -182,7 +184,7 @@ body.aventure .app{display:none}
 .rangs{display:flex;gap:3px;margin-top:3px}.rangs i{width:14px;height:6px;border-radius:2px;background:#e1cfb6}.rangs i.on{background:#c4623a}
 .crg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.crl{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--mute)}.crl input,.crl select{font:600 15px Figtree;padding:8px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink)}
 .btn.mini{padding:6px 10px;font-size:13px;min-height:36px}
-.advView{position:absolute;inset:0;overflow:auto;padding:84px 14px 90px;background:var(--bg)}
+.advView{position:absolute;inset:0;overflow:auto;padding:calc(84px + env(safe-area-inset-top)) 14px 90px;background:var(--bg)}
 .advView.plein{padding:0;overflow:hidden;background:#000}
 .routeBox{position:absolute;inset:0;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:none}
 .route-etq{position:absolute;translate:-50% -100%;background:#1b1410e6;color:#f3e7d6;border:2px solid #c4623a;border-radius:8px;padding:3px 9px;font:12px/1.35 Figtree,sans-serif;white-space:nowrap;text-align:center;pointer-events:none;transition:opacity .2s;box-shadow:0 3px 10px #0006}
@@ -193,8 +195,8 @@ body.aventure .app{display:none}
 .rvue small{display:block;font:600 11px Figtree,sans-serif;color:#6b5a48}
 .rpanel{position:absolute;left:10px;right:10px;bottom:calc(76px + env(safe-area-inset-bottom));z-index:2;display:flex;gap:8px;align-items:center;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;border-radius:14px;padding:10px 12px;box-shadow:3px 3px 0 #1b1410}
 .adv:not([data-tab=village]) .world,.adv:not([data-tab=village]) .heroCard,.adv[data-tab=village] .advView{display:none}
-.hud{position:absolute;left:0;right:0;top:0;padding:14px 12px 10px;display:flex;justify-content:space-between;align-items:center}
-.adv:not([data-tab=village]) .hud{background:var(--bg);border-bottom:2px solid var(--line)}
+.hud{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 12px 10px;display:flex;justify-content:space-between;align-items:center}
+.adv .hud{background:none!important;border-bottom:0!important;z-index:4;pointer-events:none}.adv .hud>*{pointer-events:auto}
 .adv[data-tab=heros] .hud{background:#d9be8c;border-bottom-color:#b8975f}.adv[data-tab=carte] .hud{background:transparent;border-bottom:0}.adv.show[data-tab=carte]{background:#5aa9e6}.adv.show[data-tab=heros]{background:#d9be8c}
 .chip{background:#fff8ec;color:#1b1410;border:2px solid #1b1410;border-radius:99px;padding:4px 10px;font:12px Silkscreen,monospace}
 .back{border:2px solid #1b1410;background:#fffaf2;color:#1b1410;border-radius:12px;min-height:44px;padding:0 12px;font:800 13px Figtree;display:flex;gap:6px;align-items:center;cursor:pointer}
@@ -325,7 +327,7 @@ dialog.fiche .banniere{border-bottom:4px solid #4a2e18;margin:-2px -2px 0}
 .invg button{display:grid;place-items:center;padding:0;border:0;background:none;cursor:pointer}
 .hv .vide{padding:10px;font-size:13px;color:#5a4330}
 .chip{display:inline-flex;align-items:center;gap:4px}
-@media (max-width:430px){.hud{padding:12px 8px 8px}.hud #chips{gap:4px!important}.chip{padding:3px 6px;font-size:11px}.chip small{display:none}.back{padding:0 9px;font-size:0;gap:0}.back img{width:20px;height:20px}}
+@media (max-width:430px){.hud{padding:calc(12px + env(safe-area-inset-top)) 8px 8px}.hud #chips{gap:4px!important}.chip{padding:3px 6px;font-size:11px}.chip small{display:none}.back{padding:0 9px;font-size:0;gap:0}.back img{width:20px;height:20px}}
 .chip.son{padding:4px 7px;cursor:pointer;font:inherit}
 .chip.test{background:#ce3c34;color:#fff;border-color:#1b1410;font-weight:800}
 /* carte : bouton image + carte d'ensemble par-dessus la route */
@@ -566,6 +568,10 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .traitsN{display:flex;flex-wrap:wrap;gap:4px;margin:6px 0 2px}.traitsN span{font:700 11px Figtree,sans-serif;padding:2px 7px;border-radius:9px;background:#efe3cc;color:#5a4636}.traitsN .fa{background:#dcefd2;color:#2f6a2a}.traitsN .re{background:#f6dcd3;color:#8a3324}
 .vitrine:has(.bonusD[open]){position:relative;z-index:30}.bonusD{position:relative;margin-top:4px;z-index:30}.bonusD summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:4px;font:800 12px Figtree,sans-serif;padding:3px 9px;border:2px solid #1b1410;background:#fffaf2;color:#1b1410;box-shadow:2px 2px 0 #1b1410}.bonusD summary::-webkit-details-marker{display:none}.bonusD[open] summary{background:#e9b48f}
 .bonusP{position:absolute;right:-4px;top:calc(100% + 6px);z-index:30;width:286px;padding:8px 10px;background:#fffaf2;color:#1b1410;border:2px solid #1b1410;box-shadow:3px 3px 0 #1b1410;font:600 12px Figtree,sans-serif}.bonusP span{white-space:nowrap}.bonusP div{display:flex;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #e1cfb6}.bonusP div:last-child{border:0}.bonusP b{text-align:right}
+.vitrine{align-items:stretch!important}.vinfo{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:6px 2px 4px!important}
+.stg{display:grid;grid-template-columns:1fr 1fr;gap:5px;width:100%;margin-top:2px}.stg div{display:flex;align-items:center;gap:4px;padding:5px 6px;background:#f6e7c8;border:2px solid #c9a56f;min-width:0}.stg span{font:800 10px Figtree,sans-serif;color:#7a5c3a;letter-spacing:.03em}.stg b{margin-left:auto;font:800 15px Figtree,sans-serif;color:#3a2616;font-variant-numeric:tabular-nums}
+.vinfo .bonusD{align-self:stretch;margin-top:auto}.vinfo .bonusD summary{width:100%;justify-content:center;box-sizing:border-box}
+.vinfo .nomh{font:800 18px Cinzel,serif;color:#3a2616;line-height:1.1}
 .bataille .jaugeS{flex:1;color:#fff;font:800 12px Figtree,sans-serif;text-shadow:0 1px 0 #1b1410}
 .bataille .jS{position:relative;height:18px;margin-top:4px;border:3px solid #1b1410;border-radius:10px;background:#0d1a3a;overflow:hidden;box-shadow:0 3px 0 #1b1410}
 .bataille .jS i{display:block;height:100%;width:0;border-radius:6px;transition:width .3s,background .3s}
@@ -1358,7 +1364,7 @@ function vHeros(c){const t=totaux(),gr={};
  const L=Object.values(gr).sort((a,b)=>b[0].r-a[0].r||b[0].p-a[0].p||a[0].n.localeCompare(b[0].n)),nbO=L.reduce((s,g)=>s+g.length,0);
  return`<div class="hv"><div class="vitrine"><div class="scene2">${animalActif()?`<div class="anivit">${spriteAni(animalActif(),48)}</div>`:''}<div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div></div>
  <div class="vinfo"><div class="nomh">${rang(c)}</div><span class="tagb">${ic('niveau')}Niveau ${c.hero}</span>
- <div class="stl">${ic('atk',1)}Attaque<b>+${t.atk}</b></div><div class="stl">${ic('def',1)}Défense<b>+${t.def}</b></div><div class="stl">${ic('pv',1)}PV<b>+${t.pv}</b></div><div class="stl">${ic('pas',1)}Esquive<b>${statsHeros(c).esq} %</b></div>
+ ${(()=>{const H=statsHeros(c);return`<div class="stg"><div title="Attaque">${ic('atk')}<span>ATK</span><b>${H.atk}</b></div><div title="Défense">${ic('def')}<span>DEF</span><b>${H.def}</b></div><div title="Points de vie">${ic('pv')}<span>PV</span><b>${H.pv}</b></div><div title="Esquive">${ic('pas')}<span>ESQ</span><b>${H.esq}%</b></div></div>`})()}
  ${(()=>{const H=statsHeros(c),k=H.corps,L=[['Critique',`${H.crit} % · dégâts ×${H.critD.toFixed(2)}`],['Attaque spéciale',`×${H.spe.toFixed(1)}`],['Force (28 j)',`${k.force} séance${k.force>1?'s':''} · ATK +${Math.round(k.atkP*100)} %, DEF +${Math.round(k.defP*100)} %`],['Cardio (28 j)',`${k.cardio} min · PV +${Math.round(k.pvP*100)} %`],['Pas (7 j)',`${nb(k.pas7)}/j · esquive +${k.esq} %`],['Sommeil',`${k.nuit} · critique ${k.crit} %`]];
   return`<details class="bonusD"><summary>${ic('plus')}Bonus</summary><div class="bonusP">${L.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></details>`})()}${(S.equipe||[]).length?`<div class="lig t12">${ic('def')}Équipe : ${S.equipe.map(id=>perso(id)[1]).join(', ')}</div><div>${stPerso(Object.fromEntries(Object.entries(bonusPersos()).filter(([,v])=>v)))}</div>`:''}</div></div>
  <h3 class="rub">${ic('def')}Équipement porté</h3><div class="eqg">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}" data-slot="${k}" aria-label="${esc(o.n)}, ${RAR[o.r][0]}">${slotO(o)}<span class="nm">${nomObj(o)}</span>${rar(o)}</button>`:`<div data-slot="${k}"><span class="slotI">${icObj(k,32)}</span><span class="nm">${v[0]}</span><span class="t11">vide</span></div>`}).join('')}</div>
