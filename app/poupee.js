@@ -89,8 +89,20 @@ const Poupee = (() => {
  const POSES = [
   [[0, 1, -5, 6, 2.3], [-5, 6, -9, 2, 2], [-10, 0, -10, 0, 2.4], [-2.5, 3, -2.5, 3, 2]],
   [[1, 1, -7, 2, 2.3], [-8, 1, -8.5, -4, 2.1], [-8.5, -6.5, -8.5, -6.5, 2.5], [-3.5, -.2, -3.5, -.2, 2.4], [1, -.5, 1, -.5, 2.2]],
-  [[1, 1, -7, 2, 2.3], [-8, 1, -8, -4, 2.1], [-8, -6.5, -8, -6.5, 2.5], [-3.5, -.8, -3.5, -.8, 2.9], [1, -.8, 1, -.8, 2.4]]];
+  [[1, 1.5, -7, 2, 2.2], [-8, 1, -7.5, -4, 2.1], [-7.5, -6.5, -7.5, -6.5, 2.5], [-3.5, -1.3, -3.5, -1.3, 3], [1, -.6, 1, -.6, 2.4]]];
  const capsule = (x, y, [ax, ay, bx, by, r]) => { const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy, t = L ? Math.max(0, Math.min(1, ((x - ax) * dx + (y - ay) * dy) / L)) : 0, px = ax + t * dx - x, py = ay + t * dy - y; return px * px + py * py <= r * r };
+ // bras du flex dessinés à la main (colonne 0 = x −11, ligne 0 = y −9 ; à droite, le bras se soude au torse)
+ // H clair · B peau · S ombre · D creux · o contour (seulement là où il n'y a rien)
+ const GRILLE = {
+  1: ['..oooo.........', '.oHBBSo........', '.oHBBSo........', '.oBSBSo........', '..oBBSo..oooo..', '..oHBSo.oHHBBo.', '..oHBSooHHBBBSo', '..oHBDDHHBBBBSo', '..oHBBDHBBBBBBB', '..oHBBDBBBBBBBB', '..oHBBBDSSBBBBB', '..oSBBBBBBBBBBB', '...oSSSSSSSSSSB', '....ooooooooooo'],
+  2: ['...oooo........', '..oHBBSo.......', '..oHBBSo.oooo..', '..oBSBSooHHBBo.', '...oBBSoHHHBBSo', '...oHBDHHHBBBSo', '...oHBDHHBBBBSo', '...oHBDHBBBBBSo', '..oHBBDBBBBBBBB', '..oHBBBDBBBBBBB', '..oHBBBBDSSBBBB', '..oSBBBBBBBBBBB', '...oSSSSSSSSSSB', '....ooooooooooo']};
+ function brasGrille(g, sx, sy, miroir, G) {
+  const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), [HI, BA, SH, DP] = PEAU, C = { H: HI, B: BA, S: SH, D: DP };
+  G.forEach((ligne, r) => [...ligne].forEach((ch, k) => { if (ch === '.') return; const x = k - (ligne.length - 3), y = r - 9, xx = miroir ? sx - x : sx + x, yy = sy + y; if (xx < 0 || yy < 0 || xx >= W || yy >= H) return;
+   const i = (yy * W + xx) * 4; if (ch === 'o') { if (avant[i + 3] > 200) return; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255; return }
+   const c = C[ch]; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255 }));
+  g.putImageData(id, 0, 0);
+ }
  function brasFlex(g, sx, sy, miroir, pose) {
   const W = g.canvas.width, H = g.canvas.height, id = g.getImageData(0, 0, W, H), d = id.data, avant = new Uint8ClampedArray(d), M = new Set(), P = POSES[pose];
   for (let y = -16; y <= 10; y++) for (let x = -15; x <= 4; x++) if (P.some(c => capsule(x, y, c))) M.add(x + ',' + y);
@@ -100,6 +112,9 @@ const Poupee = (() => {
    let c = BA; if (haut || (!has(x - 1, y) && !miroir)) c = HI; if (bas) c = SH; if (!has(x - 1, y) && miroir) c = BA;
    if (pose && x > -7 && x < 0 && y === 2) c = SH;                        // pli sous le biceps
    if (pose && y >= -8 && y <= -6 && (x + y) % 2 === 0 && x < -6) c = SH;  // doigts du poing
+   // biceps : sommet éclairé, sillon foncé qui le sépare de l'épaule et de l'avant-bras
+   if (pose) { const [bx, by, , , br] = P[3], dx = x - bx, dy = y - by, dd = Math.sqrt(dx * dx + dy * dy);
+    if (dd <= br) { if (dy < -br * .35 && dx > -1.5 && dx < 1.5 && !haut) c = HI; if (dd > br - 1.05 && (dx > 1.2 || dx < -1.4) && dy > -br * .6 && !haut && !bas) c = DP; if (dd > br - 1.05 && dy > .6 && !bas && dx > -2 && dx < 2) c = SH } }
    set(x, y, c) }
   for (const k of M) { const [x, y] = k.split(',').map(Number);
    for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + a, ny = y + b; if (has(nx, ny)) continue; const xx = X(nx), yy = sy + ny; if (xx < 0 || yy < 0 || xx >= W || yy >= H) continue; const i = (yy * W + xx) * 4; if (avant[i + 3] > 200 || d[i + 3] > 200) continue; d[i] = CONT[0]; d[i + 1] = CONT[1]; d[i + 2] = CONT[2]; d[i + 3] = 255 } }
@@ -111,7 +126,8 @@ const Poupee = (() => {
   const V = meta.face, base = planche('face', e, true), c = document.createElement('canvas'); c.width = V.w * 3; c.height = V.h; const g = c.getContext('2d'), cx = vueCx(V);
   for (let f = 0; f < 3; f++) { g.drawImage(base, 0, 0, V.w, V.h, f * V.w, 0, V.w, V.h);
    // épaule = bord du torse (la zone d'épaule du torse est vide : le bras s'y soude sans couture)
-   brasFlex(g, f * V.w + cx - 8, 27, false, f); brasFlex(g, f * V.w + cx + 7, 27, true, f) }
+   if (GRILLE[f]) { brasGrille(g, f * V.w + cx - 8, 27, false, GRILLE[f]); brasGrille(g, f * V.w + cx + 7, 27, true, GRILLE[f]) }
+   else { brasFlex(g, f * V.w + cx - 8, 27, false, f); brasFlex(g, f * V.w + cx + 7, 27, true, f) } }
   cache.set(k, c); return c;
  }
  const vueCx = V => V.w > 60 ? 27 : 24;
