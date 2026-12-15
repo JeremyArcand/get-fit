@@ -661,7 +661,7 @@ const ZONES=[
 {id:'village',nom:'Village',de:'du village',lvl:1,req:s=>true},
 {id:'arcadie',nom:"Forêt d'Arcadie",de:"d'Arcadie",lvl:2,req:s=>true},
 {id:'parnasse',nom:'Grottes du Parnasse',de:'du Parnasse',lvl:6,req:s=>true},
-{id:'volcan',nom:"Volcan d'Héphaïstos",de:"d'Héphaïstos",lvl:9,req:s=>true},
+{id:'volcan',nom:"Volcan d'Héphaïstos",de:"d'Héphaïstos",lvl:9,req:s=>!early(),txt:'Mid game : héros niv. 10',now:s=>`Héros niv. ${s.hero}`},
 {id:'crete',nom:'Labyrinthe de Crète',de:'de Crète',lvl:13,req:s=>s.agora>=6,txt:'Agora 6',now:s=>s.agora},
 {id:'olympe',nom:'Mont Olympe',de:"de l'Olympe",lvl:10,req:s=>s.stade>=5,txt:'Stade 5',now:s=>s.stade},
 {id:'enfers',nom:'Les Enfers',de:'des Enfers',lvl:18,req:s=>s.forge>=8&&s.stade>=8&&s.agora>=8,txt:'Tous les bâtiments 8',now:s=>`Forge ${s.forge}, Stade ${s.stade}, Agora ${s.agora}`}];
@@ -696,6 +696,8 @@ const gauss=(s,m,d)=>m+d*((rnd(s)+rnd(s+.5)+rnd(s+.7)-1.5)*1.4);
 let S=load()||fresh();
 S.mode??='suivi';S.tabS??='jour';S.tabA??='village';if(S.source!=='garmin')S.source='createur';
 S.seq??=0;S.eq??={};S.deco??=[];
+/* Early game (15 déc. 2026) : la partie Garmin repart de zéro une fois (le héros commence niveau 1 aujourd'hui ; tes données Garmin restent) */
+if(S.source==='garmin'&&!S.eg1){const hier=(d=>{d.setDate(d.getDate()-1);return d.toLocaleDateString('fr-CA')})(new Date());S={days:S.days||[],quests:[],inv:[],gold:150,seq:0,eq:{},deco:[],source:'garmin',mode:S.mode,tabS:S.tabS,tabA:'village',eg1:Date.now(),debut:new Date().toLocaleDateString('fr-CA'),paye:hier,v10:1,niv:{}};try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}}
 /* anciennes sauvegardes : objets {n, r:'Rare'} → {id, s:emplacement, n, r:0-4, p:amélioration} */
 S.inv=S.inv.map(o=>o.id?o:{id:++S.seq,s:{Glaive:'arme',Lance:'arme',Bouclier:'bouclier',Casque:'casque',Cnémides:'armure',Amulette:'amulette'}[o.n.split(' ')[0]]||'amulette',n:o.n.replace(" de d'"," d'"),r:Math.max(0,RAR.findIndex(x=>x[0]===o.r)),p:0});
 S.inv.forEach(o=>{if(!MOD[o.s])o.s='amulette';o.m=modId(o)});
@@ -713,6 +715,8 @@ function save(){S.t=Date.now();try{localStorage.setItem('getfit-proto',JSON.stri
 const cost=n=>Math.round(100*1.25**(n-1));
 /* L'or gagné grandit avec le niveau du héros : +12 % par niveau */
 let HERO_L=1;const orH=()=>1+.12*(HERO_L-1);
+/* Phases : early game (héros < 10 ou Parnasse pas fini) → mid game. Le mode créateur voit tout. */
+const phaseJ=()=>createur()||HERO_L>=10&&(S.saga||0)>=20?'mid':'early',early=()=>phaseJ()==='early';
 const tgt=s=>TH.filter(t=>s>=t).length;
 function Bld(){return{l:1,rec:1,cd:0,last:-99}}
 function stepB(b,day,target,active){if(active)b.last=day;b.cd--;if(target>b.l&&b.cd<=0&&day-b.last<=7){b.l++;b.cd=b.l<=b.rec?4:14;b.rec=Math.max(b.rec,b.l);b.up=day}const idle=day-b.last;if(idle>=14&&idle%14===0)b.l=Math.max(Math.ceil(b.rec/2),b.l-1)}
@@ -724,7 +728,7 @@ function compute(){
   if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*.32*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25+.03*(nivB('temple')-1);g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
   else bank=Math.min(bank+13,40);
   if(d.etat==='Fatigué')energy=Math.max(0,energy-10);
-  g+=Math.min(d.steps||0,10000)/1000*2+(S.xpj?.[d.date||(i===n-1?jourISO():'-')]||0);d.xp=Math.round(g);xp+=g;
+  g+=Math.min(d.steps||0,10000)/1000*2+(S.xpj?.[d.date||(i===n-1?jourISO():'-')]||0);if(S.debut&&d.date&&d.date<S.debut)g=0;d.xp=Math.round(g);xp+=g;
   while(xp>=cost(lvl)){xp-=cost(lvl);lvl++}
   for(const q of S.quests)if(q.day===i)energy-=20;
   const w0=Math.max(0,i-27),card=D.slice(w0,i+1).reduce((s,x)=>s+x.acts.filter(a=>CAT[a.t]==='cardio').reduce((u,a)=>u+a.mins,0),0)/4;
@@ -867,7 +871,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
+const JEU=['eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -877,7 +881,7 @@ function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||syncEnCours)retur
  minuteurJeu=setTimeout(async()=>{try{const r=await fetch(G.url.replace(/\/$/,'')+'/save',{method:'PUT',headers:{Authorization:'Bearer '+G.token,'Content-Type':'application/json'},body:JSON.stringify(etatJeu())});
   const j=await r.json();if(j.plusRecente)syncGarmin(false)}catch(e){}},1500)}
 async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
- try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0))appliquerJeu(J);payerPas();G.last=Date.now();if(force)G.lf=G.last;G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
+ try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0)||J.eg1&&(!S.eg1||J.eg1<S.eg1))appliquerJeu(J);payerPas();G.last=Date.now();if(force)G.lf=G.last;G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
  catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='profil')render()}finally{syncEnCours=false}}
 function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
  if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
@@ -1112,12 +1116,12 @@ function vScene(c){const f=c.hero>=15?2:c.hero>=5?1:0,img=id=>id==='forge'?`forg
  ${Object.entries(VJ.chemins).filter(([k])=>actif(k)).map(([k,[x,y,w,h]])=>`<img class="chem" src="assets/ile/chemin_${k}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">`).join('')}
  ${VEG.filter(([n,x,y])=>!VJ.retirer.some(r=>r[0]===n&&r[1]===x&&r[2]===y)).map(([n,x,y,w,h,d],i)=>`<img class="veg${/rocher/.test(n)||i%3?'':' arbre'}" src="assets/ile/${n}.png" alt="" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d};animation-delay:${(x/160-10).toFixed(2)}s">`).join('')}
  ${DECO.filter(d=>S.deco.includes(d[0])).map(d=>DECO_ILE[d[0]].map(k=>`<img src="assets/ile/${k.replace(/2$/,'')}.png" alt="${esc(d[1])}" style="${at(k)}">`).join('')).join('')}
- ${BATS.map(([id,nom])=>{const e=etatBat(id);if(e==='actif')return`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button>`;const[x,y,w,h,d]=VJ.ruines[id];return`<button class="bat ${e}" data-bat="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="${nom} en ruine"><img src="assets/ile/${id==='maison'?'chantier':'ruine_'+id}.png" alt="" width="${w}" height="${h}">${e==='chantier'?'<span class="echaf"></span>':''}</button>`}).join('')}
+ ${BATS.filter(([id])=>id!=='colisee'||!early()).map(([id,nom])=>{const e=etatBat(id);if(e==='actif')return`<button class="bat" data-bat="${id}" style="${at(img(id))}" aria-label="${nom}, ${plaqueBat(id,c)}"><img src="assets/ile/${img(id)}.png" alt="" width="${ISO[img(id)][2]}" height="${ISO[img(id)][3]}"></button>`;const[x,y,w,h,d]=VJ.ruines[id];return`<button class="bat ${e}" data-bat="${id}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="${nom} en ruine"><img src="assets/ile/${id==='maison'?'chantier':'ruine_'+id}.png" alt="" width="${w}" height="${h}">${e==='chantier'?'<span class="echaf"></span>':''}</button>`}).join('')}
  ${PLOTS.map(([x,y,w,h,d],i)=>i<4?'':`<button class="bat" data-terrain="${i}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="Terrain à bâtir"><img src="assets/ile/chantier.png" alt="" width="${w}" height="${h}"></button>`).join('')}
  <button class="bat portail" data-portail style="${at('portail')}" aria-label="Portail vers la carte d'aventure"><img src="assets/ile/portail.png" alt="" width="${ISO.portail[2]}" height="${ISO.portail[3]}"></button>
  ${(([x,y,d])=>`<div class="herosV" id="herosV" style="transform:translate(${x-12}px,${y-34}px);z-index:${d+2}"><div class="hfig" data-poupee="face" role="img" aria-label="Ton héros"></div><div class="hmar" data-poupee="faceMarche"></div><div class="hdos" data-poupee="dos"></div></div>${animalActif()?`<div class="anile" id="aniV" style="transform:translate(${x+2}px,${y-30}px);z-index:${d+1}">${spriteAni(animalActif(),32)}</div>`:''}`)(tEcran(...posH()))}
  </div></div>
- <div class="etiq" id="etiq">${[...BATS,['portail','Portail']].map(([id,nom])=>{const[x,y,w]=posBat(id,img(id)),X=150+x+w/2,Y=130+y+2;return`<span class="plaque${id==='portail'?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${nom}</b>${plaqueBat(id,c)}</span>`}).join('')}</div>
+ <div class="etiq" id="etiq">${[...BATS.filter(([id])=>id!=='colisee'||!early()),['portail','Portail']].map(([id,nom])=>{const[x,y,w]=posBat(id,img(id)),X=150+x+w/2,Y=130+y+2;return`<span class="plaque${id==='portail'?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${nom}</b>${plaqueBat(id,c)}</span>`}).join('')}</div>
  </div></div>
  
  ${S.vuIle?'':'<div class="hint" id="hint">Glisse pour explorer · pince pour zoomer</div>'}`}
@@ -1502,7 +1506,7 @@ const EFF={arme:{glaive:{crit:3},epee:{critD:.2},dague:{esq:4,double:15},lance:{
  bouclier:{parma:{esq:2},scutum:{res:{physique:.06}},hoplon:{},pointes:{epines:.35},egide:{res:{feu:.15,foudre:.15}}},
  casque:{},armure:{ecailles:{res:{feu:.08}},cuirasse:{res:{physique:.05}}},cape:{longue:{esq:1},lion:{res:{physique:.05}}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
 const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`attaque spéciale +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
-function effetObj(o){const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
+function effetObj(o){if(early())return{};const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
 const effTexte=o=>Object.entries(effetObj(o)).map(([k,v])=>EFF_TXT[k]?.(v)).filter(Boolean).join(' · ');
 function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos(),a=bonusAnimal(),k=corpsH(c),L=c.hero,x={crit:0,critD:0,esq:0,double:0,jauge:0,spe:0,epines:0,riposte:0,res:{}};
  for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[q,v]of Object.entries(effetObj(o)))if(q==='res')for(const[t2,r]of Object.entries(v))x.res[t2]=Math.min(.6,(x.res[t2]||0)+r);else x[q]+=v}
@@ -1574,7 +1578,7 @@ const ileDe=n=>Object.keys(RGS).find(k=>RGS[k].spots.some(s=>s.n===n));
 const ileFinie=k=>!!RGS[k]&&faites()>=RGS[k].spots[RGS[k].spots.length-1].n;
 const progM=(k,m)=>S.prog?.[k+':'+m]||[];
 const modeFini=(k,m)=>m==='normal'?ileFinie(k):!!RGS[k]&&RGS[k].spots.every(s=>progM(k,m).includes(s.n));
-const modeOuvert=(k,m)=>m==='normal'||createur()||(m==='heroique'?ileFinie(k):modeFini(k,'heroique'));
+const modeOuvert=(k,m)=>m==='normal'||createur()||!early()&&(m==='heroique'?ileFinie(k):modeFini(k,'heroique'));
 const modeIle=k=>{const m=S.modeIle?.[k]||'normal';return modeOuvert(k,m)?m:'normal'};
 const faitM=(n,k,m)=>m==='normal'?n<=faites():progM(k,m).includes(n);
 const curM=(k,m)=>m==='normal'?faites()+1:(RGS[k].spots.find(s=>!progM(k,m).includes(s.n))||{n:0}).n;
