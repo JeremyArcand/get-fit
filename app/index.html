@@ -677,7 +677,7 @@ const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:
 const RAR=[['Commun',78],['Rare',17],['Ultra-rare',4],['Mythique',.9],['Légendaire',.1]];
 const SLOTS={arme:['Arme','glaive'],bouclier:['Bouclier','bouclier'],casque:['Casque','casque'],armure:['Armure','armure'],cape:['Cape','cape'],amulette:['Amulette','amulette']};
 /* modèles : [nom, stats de base, deux mains]. L'ordre suit les lignes de assets/heros/icones.png. */
-const MOD={arme:{glaive:['Glaive',{atk:5}],epee:['Épée',{atk:6}],lance:['Lance',{atk:5,def:1}],hache:['Hache',{atk:7}],arc:['Arc',{atk:9},1],dague:['Dague',{atk:4}],baton:["Bâton d'Hermès",{atk:3,pv:6}]},
+const MOD={arme:{glaive:['Épée courte',{atk:5}],epee:['Épée longue',{atk:6}],lance:['Lance',{atk:5,def:1}],hache:['Hache',{atk:7}],arc:['Arc',{atk:9},1],dague:['Dague',{atk:4}],baton:['Bâton',{atk:3,pv:6}]},
  bouclier:{parma:['Parma',{atk:1,def:4}],scutum:['Scutum',{def:6}],hoplon:['Hoplon',{def:5,pv:10}],pointes:['Bouclier à pointes',{atk:1,def:5}],egide:['Égide',{def:6,pv:8}]},
  casque:{cuir:['Casque de cuir',{def:2,pv:8}],mirmillon:['Casque de mirmillon',{def:3,pv:10}],corinthien:['Casque corinthien',{def:4,pv:12}]},
  armure:{cuir:['Plastron de cuir',{def:2,pv:18}],ecailles:["Cotte d'écailles",{def:3,pv:22}],cuirasse:['Cuirasse',{def:4,pv:20}]},
@@ -725,8 +725,8 @@ function compute(){
  let rhrV=S.source==='garmin'?(D.find(d=>d.rhrG!=null)?.rhrG??null):null;for(let i=0;i<n;i++){const d=D[i],prev=i?(D[i-1].sleep??75):75;
   d.etat=prev>=80?'Reposé':prev<60?'Fatigué':'Normal';
   const cap=100+20*nivB('stade')+10*tal('phidippides');let g=0;
-  if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*.32*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25+.03*(nivB('temple')-1);g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
-  else bank=Math.min(bank+13,40);
+  if(d.acts.length){for(const a of d.acts){let b=MET[a.t]*a.mins*K*.85*(a.src==='manuel'?.75:1);const r=Math.min(bank,b*.5);bank-=r;b+=r;if(d.etat==='Reposé')b*=1.25+.03*(nivB('temple')-1);g+=b;energy=Math.min(cap,energy+(a.src==='manuel'?30:40)+5*tal('second'))}}
+  else bank=Math.min(bank+34,107);
   if(d.etat==='Fatigué')energy=Math.max(0,energy-10);
   g+=Math.min(d.steps||0,10000)/1000*2+(S.xpj?.[d.date||(i===n-1?jourISO():'-')]||0);if(S.debut&&d.date&&d.date<S.debut)g=0;d.xp=Math.round(g);xp+=g;
   while(xp>=cost(lvl)){xp-=cost(lvl);lvl++}
@@ -871,7 +871,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
+const JEU=['potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -981,7 +981,7 @@ function vMaison(c){const P=S.pot||[],n=nivB('maison')>=5?2:1;
 document.addEventListener('click',e=>{const b=e.target.closest('[data-upb],[data-pot],[data-recolte]');if(!b||busy||b.disabled)return;
  if(b.dataset.upb){const id=b.dataset.upb,n=nivB(id),k=coutNiv(id,n);if(n>=NIV_MAX||S.gold<k)return;S.gold-=k;(S.niv??={})[id]=n+1;Son.sfx('marteau');save();majFiche(b);return toast(`${BATS.find(x=>x[0]===id)[1]} : niveau ${n+1} !`)}
  if(b.dataset.pot){const[i,h]=b.dataset.pot.split(':').map(Number);S.pot??=[];if(S.pot[i])return;S.pot[i]={h,fin:Date.now()+(createur()?h*3e3:h*3600e3)};Son.sfx('portail');save();majFiche(b);return toast(`${JARD[i][1]} part au potager (${h} h)`)}
- if(b.dataset.recolte){const i=+b.dataset.recolte,x=(S.pot||[])[i],c=compute();if(!x||Date.now()<x.fin)return;const q=recoltePot(x,c);S.nour=(S.nour||0)+q;S.pot[i]=null;save();majFiche(b);return fenetreGain({titre:'Récolte !',sous:`${JARD[i][1]} revient du potager`,gains:[{ic:'sac',n:q,l:'Nourriture'}],objets:[]})}});
+ if(b.dataset.recolte){const i=+b.dataset.recolte,x=(S.pot||[])[i],c=compute();if(!x||Date.now()<x.fin)return;const q=recoltePot(x,c);S.nour=(S.nour||0)+q;S.potOk=1;S.pot[i]=null;save();majFiche(b);return fenetreGain({titre:'Récolte !',sous:`${JARD[i][1]} revient du potager`,gains:[{ic:'sac',n:q,l:'Nourriture'}],objets:[]})}});
 const bati=()=>{S.bati??={temple:1};return S.bati};
 VJ.ruines.maison=PLOTS[3].slice();VJ.portes.maison=VJ.portes.terrain3;
 function etatBat(id){if(id==='temple'||!RECON[id])return'actif';const b=bati()[id];if(b===1)return'actif';if(b?.fin){if(Date.now()>=b.fin){bati()[id]=1;S.batiFini=id;save();return'actif'}return'chantier'}return'ruine'}
@@ -2005,7 +2005,25 @@ const qjAReclamer=c=>{const L=quetesDuJour(c);return L.filter(x=>x.fait&&!x.pris
 function vQuetes(c){const L=quetesDuJour(c),tous=L.every(x=>x.pris),h=new Date(),reste=24-h.getHours();
  return`<div class="row sp"><h3>Quêtes du jour</h3><span class="pill">${ic('check')}${L.filter(x=>x.pris).length}/3</span></div><div class="lig t12">${ic('sablier')}Nouvelles quêtes dans ${reste} h. Deux se font avec ta montre, une dans le jeu.</div>`
  +L.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px;display:flex;gap:6px;align-items:center">${ic(x.i)}${x.t(x.n)}</b><span class="t12" style="white-space:nowrap">${nb(x.v)}/${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:4px"><span class="lig" style="margin:0">${ic('or')}<b>+${x.or}</b>${x.en?` ${ic('energie')}<b>+${x.en}</b>`:''}</span>${x.pris?`<span class="pill">${ic('check')}Réclamé</span>`:`<button class="btn" data-qj="${x.id}" ${x.fait?'':'disabled'}>${ic('trophee')}Réclamer</button>`}</div></div>`).join('')
- +`<div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre du jour</b><div class="t12">Les 3 quêtes réclamées : un objet au hasard et 1 drachme.</div></div>${qjBonus()?`<span class="pill">${ic('check')}Ouvert</span>`:`<button class="btn" data-qj="bonus" ${tous?'':'disabled'}>${ic('coffre')}Ouvrir</button>`}</div>`}
+ +`<div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre du jour</b><div class="t12">Les 3 quêtes réclamées : un objet au hasard et 1 drachme.</div></div>${qjBonus()?`<span class="pill">${ic('check')}Ouvert</span>`:`<button class="btn" data-qj="bonus" ${tous?'':'disabled'}>${ic('coffre')}Ouvrir</button>`}</div>`+vParcours(c)}
+/* Parcours de l'early game : 4 semaines d'objectifs (comptés depuis le début de la partie) */
+const depuis=()=>S.days.filter(d=>!S.debut||!d.date||d.date>=S.debut),seancesP=()=>depuis().reduce((n,d)=>n+d.acts.length,0),pasP=()=>depuis().reduce((n,d)=>n+(d.steps||0),0);
+const PARC=[
+ {t:'Les premiers pas',o:[['Rebâtir la Maison',()=>actif('maison')?1:0,1],['Faire 3 séances',seancesP,3],['Gagner 3 combats',()=>S.saga||0,3],['Atteindre le niveau 3',c=>c.hero,3]]},
+ {t:"Le gardien d'Arcadie",o:[["Battre le boss d'Arcadie",()=>S.saga||0,10],['Faire 7 séances au total',seancesP,7],['Améliorer un objet à la Forge',()=>S.inv.some(o=>o.p>0)?1:0,1],['Récolter au potager',()=>S.potOk?1:0,1]]},
+ {t:'Le marcheur',o:[['Atteindre le niveau 7',c=>c.hero,7],['Faire 11 séances au total',seancesP,11],['Marcher 50 000 pas',pasP,50000],['Réussir une expédition à la marche',()=>S.expOk?1:0,1]]},
+ {t:'Les grottes du Parnasse',o:[['Atteindre le niveau 10',c=>c.hero,10],['Finir le Parnasse',()=>S.saga||0,20],['Faire 15 séances au total',seancesP,15],['Un bâtiment au niveau 4',()=>Math.max(...Object.keys(NIVB).map(nivB)),4]]}];
+const semP=()=>{if(!S.debut)return 4;const j=Math.floor((Date.parse(jourISO())-Date.parse(S.debut))/864e5);return Math.min(4,Math.floor(j/7)+1)};
+const recP=(k,c)=>{const g=Math.round((150+100*k)*orH());return{titre:`Semaine ${k+1} réussie !`,sous:PARC[k].t,gains:[{ic:'or',n:g,l:'Or'},{ic:'drachme',n:k+1,l:'Drachmes'}],objets:[]}};
+function vParcours(c){const sw=semP(),P=S.parc||{};if(createur()||!S.debut)return'';
+ return`<h3 class="rub">${ic('carte')}Ton parcours<small>semaine ${sw}/4</small></h3><div class="lig t12">Les 4 semaines de l'early game. Réussis tous les objectifs d'une semaine pour son coffre.</div>`
+ +PARC.map((W,k)=>{const ouv=k<sw,ok=W.o.every(([,f,n])=>f(c)>=n);
+  if(!ouv)return`<div class="tal lig">${ic('cadenas')}<span>Semaine ${k+1} · ${W.t} — s'ouvre dans ${7*k-Math.floor((Date.parse(jourISO())-Date.parse(S.debut))/864e5)} j</span></div>`;
+  return`<div class="defi"><div class="row sp"><b style="font-size:14px">Semaine ${k+1} · ${W.t}</b>${P[k]?`<span class="pill">${ic('check')}Réclamé</span>`:`<button class="btn" data-parc="${k}" ${ok?'':'disabled'}>${ic('coffre')}Coffre</button>`}</div>`
+  +W.o.map(([t,f,n])=>{const v=Math.min(n,f(c));return`<div class="lig t12" style="margin:3px 0">${v>=n?ic('check'):ic('sablier')}<span style="flex:1">${t}</span><b>${n>1?`${nb(v)}/${nb(n)}`:v>=n?'✓':''}</b></div>`}).join('')+`</div>`}).join('')
+ +((P[3])?`<div class="tal lig">${ic('trophee',1)}<span><b>Early game terminé !</b> Le mid game s'ouvre : Volcan, modes Héroïque et Corrompu.</span></div>`:'')}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-parc]');if(!b||busy||b.disabled)return;const k=+b.dataset.parc,c=compute();S.parc??={};if(S.parc[k]||!PARC[k].o.every(([,f,n])=>f(c)>=n))return;
+ const G=recP(k,c),o=tirerObjet(c,'du parcours');S.parc[k]=1;S.gold+=G.gains[0].n;S.dr=(S.dr||0)+G.gains[1].n;G.objets.push(o);G.coffre=1;save();majPanneau(b);fenetreGain(G)});
 /* Boutique : offres renouvelées chaque jour, prix élevés pour que l'équipement reste précieux */
 const PRIX_B=[150,450,1400,4000,12000];
 function offresDuJour(){const d=jourISO(),g=graine(d+'b'),sl=Object.keys(SLOTS),L=[];
@@ -2066,11 +2084,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.equipe){const id=b.dataset.equipe;S.equipe??=[];if(S.equipe.includes(id))S.equipe=S.equipe.filter(x=>x!==id);else if(S.equipe.length<2&&!enExp(id))S.equipe.push(id);Son.sfx(S.equipe.includes(id)?'equiper':'retirer');save();return majFiche(b)}
  if(b.dataset.duree){expDuree=+b.dataset.duree;return majFiche(b)}
  if(b.dataset.envoi){const id=b.dataset.envoi;S.exp??=[];if(S.exp.length>=2||enExp(id)||!etoiles(id))return;const km=expDuree,j=EXP_D.find(e=>e[0]===km)[2],d0=jourISO(),base=(S.days.find(d=>d.date===d0)?.steps)||0;S.exp.push({id,km,j,t0:Date.now(),fin:Date.now()+j*864e5,d0,base});S.equipe=(S.equipe||[]).filter(x=>x!==id);ongletF='exp';Son.sfx('portail');save();majFiche(b);return toast(`${perso(id)[1]} part marcher ${km} km avec toi (${j} jour${j>1?'s':''})`)}
- if(b.dataset.recup){const i=+b.dataset.recup,x=(S.exp||[])[i],c=compute();if(!x||!pretExp(x))return;const g=gainExp(x,c);S.gold+=g.or;S.dr=(S.dr||0)+g.dr;let m=`${perso(x.id)[1]} rapporte ${g.or} or${g.dr?` et ${g.dr} drachme${g.dr>1?'s':''}`:''}`;
+ if(b.dataset.recup){const i=+b.dataset.recup,x=(S.exp||[])[i],c=compute();if(!x||!pretExp(x))return;const g=gainExp(x,c);if(g.ok&&!x.h)S.expOk=1;S.gold+=g.or;S.dr=(S.dr||0)+g.dr;let m=`${perso(x.id)[1]} rapporte ${g.or} or${g.dr?` et ${g.dr} drachme${g.dr>1?'s':''}`:''}`;
   if(Math.random()<g.objet){const o=tirerObjet(c,"d'expédition");m+=` · ${o.n} (${RAR[o.r][0]})`;setTimeout(()=>Son.sfx('butin',o.r),300)}if((x.h>=8||x.km>=10&&g.ok)&&Math.random()<.12)m+=` · ${donnerOeuf(oeufAuHasard())}`;if(g.nuit>1)m+=' · bonne nuit ×1,5';S.exp.splice(i,1);Son.sfx('coffre');save();majFiche(b);return toast(m)}
  if(b.dataset.qj){const c=compute(),d=jourISO();if(S.qj?.d!==d)S.qj={d,pris:[],bonus:false};
   if(b.dataset.qj==='bonus'){if(S.qj.bonus||!quetesDuJour(c).every(x=>x.pris))return;S.qj.bonus=true;S.dr=(S.dr||0)+1;const o=tirerObjet(c,'du parchemin');save();majPanneau(b);return fenetreGain({titre:'Coffre du jour',sous:'Les 3 quêtes du jour sont réclamées',gains:[{ic:'drachme',n:1,l:'Drachme'}],objets:[o],coffre:1})}
-  const x=quetesDuJour(c).find(x=>x.id===b.dataset.qj);if(!x||!x.fait||x.pris)return;S.qj.pris.push(x.id);S.gold+=x.or;gainXP(10);if(x.en&&S.en)S.en.v=Math.min(c.cap,S.en.v+x.en);save();majPanneau(b);return fenetreGain({titre:'Quête réussie !',sous:x.t(x.n),gains:[{ic:'or',n:x.or,l:'Or'},{ic:'xp',n:10,l:'XP'},...(x.en?[{ic:'energie',n:x.en,l:'Énergie'}]:[])],objets:[]})}
+  const x=quetesDuJour(c).find(x=>x.id===b.dataset.qj);if(!x||!x.fait||x.pris)return;S.qj.pris.push(x.id);S.gold+=x.or;gainXP(5);if(x.en&&S.en)S.en.v=Math.min(c.cap,S.en.v+x.en);save();majPanneau(b);return fenetreGain({titre:'Quête réussie !',sous:x.t(x.n),gains:[{ic:'or',n:x.or,l:'Or'},{ic:'xp',n:5,l:'XP'},...(x.en?[{ic:'energie',n:x.en,l:'Énergie'}]:[])],objets:[]})}
  if(b.dataset.achat){const c=compute(),d=jourISO(),k=b.dataset.achat;if(S.bq?.d!==d)S.bq={d,a:{}};const A=S.bq.a;let m;
   if(k==='potion'){if((A.potion||0)>=2||S.gold<120||createur())return;S.gold-=120;A.potion=(A.potion||0)+1;S.en.v=Math.min(c.cap,S.en.v+30);m='+30 énergie';Son.sfx('talent')}
   else if(k==='oeuf'){if(A.oeuf||S.gold<PRIX_OEUF)return;S.gold-=PRIX_OEUF;A.oeuf=1;m=`Acheté : ${donnerOeuf(oeufAuHasard())}`;Son.sfx('coffre')}
@@ -2147,7 +2165,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const chanceB=Math.min(1,chanceButin(n)+bonusPersos().butin/100),premierBoss=(SAGA?.nodes[n-1]?.boss||donjon(n))&&n>faites(),q={day:c.n-1,z:z.id,n};if(mim)q.mimic=true;S.quests.push(q);if(!createur()&&S.en)S.en.v-=20;save();
   const neuf=QM==='normal'?n>faites():!faitM(n,ki,QM);
   combat(e,n,win=>{const c2=compute();if(!win){save();return mim?'Le mimic garde son trésor… reviens plus fort.':'Le héros battra en retraite et reviendra plus fort.'}
-   q.win=true;const xpG=mim?5:neuf?10+Math.round(n/2):3;gainXP(xpG);
+   q.win=true;const xpG=mim?4:neuf?6+Math.round(n/3):2;gainXP(xpG);
    if(mim){const gold=Math.round(z.lvl*15*orH()*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);setTimeout(()=>Son.sfx('coffre'),900);save();
     REW={titre:'Le mimic est vaincu !',sous:'Le coffre était plein',coffre:1,gains:[{ic:'or',n:gold,l:'Or'}],objets:[]};return`Le coffre était plein : +${gold} or`}
    const gold=Math.round((15+n)*orH()*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100)*GAINM[QM]*(neuf||mim?1:.2));S.gold+=gold;let t=`+${gold} or${neuf||mim?'':' (combat rejoué : 20 %)'} · +${xpG} XP`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
