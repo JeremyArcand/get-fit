@@ -711,6 +711,8 @@ function genDay(i,choice){
 function load(){try{return JSON.parse(localStorage.getItem('getfit-proto'))}catch(e){return null}}
 function save(){S.t=Date.now();try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}if(typeof pousserJeu==='function')pousserJeu()}
 const cost=n=>Math.round(100*1.25**(n-1));
+/* L'or gagné grandit avec le niveau du héros : +12 % par niveau */
+let HERO_L=1;const orH=()=>1+.12*(HERO_L-1);
 const tgt=s=>TH.filter(t=>s>=t).length;
 function Bld(){return{l:1,rec:1,cd:0,last:-99}}
 function stepB(b,day,target,active){if(active)b.last=day;b.cd--;if(target>b.l&&b.cd<=0&&day-b.last<=7){b.l++;b.cd=b.l<=b.rec?4:14;b.rec=Math.max(b.rec,b.l);b.up=day}const idle=day-b.last;if(idle>=14&&idle%14===0)b.l=Math.max(Math.ceil(b.rec/2),b.l-1)}
@@ -740,7 +742,7 @@ function compute(){
  if(createur()){const k=S.cr||{};if(k.hero){R.hero=k.hero;R.xp=0;R.need=cost(k.hero)}
   for(const[b,o]of[['forge',F],['stade',St],['agora',A]])if(k[b]){R[b]=o.l=k[b];o.rec=Math.max(o.rec,k[b]);o.last=n-1}
   R.cap=100+20*St.l+10*tal('phidippides');R.energy=R.cap}
- return R}
+ HERO_L=R.hero;return R}
 const createur=()=>S.source!=='garmin';
 /* Énergie en temps réel : +1 toutes les 5 min (×1,5 après une nuit Reposé, ×0,6 si Fatigué), +40 par vraie séance, −20 par quête.
    S.en = {v: valeur (décimale), t: dernier palier de 5 min, vus: séances déjà comptées} */
@@ -750,7 +752,7 @@ function energieLive(R,ancienne){const now=Date.now(),cap=R.cap;
  if(!S.en||typeof S.en.v!=='number')S.en={v:Math.min(cap,ancienne),t:now,vus:clesActs()};
  const td=jourISO();if(S.en.j!==td){S.en.j=td;const bb=R.today?.bb;if(bb!=null)S.en.v=Math.max(S.en.v,40+bb*.6)}
  const vus=new Set(S.en.vus||[]),lim=plusJour(jourISO(),-14);
- for(const d of S.days)if(d.date&&d.date>=lim)d.acts.forEach((a,k)=>{const cle=`${d.date}|${k}|${a.t}|${a.mins}`;if(!vus.has(cle)){vus.add(cle);S.en.v+=(a.src==='manuel'?30:40)+5*tal('second');S.gold=(S.gold||0)+150;S.dr=(S.dr||0)+1;if(S.ani?.actif){S.ani.liens[S.ani.actif]=(S.ani.liens[S.ani.actif]||0)+1}}});
+ for(const d of S.days)if(d.date&&d.date>=lim)d.acts.forEach((a,k)=>{const cle=`${d.date}|${k}|${a.t}|${a.mins}`;if(!vus.has(cle)){vus.add(cle);S.en.v+=(a.src==='manuel'?30:40)+5*tal('second');S.gold=(S.gold||0)+Math.round(60*orH());S.dr=(S.dr||0)+1;if(S.ani?.actif){S.ani.liens[S.ani.actif]=(S.ani.liens[S.ani.actif]||0)+1}}});
  S.en.vus=[...vus].filter(k=>k.slice(0,10)>=lim);
  const n=Math.floor((now-S.en.t)/EN_PAS);if(n>0){S.en.v+=n*tauxEn(R.today?.etat)*(1+bonusAnimal().en/100)*regenM();S.en.t+=n*EN_PAS}
  S.en.v=Math.max(0,Math.min(cap,S.en.v));if(S.en.v>=cap)S.en.t=now;
@@ -957,7 +959,7 @@ const NIVB={forge:[150,n=>`Améliorer l'équipement jusqu'à +${n}`],stade:[150,
  bibliotheque:[250,n=>`Talents de combat : ${n>=6?'rang 3':n>=4?'rang 2':n>=2?'rang 1':'aucun rang'} débloqué`],colisee:[200,n=>n<2?"Or de l'arène normal":`Or de l'arène +${10*(n-1)} %`],
  animalerie:[200,n=>n<2?'Effets des familiers normaux':`Effets des familiers +${5*(n-1)} %`],fontaine:[250,n=>n<2?'Or des expéditions normal':`Or des expéditions +${10*(n-1)} %`],temple:[200,n=>`Nuit Reposé : XP des séances ×${(1.25+.03*(n-1)).toFixed(2).replace('.',',')}`],
  maison:[150,n=>n<2?'Recharge et potager de base':`Recharge d'énergie +${10*(n-1)} % · potager +${10*(n-1)} %${n>=5?' · 2 jardiniers':''}`]};
-const NIV_MAX=10,nivB=id=>Math.max(1,S.niv?.[id]||1),coutNiv=(id,n)=>Math.round(NIVB[id][0]*1.6**(n-1)),regenM=()=>1+.1*(nivB('maison')-1);
+const NIV_MAX=10,nivB=id=>Math.max(1,S.niv?.[id]||1),coutNiv=(id,n)=>Math.round(NIVB[id][0]*2**(n-1)),regenM=()=>1+.1*(nivB('maison')-1);
 const contenuB=id=>(NIVB[id]?carteNiv(id):'')+contenuBat(id);
 function carteNiv(id){const n=nivB(id),f=NIVB[id][1],max=n>=NIV_MAX,k=max?0:coutNiv(id,n);
  return`<div class="card nivC"><div class="row sp"><b style="display:flex;gap:6px;align-items:center">${ic('niveau')}Niveau ${n}${max?' · max':''}</b><span class="t12">${ic('or')} ${nb(S.gold)}</span></div>${bar(n,NIV_MAX)}
@@ -1140,15 +1142,15 @@ addEventListener('pointermove',e=>{const d=glis;if(!d)return;const dx=e.clientX-
 ['pointerup','pointercancel'].forEach(t=>addEventListener(t,()=>{const d=glis;glis=null;if(!d)return;d.p.classList.remove('drag');if(d.m){d.p.dataset.glisse=1;setTimeout(()=>delete d.p.dataset.glisse,0)}}));
 /* --- Colisée : défis de la semaine, mesurés avec tes vraies données --- */
 const DEFIS=[
- {id:'seances',t:'4 séances cette semaine',n:4,f:w=>w.filter(d=>d.acts.length).length,or:120},
- {id:'muscu',t:'3 séances de musculation',n:3,f:w=>w.filter(d=>d.acts.some(a=>CAT[a.t]==='force')).length,or:100},
- {id:'cardio',t:'2 séances de cardio',n:2,f:w=>w.filter(d=>d.acts.some(a=>CAT[a.t]==='cardio')).length,or:100},
- {id:'minutes',t:'150 minutes actives',n:150,f:w=>w.reduce((s,d)=>s+d.acts.reduce((u,a)=>u+a.mins,0),0),or:120},
- {id:'sommeil',t:'3 nuits avec un score de sommeil de 80 ou plus',n:3,f:w=>w.filter(d=>d.sleep>=80).length,or:80},
- {id:'pas',t:'5 jours à 8 000 pas',n:5,f:w=>w.filter(d=>d.steps>=8000).length,or:80}];
+ {id:'seances',t:'4 séances cette semaine',n:4,f:w=>w.filter(d=>d.acts.length).length,or:60},
+ {id:'muscu',t:'3 séances de musculation',n:3,f:w=>w.filter(d=>d.acts.some(a=>CAT[a.t]==='force')).length,or:50},
+ {id:'cardio',t:'2 séances de cardio',n:2,f:w=>w.filter(d=>d.acts.some(a=>CAT[a.t]==='cardio')).length,or:50},
+ {id:'minutes',t:'150 minutes actives',n:150,f:w=>w.reduce((s,d)=>s+d.acts.reduce((u,a)=>u+a.mins,0),0),or:60},
+ {id:'sommeil',t:'3 nuits avec un score de sommeil de 80 ou plus',n:3,f:w=>w.filter(d=>d.sleep>=80).length,or:40},
+ {id:'pas',t:'5 jours à 8 000 pas',n:5,f:w=>w.filter(d=>d.steps>=8000).length,or:40}];
 const semI=c=>Math.floor((c.n-1)/7);
 function defisSemaine(c){const k=semI(c),w=S.days.slice(k*7,c.n),pris=S.defis?.k===k?S.defis.pris:[];
- return DEFIS.map((d,i)=>({d,o:rnd(k*101+i*7)})).sort((a,b)=>a.o-b.o).slice(0,3).map(({d})=>{const v=Math.min(d.n,d.f(w));return{...d,v,fait:v>=d.n,pris:pris.includes(d.id)}})}
+ return DEFIS.map((d,i)=>({d,o:rnd(k*101+i*7)})).sort((a,b)=>a.o-b.o).slice(0,3).map(({d})=>{const v=Math.min(d.n,d.f(w));return{...d,or:Math.round(d.or*orH()),v,fait:v>=d.n,pris:pris.includes(d.id)}})}
 function tirerObjet(c,suffixe){let r=Math.random()*100*(1-c.agora*.03)*(1-.05*tal('athena')),acc=0,k=0;for(let i=RAR.length-1;i>=0;i--){acc+=RAR[i][1];if(r<acc){k=i;break}}
  const sl=Object.keys(SLOTS),e=sl[Math.floor(Math.random()*sl.length)],ms=Object.keys(MOD[e]),m=ms[Math.floor(Math.random()*ms.length)],o={id:++S.seq,s:e,m,n:MOD[e][m][0]+' '+suffixe,r:k,p:0};S.inv.push(o);return o}
 /* --- Bibliothèque : talents. 1 point par niveau du héros ; chaque rang demande le bâtiment lié au niveau 2, 4 puis 6. --- */
@@ -1205,7 +1207,7 @@ const EXP_D=[[3,'3 km · 1 jour',1],[10,'10 km · 3 jours',3],[30,'30 km · 7 jo
 function pasDepuis(x){let t=0;for(const d of S.days)if(d.date&&d.date>=x.d0)t+=d.steps||0;return Math.max(0,t-(x.base||0))}
 const kmExp=x=>x.h?0:pasDepuis(x)/PAS_KM,finiExp=x=>x.h?Date.now()>=x.fin:kmExp(x)>=x.km,rateExp=x=>!x.h&&!finiExp(x)&&Date.now()>=x.fin,pretExp=x=>finiExp(x)||rateExp(x);
 function gainExp(x,c){const p=perso(x.id),r=p[2],f=1+.1*(nivB('fontaine')-1);
- if(!x.h){const ok=x._plein||finiExp(x),k=ok?1:.25;return{or:Math.round(x.km*40*(1+.25*r)*f*k),objet:ok?Math.min(.9,(x.km>=30?.6:x.km>=10?.3:.1)*(1+.2*r)):0,dr:ok?(x.km>=30?2:x.km>=10?1:0):0,ok,nuit:1}}
+ if(!x.h){const ok=x._plein||finiExp(x),k=ok?1:.25;return{or:Math.round(x.km*15*orH()*(1+.25*r)*f*k),objet:ok?Math.min(.9,(x.km>=30?.6:x.km>=10?.3:.1)*(1+.2*r)):0,dr:ok?(x.km>=30?2:x.km>=10?1:0):0,ok,nuit:1}}
  const h=x.h,nuit=h>=8?(c.today.etat==='Reposé'?1.5:c.today.etat==='Fatigué'?.8:1):1;
  return{ok:1,or:Math.round(h*16*(1+.25*r)*nuit*(1+.1*(nivB('fontaine')-1))),objet:Math.min(.9,(h>=8?.3:h>=4?.1:0)*(1+.2*r)*(nuit>1?1.3:1)),dr:h>=8?1:0,nuit}}
 const tempsRestant=x=>{const m=Math.max(0,Math.ceil((x.fin-Date.now())/60000));return m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`};
@@ -1380,7 +1382,7 @@ const FONDS=[['#f4ead8','#d9c7a6'],['#d8ecff','#7fb0e0'],['#efdcff','#a77bd6'],[
 const banObj=o=>`<div class="banniere obj" style="--hal:${FONDS[o.r][0]};--fond:${FONDS[o.r][1]}">${icO(o,64,'bimg')}</div>`;
 function vHeroCard(c){return`<span class="portrait" data-poupee="face" role="img" aria-label="Ton héros"></span><span style="flex:1;display:block"><span style="display:block;font:800 17px Cinzel,serif">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
 /* --- économie --- */
-const orPas=d=>Math.round(Math.min(d.steps,12000)/100);
+const orPas=d=>Math.round(Math.min(d.steps,12000)/200*orH());
 /* XP bonus du jour (victoires, quêtes) : S.xpj = {date: xp} ; gardé 60 jours */
 const gainXP=v=>{S.xpj??={};const d=jourISO();S.xpj[d]=(S.xpj[d]||0)+v;for(const k in S.xpj)if(k<plusJour(d,-60))delete S.xpj[k]};
 const objet=id=>S.inv.find(o=>o.id===id);
@@ -1389,7 +1391,7 @@ const stats=o=>Object.fromEntries(Object.entries(modele(o)[1]).map(([k,v])=>[k,M
 const txtStats=t=>[['atk','attaque'],['def','défense'],['pv','PV']].filter(([k])=>t[k]).map(([k,l])=>`+${t[k]} ${l}`).join(', ');
 function totaux(){const t={atk:0,def:0,pv:0};for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[k,v]of Object.entries(stats(o)))t[k]+=v}return t}
 const bonusEq=()=>{const t=totaux();return(t.atk+t.def+t.pv/5)*.002};
-const coutPlus=o=>Math.round(25*(o.p+1)*(o.r+1)*(1-.1*tal('forgeron'))),coutFusion=o=>50*2**o.r,prixVente=o=>PRIX[o.r]+5*o.p;
+const coutPlus=o=>Math.round(30*1.7**o.p*(o.r+1)*(1-.1*tal('forgeron'))),coutFusion=o=>50*2**o.r,prixVente=o=>PRIX[o.r]+5*o.p;
 const semblables=o=>S.inv.filter(x=>x.n===o.n&&x.r===o.r&&!porte(x)).sort((a,b)=>a.p-b.p);
 /* Butin seulement après une vraie séance : une récompense par séance des 7 derniers jours. */
 /* chance de butin après une victoire : boss pas encore vaincu 100 %, nouvelle étape 30 %, étape rejouée 15 % */
@@ -1965,7 +1967,7 @@ setInterval(()=>{if(document.hidden||!Poupee.pret)return;const eq=eqVis(),mine=m
 const mmss=s2=>`${Math.floor(s2/60)}:${String(s2%60).padStart(2,'0')}`;
 function infoChip(k){const c=compute(),td=c.today;c.taux??=tauxEn(td.etat);c.prochain??=0;const L=(i,t,v)=>`<div class="lig">${ic(i)}<span>${t}</span><b>${v}</b></div>`;
  if(k==='or')return fiche(`<h3>${ic('or',1)} Or : ${nb(S.gold)}</h3><div class="mute t12">Comment en gagner</div><div class="infoL">
-  ${L('haltere','Séance d\'entraînement','+150')}${L('pas','Pas (1 or / 100 pas)',`+${orPas(td)} auj. · max 120`)}${L('parchemin','Quêtes avec ta montre','60 à 140')}${L('carte','Expéditions à la marche','3 à 30 km')}${L('combat','Combat gagné','30 + 3 × étape · rejoué : 20 %')}${L('coffre','Colisée et coffres','or + objets')}
+  ${L('haltere','Séance d\'entraînement',`+${Math.round(60*orH())}`)}${L('pas','Pas (1 or / 200 pas)',`+${orPas(td)} auj. · max ${Math.round(60*orH())}`)}${L('parchemin','Quêtes avec ta montre',`${Math.round(30*orH())} à ${Math.round(60*orH())}`)}${L('carte','Expéditions à la marche',`~${Math.round(150*orH())} pour 10 km`)}${L('combat','Combat (rejoué : 20 %)',`~${Math.round(25*orH())}`)}${L('niveau','Niveau du héros',`tout l'or ×${dec(orH())}`)}${L('coffre','Colisée et coffres','or + objets')}
   ${tal('hermes')||bonusPersos().or?L('etoile','Tes bonus',`+${10*tal('hermes')+bonusPersos().or} % d'or`):''}</div>`,'Or');
  if(k==='dr')return fiche(`<h3>${ic('drachme',1)} Drachmes : ${S.dr||0}</h3><div class="infoL">${L('haltere','Chaque séance d\'entraînement','+1')}</div><div class="mute t12" style="margin-top:6px">Monnaie rare : seul l'entraînement en donne.</div>`,'Drachmes');
  const d=fiche(`<h3>${ic('energie',1)} Énergie : <span id="ieV">${c.energy}</span> / ${c.cap}</h3><div class="enBar"><i id="ieB" style="width:${Math.round(c.energy/c.cap*100)}%"></i></div>
@@ -1984,16 +1986,16 @@ setInterval(()=>{if(S.mode!=='aventure'||busy||document.hidden)return;const el=$
 const graine=d=>[...d].reduce((h,ch)=>(h*31+ch.charCodeAt(0))>>>0,7);
 const quetesJour=c=>S.quests.filter(q=>q.day===c.n-1);
 const QJ=[
- {id:'pas',reel:1,n:8000,t:n=>`Faire ${nb(n)} pas aujourd'hui`,f:c=>c.today.steps||0,or:80,en:10,i:'pas'},
- {id:'pas2',reel:1,n:12000,t:n=>`Faire ${nb(n)} pas aujourd'hui`,f:c=>c.today.steps||0,or:140,en:15,i:'pas'},
- {id:'seance',reel:1,n:1,t:()=>'Faire une vraie séance',f:c=>c.today.acts.length,or:120,en:20,i:'haltere'},
- {id:'sommeil',reel:1,n:75,t:()=>'Score de sommeil de 75 ou plus',f:c=>c.today.sleep??0,or:60,en:10,i:'lune'},
- {id:'victoires',n:2,t:n=>`Gagner ${n} combats`,f:c=>quetesJour(c).filter(q=>q.win).length,or:40,en:0,i:'combat'},
- {id:'quetes',n:3,t:n=>`Partir en ${n} quêtes`,f:c=>quetesJour(c).length,or:30,en:0,i:'carte'},
- {id:'forge',n:1,t:()=>'Améliorer un objet à la Forge',f:()=>S.jour?.d===jourISO()?S.jour.up||0:0,or:30,en:0,i:'marteau'}];
+ {id:'pas',reel:1,n:8000,t:n=>`Faire ${nb(n)} pas aujourd'hui`,f:c=>c.today.steps||0,or:35,en:10,i:'pas'},
+ {id:'pas2',reel:1,n:12000,t:n=>`Faire ${nb(n)} pas aujourd'hui`,f:c=>c.today.steps||0,or:60,en:15,i:'pas'},
+ {id:'seance',reel:1,n:1,t:()=>'Faire une vraie séance',f:c=>c.today.acts.length,or:50,en:20,i:'haltere'},
+ {id:'sommeil',reel:1,n:75,t:()=>'Score de sommeil de 75 ou plus',f:c=>c.today.sleep??0,or:30,en:10,i:'lune'},
+ {id:'victoires',n:2,t:n=>`Gagner ${n} combats`,f:c=>quetesJour(c).filter(q=>q.win).length,or:20,en:0,i:'combat'},
+ {id:'quetes',n:3,t:n=>`Partir en ${n} quêtes`,f:c=>quetesJour(c).length,or:15,en:0,i:'carte'},
+ {id:'forge',n:1,t:()=>'Améliorer un objet à la Forge',f:()=>S.jour?.d===jourISO()?S.jour.up||0:0,or:15,en:0,i:'marteau'}];
 function quetesDuJour(c){const d=jourISO(),g=graine(d),R=QJ.filter(q=>q.reel),J=QJ.filter(q=>!q.reel),pris=S.qj?.d===d?S.qj.pris:[];
  const a=R[g%R.length],b=R.filter(q=>q!==a&&q.id.slice(0,3)!==a.id.slice(0,3))[(g>>>3)%(R.length-2)]||R.find(q=>q!==a),k=J[(g>>>6)%J.length];
- return[a,b,k].map(q=>{const v=Math.min(q.n,q.f(c));return{...q,v,fait:v>=q.n,pris:pris.includes(q.id)}})}
+ return[a,b,k].map(q=>{const v=Math.min(q.n,q.f(c));return{...q,or:Math.round(q.or*orH()),v,fait:v>=q.n,pris:pris.includes(q.id)}})}
 const qjBonus=()=>S.qj?.d===jourISO()&&S.qj.bonus;
 const qjAReclamer=c=>{const L=quetesDuJour(c);return L.filter(x=>x.fait&&!x.pris).length+(L.every(x=>x.pris)&&!qjBonus()?1:0)};
 function vQuetes(c){const L=quetesDuJour(c),tous=L.every(x=>x.pris),h=new Date(),reste=24-h.getHours();
@@ -2082,7 +2084,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.arene){const c=compute(),m=b.dataset.arene,t=tierSuiv(m);if(!t||!catOuverte(m)||tickets(c)<1&&!createur()||c.energy<20&&!createur())return;
   b.closest('dialog')?.close();const n=nArene(m),e=SHEETS?.planches[m+'_'+t[0]]?{nom:m+'_'+t[0],m,v:t[0]}:{nom:'harpie',m:'harpie',v:t[0]};
   arene().used+=createur()?0:1;if(!createur()&&S.en)S.en.v-=20;save();LIEU_C='colisee';Son.sfx('portail');
-  combatPage(e,n,win=>{if(!win){save();return'La foule hue… Reviens après ta prochaine séance de gym.'}const A=arene(),z=zoneDe(n),gold=Math.round(z.lvl*40*t[2]*(.9+Math.random()*.2)*(1+.1*(nivB('colisee')-1))),dr=t[2];S.gold+=gold;S.dr=(S.dr||0)+dr;(A.w[m]??=[]).push(t[0]);let txt=`+${gold} or · +${dr} drachme${dr>1?'s':''}`;
+  combatPage(e,n,win=>{if(!win){save();return'La foule hue… Reviens après ta prochaine séance de gym.'}const A=arene(),z=zoneDe(n),gold=Math.round(z.lvl*15*orH()*t[2]*(.9+Math.random()*.2)*(1+.1*(nivB('colisee')-1))),dr=t[2];S.gold+=gold;S.dr=(S.dr||0)+dr;(A.w[m]??=[]).push(t[0]);let txt=`+${gold} or · +${dr} drachme${dr>1?'s':''}`;
    REW={titre:'La foule t\'acclame !',sous:`Défi ${t[1]} réussi`,gains:[{ic:'or',n:gold,l:'Or'},{ic:'drachme',n:dr,l:'Drachmes'}],objets:[]};
    if(!tierSuiv(m)&&!A.prix.includes(m)){A.prix.push(m);const[,sl,nomO]=ARENE.find(x=>x[0]===m),mods=Object.keys(MOD[sl]),o={id:++S.seq,s:sl,m:mods[Math.min(mods.length-1,ARENE.findIndex(x=>x[0]===m)%mods.length)],n:nomO,r:3,p:0,u:1};S.inv.push(o);REW.objets.push(o);REW.coffre=1;REW.sous+=' · catégorie complétée';setTimeout(()=>Son.sfx('butin',3),1200);txt+=` · <b>${nomO}</b> (objet unique) !`}
    save();return txt},()=>{LIEU_C=null;render()});return}
@@ -2142,9 +2144,9 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
   const neuf=QM==='normal'?n>faites():!faitM(n,ki,QM);
   combat(e,n,win=>{const c2=compute();if(!win){save();return mim?'Le mimic garde son trésor… reviens plus fort.':'Le héros battra en retraite et reviendra plus fort.'}
    q.win=true;const xpG=mim?5:neuf?10+Math.round(n/2):3;gainXP(xpG);
-   if(mim){const gold=Math.round(z.lvl*30*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);setTimeout(()=>Son.sfx('coffre'),900);save();
+   if(mim){const gold=Math.round(z.lvl*15*orH()*(0.8+Math.random()*.4)*(1+.1*tal('hermes')));S.gold+=gold;(S.coffres=S.coffres||[]).push(semaine(c2)+'-'+n);setTimeout(()=>Son.sfx('coffre'),900);save();
     REW={titre:'Le mimic est vaincu !',sous:'Le coffre était plein',coffre:1,gains:[{ic:'or',n:gold,l:'Or'}],objets:[]};return`Le coffre était plein : +${gold} or`}
-   const gold=Math.round((30+3*n)*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100)*GAINM[QM]*(neuf||mim?1:.2));S.gold+=gold;let t=`+${gold} or${neuf||mim?'':' (combat rejoué : 20 %)'} · +${xpG} XP`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
+   const gold=Math.round((15+n)*orH()*(0.8+Math.random()*.4)*(1+.1*tal('hermes'))*(1+bonusPersos().or/100)*GAINM[QM]*(neuf||mim?1:.2));S.gold+=gold;let t=`+${gold} or${neuf||mim?'':' (combat rejoué : 20 %)'} · +${xpG} XP`;setTimeout(()=>Son.sfx('or'),900);const dore=e.v==='shiny';
    const W={titre:'Victoire !',sous:`Tu as vaincu ${titreE(e).replace(/^(Un|Une|Le|La|L')\s?/,x=>x.toLowerCase())}`,gains:[{ic:'or',n:gold,l:'Or'},{ic:'xp',n:xpG,l:'XP'}],objets:[]};REW=W;
    if(dore||butinDispo(c2)>0&&Math.random()<chanceB){const o=tirerObjet(c2,z.de);setTimeout(()=>Son.sfx('butin',o.r),1250);if(dore)q.shiny=true;else q.loot=true;W.objets.push(o);W.coffre=1;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
    else t+=butinDispo(c2)>0?' · pas de butin cette fois':' · pas de butin sans nouvelle séance';
