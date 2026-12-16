@@ -647,12 +647,12 @@ body.aventure :is(.back,.rvue,.bataille .icC>button,.sel button){border:solid tr
 body.aventure :is(.gT,.gO){border:8px solid transparent;border-radius:0;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;background:none}
 body.aventure nav{background:#e8d6ae;border-top:3px solid #1e1412;box-shadow:inset 0 3px 0 #f6ead0}
 body.aventure nav button[aria-current=true]{color:#a13728}
-body.aventure button.btn,body.aventure .btnp{border:solid transparent;border-width:8px 8px 12px;border-radius:0;border-image:url(assets/ui/gui/b_argile.png) 4 4 6 4 fill/8px 8px 12px stretch;background:none;box-shadow:none;image-rendering:pixelated;text-shadow:0 2px 0 #0005}
-body.aventure button.btn.alt,body.aventure .btnp.alt{border-image-source:url(assets/ui/gui/b_parchemin.png);color:#3a2616;text-shadow:none}
-body.aventure button.btn:active,body.aventure .btnp:active{translate:0 2px}
-body.aventure button.btn:disabled,body.aventure .btnp:disabled{border-image-source:url(assets/ui/gui/b_pierre.png);color:#e8e2da;opacity:1}
-body.aventure .btn.atk.heroique,body.aventure .btn.atk.veteran{border-image-source:url(assets/ui/gui/b_or.png);color:#3a2616;text-shadow:0 1px 0 #fff6}
-body.aventure .btn.atk.champion,body.aventure .btn.frappe{border-image-source:url(assets/ui/gui/b_rouge.png)}
+:where(body.aventure) button.btn,:where(body.aventure) .btnp{border:solid transparent;border-width:8px 8px 12px;border-radius:0;border-image:url(assets/ui/gui/b_argile.png) 4 4 6 4 fill/8px 8px 12px stretch;background:none;box-shadow:none;image-rendering:pixelated;text-shadow:0 2px 0 #0005}
+:where(body.aventure) button.btn.alt,:where(body.aventure) .btnp.alt{border-image-source:url(assets/ui/gui/b_parchemin.png);color:#3a2616;text-shadow:none}
+:where(body.aventure) button.btn:active,:where(body.aventure) .btnp:active{translate:0 2px}
+:where(body.aventure) button.btn:disabled,:where(body.aventure) .btnp:disabled{border-image-source:url(assets/ui/gui/b_pierre.png);color:#e8e2da;opacity:1}
+:where(body.aventure) .btn.atk.heroique,:where(body.aventure) .btn.atk.veteran{border-image-source:url(assets/ui/gui/b_or.png);color:#3a2616;text-shadow:0 1px 0 #fff6}
+:where(body.aventure) .btn.atk.champion,:where(body.aventure) .btn.frappe{border-image-source:url(assets/ui/gui/b_rouge.png)}
 </style>
 </head>
 <body>
@@ -710,6 +710,15 @@ const MOD={arme:{glaive:['Épée courte',{atk:5}],epee:['Épée longue',{atk:6}]
  armure:{cuir:['Plastron de cuir',{def:2,pv:18}],ecailles:["Cotte d'écailles",{def:3,pv:22}],cuirasse:['Cuirasse',{def:4,pv:20}]},
  cape:{courte:['Cape courte',{pv:10}],longue:['Grande cape',{def:1,pv:14}],lion:['Peau de lion',{atk:2,def:2,pv:8}]},
  amulette:{amulette:['Amulette',{atk:2,pv:10}]}};
+/* Objets uniques des boss de l'île 1 : rares (1 chance sur 10 par victoire), stats propres + un effet actif dès l'early game. */
+const BOBJ={lion:{s:'cape',m:'lion',n:'Peau du Lion de Némée',r:1,st:{atk:1,def:2,pv:8},eff:{res:{physique:.06}},boss:5},
+ hydre:{s:'amulette',m:'amulette',n:"Croc de l'Hydre",r:2,st:{atk:2,pv:6},eff:{venin:.02},boss:10},
+ sanglier:{s:'bouclier',m:'hoplon',n:"Défenses d'Érymanthe",r:2,st:{def:3,pv:6},eff:{epines:.2},boss:15},
+ stymphale:{s:'arme',m:'arc',n:'Arc de Stymphale',r:2,st:{atk:4},eff:{double:15},boss:20},
+ juments:{s:'casque',m:'corinthien',n:'Bride de Diomède',r:2,st:{def:2,pv:8},eff:{vamp:.06},boss:25},
+ ares:{s:'arme',m:'lance',n:"Lance d'Arès",r:3,st:{atk:3,def:1},eff:{crit:5,perce:.2},boss:26}};
+const BOBJ_N=Object.fromEntries(Object.entries(BOBJ).map(([k,v])=>[v.boss,k])),DROP_BOSS=.1;
+function donnerObjBoss(k){const b=BOBJ[k],o={id:++S.seq,s:b.s,m:b.m,n:b.n,r:b.r,p:0,b:k};S.inv.push(o);return o}
 const ALIAS_V={dague:'glaive',baton:'lance',pointes:'hoplon',egide:'hoplon'};
 const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m)).filter(x=>!ALIAS_V[x.split('.')[1]]);
 /* nouveaux modèles sans dessin propre : on réutilise l'icône et le calque d'un modèle proche */
@@ -898,7 +907,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
+const JEU=['ch1','potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -1418,7 +1427,7 @@ const orPas=d=>Math.round(Math.min(d.steps,12000)/200*orH());
 const gainXP=v=>{S.xpj??={};const d=jourISO();S.xpj[d]=(S.xpj[d]||0)+v;for(const k in S.xpj)if(k<plusJour(d,-60))delete S.xpj[k]};
 const objet=id=>S.inv.find(o=>o.id===id);
 const porte=o=>S.eq[o.s]===o.id;
-const stats=o=>Object.fromEntries(Object.entries(modele(o)[1]).map(([k,v])=>[k,Math.round(v*MULT[o.r]*(1+o.p/10))]));
+const stats=o=>Object.fromEntries(Object.entries(o.b&&BOBJ[o.b]?BOBJ[o.b].st:modele(o)[1]).map(([k,v])=>[k,Math.round(v*MULT[o.r]*(1+o.p/10))]));
 const txtStats=t=>[['atk','attaque'],['def','défense'],['pv','PV']].filter(([k])=>t[k]).map(([k,l])=>`+${t[k]} ${l}`).join(', ');
 function totaux(){const t={atk:0,def:0,pv:0};for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[k,v]of Object.entries(stats(o)))t[k]+=v}return t}
 const bonusEq=()=>{const t=totaux();return(t.atk+t.def+t.pv/5)*.002};
@@ -1532,14 +1541,14 @@ function corpsH(c){const D=S.days,n=D.length,w=D.slice(-28),force=w.reduce((s,d)
 const EFF={arme:{glaive:{crit:3},epee:{critD:.2},dague:{esq:4,double:15},lance:{jauge:.15},hache:{},arc:{double:10},baton:{spe:.6,jauge:.1}},
  bouclier:{parma:{esq:2},scutum:{res:{physique:.06}},hoplon:{},pointes:{epines:.35},egide:{res:{feu:.15,foudre:.15}}},
  casque:{},armure:{ecailles:{res:{feu:.08}},cuirasse:{res:{physique:.05}}},cape:{longue:{esq:1},lion:{res:{physique:.05}}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
-const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`attaque spéciale +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
-function effetObj(o){if(early())return{};const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
+const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`attaque spéciale +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,venin:v=>`venin : le monstre perd ${Math.round(v*100)} % de ses PV chaque tour`,vamp:v=>`vol de vie ${Math.round(v*100)} %`,perce:v=>`perce ${Math.round(v*100)} % de la DEF`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
+function effetObj(o){if(o.b&&BOBJ[o.b])return BOBJ[o.b].eff;if(early())return{};const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
 const effTexte=o=>Object.entries(effetObj(o)).map(([k,v])=>EFF_TXT[k]?.(v)).filter(Boolean).join(' · ');
-function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos(),a=bonusAnimal(),k=corpsH(c),L=c.hero,x={crit:0,critD:0,esq:0,double:0,jauge:0,spe:0,epines:0,riposte:0,res:{}};
+function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos(),a=bonusAnimal(),k=corpsH(c),L=c.hero,x={crit:0,critD:0,esq:0,double:0,jauge:0,spe:0,epines:0,riposte:0,venin:0,vamp:0,perce:0,res:{}};
  for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[q,v]of Object.entries(effetObj(o)))if(q==='res')for(const[t2,r]of Object.entries(v))x.res[t2]=Math.min(.6,(x.res[t2]||0)+r);else x[q]+=v}
  return{pv:Math.round((100+8*L+t.pv+b.pv)*(1+k.pvP)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*L+t.atk+b.atk)*(1+k.atkP)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),
   def:Math.round((5+L+t.def+b.def)*(1+k.defP)),esq:Math.min(40,8+k.esq+b.esq+x.esq+2*tal('vent')),crit:Math.min(50,k.crit+3*tal('oeil')+x.crit+(a.crit||0)),critD:1.5+.15*tal('fureur')+x.critD,
-  spe:(2.5+x.spe)*(1+.15*tal('foudre')),jauge:1+.1*tal('elan')+x.jauge+(a.jauge||0),double:x.double,epines:x.epines,riposte:5*tal('vent')+x.riposte+(a.riposte||0),res:x.res,corps:k}}
+  spe:(2.5+x.spe)*(1+.15*tal('foudre')),jauge:1+.1*tal('elan')+x.jauge+(a.jauge||0),double:x.double,epines:x.epines,riposte:5*tal('vent')+x.riposte+(a.riposte||0),venin:x.venin,vamp:x.vamp,perce:Math.min(.6,x.perce),res:x.res,corps:k}}
 /* Profils des monstres : multiplicateurs, type de dégâts, résistances (−) et faiblesses (+), capacité. */
 const PROF={harpie:{pv:.94,atk:.99,def:.8,esq:15,double:.35,faible:{foudre:.5},cap:'Rapide : frappe parfois deux fois'},
  satyre:{pv:.92,atk:.92,def:.9,sommeil:.2,cap:'Sa flûte peut t\'endormir'},
@@ -1568,9 +1577,10 @@ function moteur(H,M,R=Math.random){const s={hp:H.pv,mp:M.pv,j:0,t:0,dort:0,ph:0,
  s.heros=()=>{s.t++;const ev=[];if(s.dort){s.dort=0;return[{dort:1}]}
   if(s.j>=100){const v=Math.max(1,Math.round((H.atk*H.spe-M.def*.3)*mul('foudre')*(.95+R()*.1)));s.j=0;s.mp-=v;return[{v,spe:1}]}
   const n=1+(R()*100<H.double?1:0);for(let k=0;k<n&&s.mp>0;k++){if(R()*100<M.esq+s.peur){ev.push({rate:1});continue}
-   const c=R()*100<H.crit*(M.resCrit?.4:1),v=Math.max(1,Math.round((H.atk*(.7+R()*.6)-M.def*.5)*(c?(M.faibleCrit?H.critD+.5:H.critD):1)*mul('physique')*(k?.6:1)));s.mp-=v;j(10);ev.push({v,crit:c,deux:k})}
+   const c=R()*100<H.crit*(M.resCrit?.4:1),v=Math.max(1,Math.round((H.atk*(.7+R()*.6)-M.def*.5*(1-(H.perce||0)))*(c?(M.faibleCrit?H.critD+.5:H.critD):1)*mul('physique')*(k?.6:1)));s.mp-=v;if(H.vamp)s.hp=Math.min(H.pv,s.hp+Math.round(v*H.vamp));j(10);ev.push({v,crit:c,deux:k})}
   return ev};
  s.monstre=()=>{const ev=[],mec=M.mec,pc=s.mp/M.pv;
+  if(H.venin&&s.mp>0){const v=Math.max(1,Math.round(M.pv*H.venin));s.mp-=v;ev.push({msg:`☠ Le venin ronge le monstre : −${v} PV`,court:1})}
   // 2e phase à 50 % de PV
   if(mec&&!s.ph&&pc<=.5){s.ph=1;if(PH2[mec])ev.push({msg:PH2[mec]});if(mec==='ares')s.peur=10}
   // têtes de l'Hydre / oiseaux de la nuée : leur nombre suit les PV
@@ -1658,7 +1668,7 @@ function drawSaga(g,c){
   if(e==='fait')[-6,0,6].forEach((dx,k)=>{const sy=y+r+3-(k===1?2:0);for(const[a,b]of[[0,-2],[-2,0],[-1,0],[0,0],[1,0],[2,0],[-1,1],[1,1],[0,-1]])R(x+dx+a,sy+b,1,1,'#ffe14d')});
   if(e==='verrou'){const lx=x+r-2,ly=y-r-2;R(lx+1,ly,5,1,'#2a1a10');R(lx+1,ly,1,3,'#2a1a10');R(lx+5,ly,1,3,'#2a1a10');R(lx,ly+3,7,6,'#ffcf3a');R(lx+3,ly+5,1,2,'#2a1a10')}}}
 function vEtape(c,n){const z=zoneDe(n),o=SAGA.nodes[n-1],e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n),p=Math.round(proba(c,z)*100);
- const msg=!open?`Verrou : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:(()=>{const e=ennemiDe(n),m=statsMonstre(n,e),h=forceDe(statsHeros(c));return`${titreE(e)}${donjon(n)?' · donjon':''}<br>Force <b>${m.force}</b> · niveau conseillé <b>${m.conseil}</b> · ta force ${h}`})();
+ const msg=!open?`Verrou : ${z.txt}${z.now?` (actuel : ${z.now(c)})`:''}`:!ok?`Termine d'abord l'étape ${faites()+1}.`:(()=>{const e=ennemiDe(n),m=statsMonstre(n,e),h=forceDe(statsHeros(c));return`${titreE(e)}${donjon(n)?' · donjon':''}<br>Force <b>${m.force}</b> · niveau conseillé <b>${m.conseil}</b> · ta force ${h}`})();
  return`<div class="row sp"><h3>Étape ${n}${o.boss||donjon(n)?' · Boss':''}</h3><span class="pill ${e==='fait'?'g':e==='actuelle'?'s':''}">${{fait:'Terminée',actuelle:'Actuelle',libre:'À venir',verrou:'Verrouillée'}[e]}</span></div><div class="row sp" style="margin-top:6px"><div><b>${z.nom}</b><div class="mute">${msg}</div></div><span class="row" style="gap:6px">${SHEETS?`<button class="btn alt" data-voir="${n}">Y aller</button>`:''}${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${e==='fait'?'Rejouer':'Combattre'}</button>`:''}</span></div>${ok&&c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vCoffre(c,n){return`<div class="row sp"><h3>Coffre</h3><span class="pill s">Près de l'étape ${n}</span></div><div class="row sp" style="margin-top:6px"><div><b>${zoneDe(n).nom}</b><div class="mute">Qui sait ce qu'il contient ? Ouvrir coûte 20 énergie.</div></div><button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>Ouvrir</button></div>${c.energy<20?'<div class="err" style="margin-top:4px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}`}
 function vMap(c){if(!SAGA)return`<div class="card">${sagaErr?"La carte n'a pas pu se charger. Vérifie ta connexion (ou lance l'app avec un serveur local), puis recharge la page.":'Chargement de la carte…'}</div>`;
@@ -1666,7 +1676,7 @@ function vMap(c){if(!SAGA)return`<div class="card">${sagaErr?"La carte n'a pas p
  return`<div class="mapwrap"><div class="map" id="map" tabindex="0" role="region" aria-label="Carte d'aventure"><div class="mapin" id="mapin" style="--z:${mapZ}">
  ${SAGA.regions.filter(r=>!ZONES.find(z=>z.id===r.id).req(c)).map(r=>`<div class="veil" style="--y:${r.y0};--h:${r.y1-r.y0}"></div>`).join('')}
  <canvas id="sagaC" width="${SAGA.width}" height="${SAGA.height}"></canvas>
- ${SAGA.regions.map(r=>{const z=ZONES.find(z=>z.id===r.id),y=(r.y0+r.y1)/2,ok=z.req(c);return`<div class="rib ${ok?'free':''}" style="--y:${y};${xAt(y)>SAGA.width/2?'left':'right'}:6px"><b>${z.nom}</b>${ok?'':`Requis : ${z.txt}<br>Actuel : ${z.now(c)}`}</div>`}).join('')}
+ ${SAGA.regions.map(r=>{const z=ZONES.find(z=>z.id===r.id),y=(r.y0+r.y1)/2,ok=z.req(c);return`<div class="rib ${ok?'free':''}" style="--y:${y};${xAt(y)>SAGA.width/2?'left':'right'}:6px"><b>${z.nom}</b>${ok?'':`Requis : ${z.txt}${z.now?`<br>Actuel : ${z.now(c)}`:''}`}</div>`}).join('')}
  ${SAGA.nodes.map(o=>`<button class="nd" data-n="${o.n}" aria-pressed="${o.n===sel}" aria-label="Étape ${o.n}${o.boss?', boss':''}, ${zoneDe(o.n).nom}, ${{fait:'terminée',actuelle:'actuelle',libre:'à venir',verrou:'verrouillée'}[etatEtape(c,o.n)]}" style="--x:${Math.round(o.x)};--y:${o.y}"></button>`).join('')}
  ${SAGA.nodes.filter(o=>coffreIci(c,o.n)).map(o=>`<button class="coffre" data-coffre="${o.n}" aria-label="Coffre près de l'étape ${o.n}" style="--x:${Math.round(o.x+(o.x>SAGA.width/2?-18:18))};--y:${o.y}"></button>`).join('')}
  <div class="toi" style="--x:${Math.round(toi.x)};--y:${toi.y-(toi.boss?16:14)}">Toi</div></div></div>
@@ -1726,7 +1736,7 @@ const traitsM=m=>{const f=Object.keys(m.faible).map(k=>NTYP[k]),r=Object.keys(m.
 function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n)&&(!fM||!k||ileFinie(k)):fM||n===cur,mS=statsMonstre(n,e),inconnu=n!==cur&&!fM&&!createur();
  document.querySelector('.ficheN')?.remove();const d=document.createElement('div');d.className='ficheN';
  const btn=et==='verrou'?`<button class="btn" disabled>Verrouillé · ${z.txt||''}</button>`:fM&&M==='normal'&&k&&!ileFinie(k)?`<button class="btn" disabled>Gagné ✓ · finis l'île pour débloquer le mode Héroïque</button>`:!ok?`<button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:c.energy<20&&!createur()?`<button class="btn" disabled>Énergie insuffisante (20 ⚡)</button>`:`<button class="btn atk${M!=='normal'?' '+M:''}" data-q="${n}" data-qm="${M}">${et==='fait'?'Rejouer':'Combattre'}${M!=='normal'?` (${MODES.find(x=>x[0]===M)[1]})`:''} · 20 ⚡</button>`;
- d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom}${M!=='normal'?` · mode ${MODES.find(x=>x[0]===M)[1]} (récompenses ×${GAINM[M]})`:''}</small>${traitsM(mS)}${btn}`;
+ d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom}${M!=='normal'?` · mode ${MODES.find(x=>x[0]===M)[1]} (récompenses ×${GAINM[M]})`:''}</small>${traitsM(mS)}${n<=ILE1&&BOBJ_N[n]&&M==='normal'?`<small class="lig" style="margin:0">${ic('coffre')}<span>Butin rare : <b>${BOBJ[BOBJ_N[n]].n}</b> (1 chance sur 10) · ${effTexte({b:BOBJ_N[n]})}</span></small>`:''}${btn}`;
  $('world').append(d)}
 /* combat sur place, sans changer d'écran */
 async function combatIso(e,n,fin){const sp=MW.spots.find(s=>s.n===n),W=$('world'),el=$('herosV');if(!sp||!el)return;
@@ -1889,7 +1899,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    // riposte du monstre
    const evM=E.monstre(),charge=evM.some(x=>x.charge);
    if(charge){mEl.classList.add('charge');txt(`${titreE(e)} ${pl('prépare','préparent')} une attaque puissante…`);await T(500)}
-   for(const r of evM){if(r.msg){txt(r.msg);if(r.soinM)bulle('+'+r.soinM,MX-30,MY-fh*K-30,'soin');sec();sync();await T(900);continue}
+   for(const r of evM){if(r.msg){txt(r.msg);if(r.soinM)bulle('+'+r.soinM,MX-30,MY-fh*K-30,'soin');if(!r.court)sec();sync();await T(r.court?450:900);if(E.mp<=0)break;continue}
     if(r.riposte){bulle('Riposte '+r.riposte,MX-30,MY-fh*K-30,'crit');txt(`Riposte ! −${r.riposte} PV`);sync();await T(380);continue}
     const na=pm.images[1];
     for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
@@ -1951,7 +1961,7 @@ let zoneRoute='village',ROUTE=null,vueCarte='monde';
 const verrouDe=c=>{for(let n=1;n<=SAGA.nodes.length;n++)if(etatEtape(c,n)==='verrou')return n-1;return SAGA.nodes.length};
 const cleE=n=>{const e=ennemiDe(n);return e.m==='harpie'?'harpie':e.nom};
 function vEtapeR(c,n){const z=zoneDe(n),e=etatEtape(c,n),open=z.req(c),ok=jouable(c,n);
- const msg=!open?`Verrouillé : ${z.txt} (actuel : ${z.now(c)})`:!ok?`Termine d'abord l'étape ${faites()+1}.`:e==='fait'?`Déjà vaincu · butin ${Math.round(chanceButin(n)*100)} % · 20 énergie`:`${butinDispo(c)>0?`Butin ${Math.round(chanceButin(n)*100)} %`:'Pas de butin sans nouvelle séance'} · 20 énergie`;
+ const msg=!open?`Verrouillé : ${z.txt}${z.now?` (actuel : ${z.now(c)})`:''}`:!ok?`Termine d'abord l'étape ${faites()+1}.`:e==='fait'?`Déjà vaincu · butin ${Math.round(chanceButin(n)*100)} % · 20 énergie`:`${butinDispo(c)>0?`Butin ${Math.round(chanceButin(n)*100)} %`:'Pas de butin sans nouvelle séance'} · 20 énergie`;
  return`<div style="flex:1;min-width:0"><b style="font:800 15px var(--ft)">Étape ${n}${SAGA.nodes[n-1].boss||donjon(n)?' · Boss':''}</b><div class="t12">${!open?ic('cadenas')+' ':ok?ic('energie')+' ':''}${msg}</div>${ok&&c.energy<20?'<div class="err" style="margin-top:2px">Il faut 20 énergie. Une vraie séance en redonne.</div>':''}</div>
  ${ok?`<button class="btn" data-q="${n}" ${c.energy>=20?'':'disabled'}>${ic(e==='fait'?'rejouer':'combat')}${e==='fait'?'Rejouer':'Combattre'}</button>`:''}${coffreIci(c,n)?`<button class="btn" data-mimic="${n}" ${c.energy>=20?'':'disabled'}>${ic('coffre')}Coffre</button>`:''}`}
 function montrerRoute(c){const v=$('advView');if(!SAGA||!SHEETS)return;
@@ -1968,7 +1978,7 @@ function carteIn(c,sel){const toi=SAGA.nodes[ouToi(c)-1],xAt=y=>SAGA.nodes.reduc
  return`<div class="map" id="map" tabindex="0" role="region" aria-label="Carte d'aventure"><div class="mapin" id="mapin" style="--z:${mapZ}">
  ${SAGA.regions.filter(r=>!ZONES.find(z=>z.id===r.id).req(c)).map(r=>`<div class="veil" style="--y:${r.y0};--h:${r.y1-r.y0}"></div>`).join('')}
  <canvas id="sagaC" width="${SAGA.width}" height="${SAGA.height}"></canvas>
- ${SAGA.regions.map(r=>{const z=ZONES.find(z=>z.id===r.id),y=(r.y0+r.y1)/2,ok=z.req(c);return`<div class="rib ${ok?'free':''}" style="--y:${y};${xAt(y)>SAGA.width/2?'left':'right'}:6px"><b>${z.nom}</b>${ok?'':`Requis : ${z.txt}<br>Actuel : ${z.now(c)}`}</div>`}).join('')}
+ ${SAGA.regions.map(r=>{const z=ZONES.find(z=>z.id===r.id),y=(r.y0+r.y1)/2,ok=z.req(c);return`<div class="rib ${ok?'free':''}" style="--y:${y};${xAt(y)>SAGA.width/2?'left':'right'}:6px"><b>${z.nom}</b>${ok?'':`Requis : ${z.txt}${z.now?`<br>Actuel : ${z.now(c)}`:''}`}</div>`}).join('')}
  ${SAGA.nodes.map(o=>`<button class="nd" data-n="${o.n}" aria-pressed="${o.n===sel}" aria-label="Étape ${o.n}${o.boss?', boss':''}, ${zoneDe(o.n).nom}, ${{fait:'terminée',actuelle:'actuelle',libre:'à venir',verrou:'verrouillée'}[etatEtape(c,o.n)]}" style="--x:${Math.round(o.x)};--y:${o.y}"></button>`).join('')}
  ${SAGA.nodes.filter(o=>coffreIci(c,o.n)).map(o=>`<button class="coffre" data-coffre="${o.n}" aria-label="Coffre près de l'étape ${o.n}" style="--x:${Math.round(o.x+(o.x>SAGA.width/2?-18:18))};--y:${o.y}"></button>`).join('')}
  <div class="toi" style="--x:${Math.round(toi.x)};--y:${toi.y-(toi.boss?16:14)}">Toi</div></div></div>
@@ -2047,11 +2057,47 @@ function quetesDuJour(c){const d=jourISO(),g=graine(d),R=QJ.filter(q=>q.reel),J=
  const a=R[g%R.length],b=R.filter(q=>q!==a&&q.id.slice(0,3)!==a.id.slice(0,3))[(g>>>3)%(R.length-2)]||R.find(q=>q!==a),k=J[(g>>>6)%J.length];
  return[a,b,k].map(q=>{const v=Math.min(q.n,q.f(c));return{...q,or:Math.round(q.or*orH()),v,fait:v>=q.n,pris:pris.includes(q.id)}})}
 const qjBonus=()=>S.qj?.d===jourISO()&&S.qj.bonus;
-const qjAReclamer=c=>{const L=quetesDuJour(c);return L.filter(x=>x.fait&&!x.pris).length+(L.every(x=>x.pris)&&!qjBonus()?1:0)};
+const qjAReclamer=c=>{const L=quetesDuJour(c);return L.filter(x=>x.fait&&!x.pris).length+(L.every(x=>x.pris)&&!qjBonus()?1:0)+(ch1Ok(c)?1:0)};
 function vQuetes(c){const L=quetesDuJour(c),tous=L.every(x=>x.pris),h=new Date(),reste=24-h.getHours();
- return`<div class="row sp"><h3>Quêtes du jour</h3><span class="pill">${ic('check')}${L.filter(x=>x.pris).length}/3</span></div><div class="lig t12">${ic('sablier')}Nouvelles quêtes dans ${reste} h. Deux se font avec ta montre, une dans le jeu.</div>`
+ return vChapitre(c)+`<div class="row sp" style="margin-top:14px"><h3>Quêtes du jour</h3><span class="pill">${ic('check')}${L.filter(x=>x.pris).length}/3</span></div><div class="lig t12">${ic('sablier')}Nouvelles quêtes dans ${reste} h. Deux se font avec ta montre, une dans le jeu.</div>`
  +L.map(x=>`<div class="defi"><div class="row sp"><b style="font-size:14px;display:flex;gap:6px;align-items:center">${ic(x.i)}${x.t(x.n)}</b><span class="t12" style="white-space:nowrap">${nb(x.v)}/${nb(x.n)}</span></div>${bar(x.v,x.n)}<div class="row sp" style="margin-top:4px"><span class="lig" style="margin:0">${ic('or')}<b>+${x.or}</b>${x.en?` ${ic('energie')}<b>+${x.en}</b>`:''}</span>${x.pris?`<span class="pill">${ic('check')}Réclamé</span>`:`<button class="btn" data-qj="${x.id}" ${x.fait?'':'disabled'}>${ic('trophee')}Réclamer</button>`}</div></div>`).join('')
- +`<div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre du jour</b><div class="t12">Les 3 quêtes réclamées : un objet au hasard et 1 drachme.</div></div>${qjBonus()?`<span class="pill">${ic('check')}Ouvert</span>`:`<button class="btn" data-qj="bonus" ${tous?'':'disabled'}>${ic('coffre')}Ouvrir</button>`}</div>`+vParcours(c)}
+ +`<div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre du jour</b><div class="t12">Les 3 quêtes réclamées : un objet au hasard et 1 drachme.</div></div>${qjBonus()?`<span class="pill">${ic('check')}Ouvert</span>`:`<button class="btn" data-qj="bonus" ${tous?'':'disabled'}>${ic('coffre')}Ouvrir</button>`}</div>`}
+/* Chapitre 1 (île 1) : missions d'introduction, dans l'ordre. Elles apprennent le jeu et mènent jusqu'à Arès en environ un mois. */
+const gagnes=()=>S.saga||0,equipes=()=>Object.values(S.eq||{}).filter(id=>objet(id)).length,talents=()=>Object.values(S.tal||{}).reduce((a,b)=>a+b,0);
+const CH1=[
+ {t:'Le réveil du héros',d:"Chaque séance enregistrée par ta montre donne de l'XP et de l'or à ton héros.",o:[['Fais ta première séance',()=>seancesP(),1]],or:100},
+ {t:'Premier combat',d:"Touche un monstre sur l'île 1. Un combat coûte 20 énergie, qui se recharge avec le temps.",o:[["Gagne ton premier combat sur l'île 1",gagnes,1]],or:100},
+ {t:'Un toit pour le héros',d:"Les bâtiments se rebâtissent et s'améliorent avec de l'or. La Maison ouvre le potager.",o:[['Rebâtis la Maison',()=>actif('maison')?1:0,1]],or:120,dr:1},
+ {t:'Bien équipé',d:"Les combats donnent parfois des objets. Ouvre l'onglet Héros pour les équiper.",o:[['Équipe un objet',equipes,1]],or:120},
+ {t:'La régularité',d:"C'est le sport qui fait avancer le jeu : chaque séance débloque du butin en combat.",o:[['Fais 3 séances',()=>seancesP(),3]],or:150,obj:1},
+ {t:"À l'orée de la forêt",d:"Le niveau 5 est un mini-boss. Touche-le pour lire sa fiche et connaître son point faible.",o:[['Gagne 4 combats',gagnes,4]],or:150},
+ {t:'Le Lion de Némée',d:"Sa peau d'or résiste aux armes, mais la foudre de Zeus passe. Remplis ta jauge !",o:[['Vaincs le Lion de Némée',gagnes,5]],or:150,dr:2,boss:'lion'},
+ {t:'Le forgeron',d:"La Forge rend tes objets plus forts avec de l'or. Essaie avec ta nouvelle cape !",o:[['Améliore un objet à la Forge',()=>S.inv.some(o=>o.p>0)?1:0,1]],or:200},
+ {t:'Le marcheur',d:"Envoie un villageois en expédition : tes pas de la semaine la font avancer.",o:[['Réussis une expédition à la marche',()=>S.expOk?1:0,1]],or:200,dr:1},
+ {t:"L'Hydre de Lerne",d:"Trois têtes, trois morsures. Frappe fort et vite avant qu'une tête repousse.",o:[["Vaincs l'Hydre de Lerne",gagnes,10]],or:250,obj:1},
+ {t:'Le potager',d:"Le potager nourrit tes familiers. Récolte-le quand il est prêt.",o:[['Récolte le potager',()=>S.potOk?1:0,1]],or:200},
+ {t:"L'endurance",d:"Dix séances : ton héros commence à vraiment changer.",o:[['Fais 10 séances au total',()=>seancesP(),10]],or:300,dr:2},
+ {t:"Le Sanglier d'Érymanthe",d:"Quand il gratte le sol, il chargera au tour suivant : prépare-toi.",o:[["Vaincs le Sanglier d'Érymanthe",gagnes,15]],or:300,obj:1},
+ {t:'La sagesse',d:"La Bibliothèque donne des talents : 1 point par niveau du héros.",o:[['Apprends un talent à la Bibliothèque',talents,1]],or:300},
+ {t:'Les Oiseaux de Stymphale',d:"Une nuée de trois oiseaux : chaque oiseau abattu, c'est une attaque de moins.",o:[['Vaincs les Oiseaux de Stymphale',gagnes,20]],or:350,obj:1},
+ {t:"Digne d'Héraclès",d:"Arès approche. Il te faut de la force et de la régularité.",o:[['Atteins le niveau 9',c=>c.hero,9],['Fais 15 séances au total',()=>seancesP(),15]],or:400,dr:2},
+ {t:'Les Juments de Diomède',d:"Elles se soignent en mordant : de gros coups valent mieux que beaucoup de petits.",o:[['Vaincs les Juments de Diomède',gagnes,25]],or:400,obj:1},
+ {t:'Arès, dieu de la guerre',d:"Son attaque grandit à chaque coup qu'il porte. Ne laisse pas le combat durer.",o:[['Vaincs Arès',gagnes,26]],or:1000,dr:5,fin:1}];
+const ch1=()=>Math.min(S.ch1||0,CH1.length),ch1Ok=c=>{const m=CH1[ch1()];return!!m&&m.o.every(([,f,n])=>f(c)>=n)};
+function vChapitre(c){const k=ch1(),m=CH1[k],pct=Math.round(k/CH1.length*100);
+ let h=`<h3 class="rub">${ic('carte')}Chapitre 1 · Les travaux d'Héraclès<small>${k}/${CH1.length}</small></h3>${bar(k,CH1.length)}`;
+ if(!m)return h+`<div class="tal lig">${ic('trophee',1)}<span><b>Chapitre 1 terminé !</b> Arès est vaincu. L'île 2 t'attend.</span></div>`;
+ const ok=m.o.every(([,f,n])=>f(c)>=n),g=Math.round(m.or*orH());
+ h+=`<div class="defi"><div class="row sp"><b style="font-size:14px">Mission ${k+1} · ${m.t}</b></div><div class="t12" style="margin:3px 0 6px">${m.d}</div>`
+  +m.o.map(([t,f,n])=>{const v=Math.min(n,f(c));return`<div class="lig t12" style="margin:3px 0">${v>=n?ic('check'):ic('sablier')}<span style="flex:1">${t}</span><b>${n>1?`${nb(v)}/${nb(n)}`:v>=n?'✓':''}</b></div>`}).join('')
+  +`<div class="row sp" style="margin-top:6px"><span class="lig t12" style="margin:0">${ic('or')}<b>+${g}</b>${m.dr?` ${ic('drachme')}<b>+${m.dr}</b>`:''}${m.boss?` ${ic('coffre')}<b>${BOBJ[m.boss].n}</b>`:m.obj?` ${ic('coffre')}<b>objet</b>`:''}</span><button class="btn" data-ch1="${k}" ${ok?'':'disabled'}>${ic('coffre')}Récompense</button></div></div>`;
+ if(CH1[k+1])h+=`<div class="tal lig">${ic('cadenas')}<span>Mission suivante : ${CH1[k+1].t}</span></div>`;
+ return h}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ch1]');if(!b||busy||b.disabled)return;const k=+b.dataset.ch1,c=compute();if(k!==ch1()||!ch1Ok(c))return;
+ const m=CH1[k],g=Math.round(m.or*orH()),G={titre:m.fin?'Chapitre 1 terminé !':'Mission réussie !',sous:m.t,gains:[{ic:'or',n:g,l:'Or'}],objets:[]};
+ S.gold+=g;if(m.dr){S.dr=(S.dr||0)+m.dr;G.gains.push({ic:'drachme',n:m.dr,l:'Drachmes'})}
+ if(m.boss){G.objets.push(donnerObjBoss(m.boss));G.coffre=1}else if(m.obj){G.objets.push(tirerObjet(c,'de mission'));G.coffre=1}
+ S.ch1=k+1;save();majPanneau(b);fenetreGain(G)});
 /* Parcours de l'early game : 4 semaines d'objectifs (comptés depuis le début de la partie) */
 const depuis=()=>S.days.filter(d=>!S.debut||!d.date||d.date>=S.debut),seancesP=()=>depuis().reduce((n,d)=>n+d.acts.length,0),pasP=()=>depuis().reduce((n,d)=>n+(d.steps||0),0);
 const PARC=[
@@ -2218,6 +2264,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
    const W={titre:'Victoire !',sous:`Tu as vaincu ${titreE(e).replace(/^(Un|Une|Le|La|L')\s?/,x=>x.toLowerCase())}`,gains:[{ic:'or',n:gold,l:'Or'},{ic:'xp',n:xpG,l:'XP'}],objets:[]};REW=W;
    if(dore||butinDispo(c2)>0&&Math.random()<chanceB){const o=tirerObjet(c2,z.de);setTimeout(()=>Son.sfx('butin',o.r),1250);if(dore)q.shiny=true;else q.loot=true;W.objets.push(o);W.coffre=1;t+=` · ${o.n} (${RAR[o.r][0]})${dore?', offert par l\'ennemi doré':''}`}
    else t+=butinDispo(c2)>0?' · pas de butin cette fois':' · pas de butin sans nouvelle séance';
+   const bk=QM==='normal'&&n<=ILE1&&BOBJ_N[n];
+   if(bk&&Math.random()<DROP_BOSS){const ob=donnerObjBoss(bk);W.objets.push(ob);W.coffre=1;W.sous+=' · butin rare !';t+=` · <b>${ob.n}</b>, le butin rare du boss !`}
    if(premierBoss){S.dr=(S.dr||0)+2;const oe=donnerOeuf(oeufAuHasard());W.gains.push({ic:'drachme',n:2,l:'Drachmes'},{ic:'etoile',n:1,l:oe[0].toUpperCase()+oe.slice(1)});W.coffre=1;t+=` · +2 drachmes · ${oe}`}
    if(QM==='normal')S.saga=Math.max(faites(),n);
    else if(ki&&!faitM(n,ki,QM)){S.prog??={};(S.prog[ki+':'+QM]??=[]).push(n);if(modeFini(ki,QM)){const dr=QM==='corrompu'?5:3;S.dr=(S.dr||0)+dr;W.gains.push({ic:'drachme',n:dr,l:`Mode ${MODES.find(x=>x[0]===QM)[1]} terminé`});t+=` · <b>Mode ${MODES.find(x=>x[0]===QM)[1]} terminé !</b> +${dr} drachmes`}}
