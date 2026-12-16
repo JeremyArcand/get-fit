@@ -1203,8 +1203,8 @@ const TAL=[
  {id:'athena',b:'agora',nom:"Faveur d'Athéna",d:r=>`Butin plus rare (+${5*r} %)`},
  {id:'oeil',b:'bibliotheque',nom:"Œil d'Apollon",d:r=>`+${3*r} % de coup critique`},
  {id:'fureur',b:'bibliotheque',nom:"Fureur d'Arès",d:r=>`+${15*r} % de dégâts critiques`},
- {id:'foudre',b:'bibliotheque',nom:'Colère de Zeus',d:r=>`+${15*r} % de dégâts de l'attaque spéciale`},
- {id:'elan',b:'bibliotheque',nom:'Élan divin',d:r=>`La jauge de Zeus se remplit ${10*r} % plus vite`},
+ {id:'foudre',b:'bibliotheque',nom:'Maîtrise des armes',d:r=>`+${15*r} % de dégâts de ta technique d'arme`},
+ {id:'elan',b:'bibliotheque',nom:'Élan',d:r=>`La jauge d'élan se remplit ${10*r} % plus vite`},
  {id:'vent',b:'bibliotheque',nom:"Pas d'Hermès",d:r=>`+${2*r} % d'esquive et ${5*r} % de riposte`}];
 const NOMB={forge:'Forge',stade:'Stade',agora:'Agora',bibliotheque:'Bibliothèque'};
 const besoinTal=(t,r)=>2*(r+1);
@@ -1280,7 +1280,7 @@ function vFontaine(c){const dr=S.dr||0,mes=PERSOS.filter(x=>etoiles(x[0])),tabs=
 const ANIMAUX=[
  ['chouette',"Chouette d'Athéna",{butin:3,crit:1},'Porte chance : plus de butin et de critiques.'],
  ['chien','Chien de chasse',{def:3,pv:10},'Fidèle et protecteur.'],
- ['poulain','Poulain',{en:10,jauge:.03},'Énergie et jauge de Zeus plus rapides.'],
+ ['poulain','Poulain',{en:10,jauge:.03},"Énergie et jauge d'élan plus rapides."],
  ['lionceau','Lionceau de Némée',{atk:3},'Petit mais féroce.'],
  ['serpent','Serpent de Delphes',{esq:2},'Rapide comme l\'éclair : esquive.'],
  ['griffon','Griffon',{atk:3,butin:3,crit:1},'Chouette + Lionceau.'],
@@ -1446,14 +1446,14 @@ function vHeros(c){const t=totaux(),gr={};
  return`<div class="hv"><div class="vitrine"><div class="scene2">${animalActif()?`<div class="anivit">${spriteAni(animalActif(),48)}</div>`:''}<div class="heroFig" data-poupee="face" role="img" aria-label="Ton héros et son équipement"></div></div>
  <div class="vinfo"><div class="nomh">${rang(c)}</div><span class="tagb">${ic('niveau')}Niveau ${c.hero}</span>
  ${(()=>{const H=statsHeros(c);return`<div class="stg"><div title="Attaque">${ic('atk')}<span>ATK</span><b>${H.atk}</b></div><div title="Défense">${ic('def')}<span>DEF</span><b>${H.def}</b></div><div title="Points de vie">${ic('pv')}<span>PV</span><b>${H.pv}</b></div><div title="Esquive">${ic('pas')}<span>ESQ</span><b>${H.esq}%</b></div></div>`})()}
- ${(()=>{const H=statsHeros(c),k=H.corps,L=[['Critique',`${H.crit} % · dégâts ×${H.critD.toFixed(2)}`],['Attaque spéciale',`×${H.spe.toFixed(1)}`],['Force (28 j)',`${k.force} séance${k.force>1?'s':''} · ATK +${Math.round(k.atkP*100)} %, DEF +${Math.round(k.defP*100)} %`],['Cardio (28 j)',`${k.cardio} min · PV +${Math.round(k.pvP*100)} %`],['Pas (7 j)',`${nb(k.pas7)}/j · esquive +${k.esq} %`],['Sommeil',`${k.nuit} · critique ${k.crit} %`]];
+ ${(()=>{const H=statsHeros(c),k=H.corps,L=[['Critique',`${H.crit} % · dégâts ×${H.critD.toFixed(2)}`],['Technique',`${H.tech.nom} : ${H.tech.d} · ×${(H.spe/2.5*H.bened).toFixed(2)}`],...BENED().map(b=>[b.nom,b.d]),['Force (28 j)',`${k.force} séance${k.force>1?'s':''} · ATK +${Math.round(k.atkP*100)} %, DEF +${Math.round(k.defP*100)} %`],['Cardio (28 j)',`${k.cardio} min · PV +${Math.round(k.pvP*100)} %`],['Pas (7 j)',`${nb(k.pas7)}/j · esquive +${k.esq} %`],['Sommeil',`${k.nuit} · critique ${k.crit} %`]];
   return`<details class="bonusD"><summary>${ic('plus')}Bonus</summary><div class="bonusP">${L.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></details>`})()}${(S.equipe||[]).length?`<div class="lig t12">${ic('def')}Équipe : ${S.equipe.map(id=>perso(id)[1]).join(', ')}</div><div>${stPerso(Object.fromEntries(Object.entries(bonusPersos()).filter(([,v])=>v)))}</div>`:''}</div></div>
  <h3 class="rub">${ic('def')}Équipement porté</h3><div class="eqg">${Object.entries(SLOTS).map(([k,v])=>{const o=objet(S.eq[k]);return o?`<button data-obj="${o.id}" data-slot="${k}" aria-label="${esc(o.n)}, ${RAR[o.r][0]}">${slotO(o)}<span class="nm">${nomObj(o)}</span>${rar(o)}</button>`:`<div data-slot="${k}"><span class="slotI">${icObj(k,32)}</span><span class="nm">${v[0]}</span><span class="t11">vide</span></div>`}).join('')}</div>
  <h3 class="rub">${ic('coffre')}Inventaire<small>${nbO} objet${nbO>1?'s':''}</small></h3>${L.length?`<div class="invg">${L.map(g=>`<button data-obj="${g[0].id}" title="${esc(nomObj(g[0]))} · ${RAR[g[0].r][0]}" aria-label="${esc(nomObj(g[0]))}, ${RAR[g[0].r][0]}${g.length>1?`, ${g.length} exemplaires`:''}">${slotO(g[0],g.length>1?`<span class="badge">×${g.length}</span>`:'')}</button>`).join('')}</div>`:`<div class="fente lig vide">${ic('coffre',1)}<span>Aucun objet à ranger. Gagne un combat après une vraie séance.</span></div>`}
  <div class="lig t12" style="margin-top:12px">${ic('info')}Glisse un objet sur sa case ou sur ton héros pour l'équiper, ou un objet porté vers l'inventaire pour le retirer. Sur téléphone : appui long, puis glisse.</div><div class="lig t12">${ic('marteau')}Améliorer : à la Forge · ${ic('colonne')}Décorations : à l'Agora</div></div>`}
 function ficheObjet(id){const o=objet(id),c=compute(),eq=porte(o),max=Math.min(10,c.forge),sem=semblables(o),cp=coutPlus(o),cf=coutFusion(o),b=(a,t,ok,alt)=>`<button class="btnp ${alt?'alt':''}" data-act="${a}" data-id="${id}" ${ok?'':'disabled'}>${t}</button>`;
  const av=o.p>=max?`<div class="tal lig t12">${ic('cadenas')}<span>Amélioration au maximum : ${max>=10?'+10':`Forge niv. ${c.forge}, donc +${max}. Améliore la Forge avec de l'or pour aller plus haut.`}</span></div>`:b('plus',`${ic('marteau')}Améliorer à +${o.p+1} · ${ic('or')}${nb(cp)}`,S.gold>=cp);
- fiche(`<div class="tal row">${slotO(o)}<div style="flex:1;min-width:0"><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}<div>${stIc(stats(o))}</div>${effTexte(o)?`<div class="t12" style="color:#2f6a2a;font-weight:700">${effTexte(o)}</div>`:''}</div></div>${deuxMains(o)?`<div class="lig t12">${ic('info')}À deux mains : pas de bouclier.</div>`:''}<div class="lig t12">${ic('or')}Tu as ${nb(S.gold)} or</div>
+ fiche(`<div class="tal row">${slotO(o)}<div style="flex:1;min-width:0"><h3 style="margin:0">${nomObj(o)}</h3>${rar(o)}<div>${stIc(stats(o))}</div>${effTexte(o)?`<div class="t12" style="color:#2f6a2a;font-weight:700">${effTexte(o)}</div>`:''}</div></div>${o.s==='arme'?`<div class="lig t12">${ic('combat')}<span>Technique : <b>${(TECH[modId(o)]||TECH.poing).nom}</b> — ${(TECH[modId(o)]||TECH.poing).d}</span></div>`:''}${deuxMains(o)?`<div class="lig t12">${ic('info')}À deux mains : pas de bouclier.</div>`:''}<div class="lig t12">${ic('or')}Tu as ${nb(S.gold)} or</div>
  ${eq?b('retirer',`${ic('retirer')}Retirer`,1,1):b('equiper',`${ic('equiper')}Équiper`,1)}${av}
  ${o.r<4?b('fusion',`${ic('fusion')}Fusionner 3 → 1 ${RAR[o.r+1][0]} · ${ic('or')}${nb(cf)}`,sem.length>=3&&S.gold>=cf)+`<div class="t12" style="margin-top:4px">${Math.min(sem.length,3)}/3 identiques non portés${sem.length>=3&&sem[2].p?' · les améliorations seront perdues':''}</div>`:''}
  ${eq?'':b('vendre',`${ic('sac')}Vendre · +${ic('or')}${nb(prixVente(o))}`,1,1)}`,o.n,banObj(o))}
@@ -1541,24 +1541,24 @@ function corpsH(c){const D=S.days,n=D.length,w=D.slice(-28),force=w.reduce((s,d)
 const EFF={arme:{glaive:{crit:3},epee:{critD:.2},dague:{esq:4,double:15},lance:{jauge:.15},hache:{},arc:{double:10},baton:{spe:.6,jauge:.1}},
  bouclier:{parma:{esq:2},scutum:{res:{physique:.06}},hoplon:{},pointes:{epines:.35},egide:{res:{feu:.15,foudre:.15}}},
  casque:{},armure:{ecailles:{res:{feu:.08}},cuirasse:{res:{physique:.05}}},cape:{longue:{esq:1},lion:{res:{physique:.05}}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
-const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`attaque spéciale +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,venin:v=>`venin : le monstre perd ${Math.round(v*100)} % de ses PV chaque tour`,vamp:v=>`vol de vie ${Math.round(v*100)} %`,perce:v=>`perce ${Math.round(v*100)} % de la DEF`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
+const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`technique +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,venin:v=>`venin : le monstre perd ${Math.round(v*100)} % de ses PV chaque tour`,vamp:v=>`vol de vie ${Math.round(v*100)} %`,perce:v=>`perce ${Math.round(v*100)} % de la DEF`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
 function effetObj(o){if(o.b&&BOBJ[o.b])return BOBJ[o.b].eff;if(early())return{};const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
 const effTexte=o=>Object.entries(effetObj(o)).map(([k,v])=>EFF_TXT[k]?.(v)).filter(Boolean).join(' · ');
 function statsHeros(c){const t=totaux(),e=c.today.etat,b=bonusPersos(),a=bonusAnimal(),k=corpsH(c),L=c.hero,x={crit:0,critD:0,esq:0,double:0,jauge:0,spe:0,epines:0,riposte:0,venin:0,vamp:0,perce:0,res:{}};
  for(const id of Object.values(S.eq)){const o=objet(id);if(o)for(const[q,v]of Object.entries(effetObj(o)))if(q==='res')for(const[t2,r]of Object.entries(v))x.res[t2]=Math.min(.6,(x.res[t2]||0)+r);else x[q]+=v}
  return{pv:Math.round((100+8*L+t.pv+b.pv)*(1+k.pvP)*(e==='Fatigué'?.9:1)),atk:Math.round((10+2*L+t.atk+b.atk)*(1+k.atkP)*(1+.03*tal('heracles'))*(e==='Reposé'?1.1:1)),
   def:Math.round((5+L+t.def+b.def)*(1+k.defP)),esq:Math.min(40,8+k.esq+b.esq+x.esq+2*tal('vent')),crit:Math.min(50,k.crit+3*tal('oeil')+x.crit+(a.crit||0)),critD:1.5+.15*tal('fureur')+x.critD,
-  spe:(2.5+x.spe)*(1+.15*tal('foudre')),jauge:1+.1*tal('elan')+x.jauge+(a.jauge||0),double:x.double,epines:x.epines,riposte:5*tal('vent')+x.riposte+(a.riposte||0),venin:x.venin,vamp:x.vamp,perce:Math.min(.6,x.perce),res:x.res,corps:k}}
+  spe:(2.5+x.spe)*(1+.15*tal('foudre')),tech:techDe(),bened:BENED().length?1.2:1,jauge:1+.1*tal('elan')+x.jauge+(a.jauge||0),double:x.double,epines:x.epines,riposte:5*tal('vent')+x.riposte+(a.riposte||0),venin:x.venin,vamp:x.vamp,perce:Math.min(.6,x.perce),res:x.res,corps:k}}
 /* Profils des monstres : multiplicateurs, type de dégâts, résistances (−) et faiblesses (+), capacité. */
 const PROF={harpie:{pv:.94,atk:.99,def:.8,esq:15,double:.35,faible:{foudre:.5},cap:'Rapide : frappe parfois deux fois'},
  satyre:{pv:.92,atk:.92,def:.9,sommeil:.2,cap:'Sa flûte peut t\'endormir'},
  sanglier:{pv:1.26,atk:.77,def:1.2,resCrit:1,charge:2,cap:'Résiste aux critiques · charge brutale'},
- lion:{pv:.9,atk:1.05,def:1,res:{physique:.35},faible:{feu:.5,foudre:.5},cap:'Peau quasi invulnérable aux armes'},
+ lion:{pv:.9,atk:1.05,def:1,res:{physique:.35},faible:{feu:.5,foudre:.5},cap:'Peau quasi invulnérable aux armes : ta technique la traverse'},
  cyclope:{pv:1.12,atk:.87,def:.9,esq:0,charge:2.2,faibleCrit:1,cap:'Lent mais écrasant · vulnérable aux critiques'},
  talos:{pv:1,atk:.91,def:1.4,res:{feu:.5,poison:.5},faible:{foudre:.5},cap:'Bronze : résiste au feu, craint la foudre'},
  mimic:{pv:.91,atk:.91,def:1,vamp:.3,cap:'Vole ta vie à chaque morsure'}};
 /* Boss de l'île 1 : profil propre + mécanisme (mec) géré par le moteur. 2e phase à 50 % de PV. */
-const BOSSP={5:{mec:'lion',pv:.95,atk:1.0,def:1,res:{physique:.4},faible:{feu:.5,foudre:.5},cap:"Peau d'or : tes coups font −40 %, mais la foudre de Zeus passe. À mi-vie, il rugit (ATK +15 %)."},
+const BOSSP={5:{mec:'lion',pv:.95,atk:1.0,def:1,res:{physique:.4},faible:{feu:.5,foudre:.5},cap:"Peau d'or : tes coups font −40 %, mais ta technique d'arme la traverse. À mi-vie, il rugit (ATK +15 %)."},
  10:{mec:'hydre',pv:1.25,atk:1.0,def:.95,cap:"3 têtes : une morsure par tête. Une tête repousse si tu traînes 3 tours. Frappe fort et vite !"},
  15:{mec:'sanglier',pv:1.3,atk:.8,def:1.15,resCrit:1,charge:2,cap:"Il gratte le sol avant de charger (×2). À mi-vie, il charge tous les 2 tours."},
  20:{mec:'nuee',pv:1.1,atk:1.0,def:.85,esq:12,cap:"Une nuée de 3 oiseaux : 3 petites attaques par tour. Chaque oiseau abattu en retire une. À mi-vie : pluie de plumes."},
@@ -1575,11 +1575,14 @@ function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.rou
 /* Moteur de combat (aucun affichage) : heros() et monstre() jouent un tour et renvoient la liste des coups. */
 function moteur(H,M,R=Math.random){const s={hp:H.pv,mp:M.pv,j:0,t:0,dort:0,ph:0,cpt:0,rage:0,peur:0,tete:M.mec==='hydre'||M.mec==='nuee'?3:0},mul=t=>1-(M.res[t]||0)+(M.faible[t]||0),j=v=>{s.j=Math.min(100,s.j+v*H.jauge)};
  s.heros=()=>{s.t++;const ev=[];if(s.dort){s.dort=0;return[{dort:1}]}
-  if(s.j>=100){const v=Math.max(1,Math.round((H.atk*H.spe-M.def*.3)*mul('foudre')*(.95+R()*.1)));s.j=0;s.mp-=v;return[{v,spe:1}]}
+  if(s.j>=100){const T=H.tech||{n:1,m:2.5,def:.3},k=H.spe/2.5*(H.bened||1),typ=T.type||'physique',mu=typ==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):mul(typ),ev=[];s.j=0;
+   for(let i=0;i<T.n&&s.mp>0;i++){const c=!!T.crit,v=Math.max(1,Math.round((H.atk*T.m*k*(c?H.critD:1)-M.def*T.def)*mu*(.95+R()*.1)));s.mp-=v;ev.push({v,spe:1,crit:c,deux:i})}
+   if(T.etou&&s.mp>0){s.etou=1;ev[ev.length-1].etou=1}return ev}
   const n=1+(R()*100<H.double?1:0);for(let k=0;k<n&&s.mp>0;k++){if(R()*100<M.esq+s.peur){ev.push({rate:1});continue}
    const c=R()*100<H.crit*(M.resCrit?.4:1),v=Math.max(1,Math.round((H.atk*(.7+R()*.6)-M.def*.5*(1-(H.perce||0)))*(c?(M.faibleCrit?H.critD+.5:H.critD):1)*mul('physique')*(k?.6:1)));s.mp-=v;if(H.vamp)s.hp=Math.min(H.pv,s.hp+Math.round(v*H.vamp));j(10);ev.push({v,crit:c,deux:k})}
   return ev};
  s.monstre=()=>{const ev=[],mec=M.mec,pc=s.mp/M.pv;
+  if(s.etou){s.etou=0;return[{msg:'<b>Étourdi !</b> Le monstre perd son tour.'}]}
   if(H.venin&&s.mp>0){const v=Math.max(1,Math.round(M.pv*H.venin));s.mp-=v;ev.push({msg:`☠ Le venin ronge le monstre : −${v} PV`,court:1})}
   // 2e phase à 50 % de PV
   if(mec&&!s.ph&&pc<=.5){s.ph=1;if(PH2[mec])ev.push({msg:PH2[mec]});if(mec==='ares')s.peur=10}
@@ -1611,6 +1614,14 @@ function fenetreGain(G,puis,parent){const o=document.createElement('div');o.clas
   <button class="btn atk" data-gok>Continuer</button></div>`;
  (parent||[...document.querySelectorAll('dialog[open]')].pop()||document.body).append(o);Son.sfx(G.coffre?'coffre':'victoire');if(G.coffre)setTimeout(()=>o.classList.add('ouvre'),650);
  o.querySelector('[data-gok]').onclick=()=>{o.classList.add('sort');setTimeout(()=>{o.remove();puis&&puis()},220)}}
+/* Techniques d'arme : lancées quand la jauge d'élan est pleine. Les pouvoirs divins viennent ensuite des dieux libérés (bénédictions). */
+const TECH={glaive:{nom:'Assaut',d:'3 coups rapides',n:3,m:.95,def:.3},epee:{nom:'Coup de taille',d:'un coup très puissant',n:1,m:2.7,def:.3},
+ lance:{nom:'Percée',d:'un coup qui ignore la défense',n:1,m:2.4,def:0},hache:{nom:'Fracas',d:'gros coup qui étourdit 1 tour',n:1,m:1.8,def:.3,etou:1},
+ arc:{nom:'Volée',d:'4 flèches qui ne ratent jamais',n:4,m:.68,def:.2},dague:{nom:'Coup dans le dos',d:'un critique garanti',n:1,m:1.75,def:.3,crit:1},
+ baton:{nom:"Éclair d'Hermès",d:'dégâts magiques (foudre)',n:1,m:2.5,def:.1,type:'foudre'},poing:{nom:'Coup du gladiateur',d:'un coup puissant',n:1,m:2.5,def:.3}};
+const techDe=()=>{const o=objet(S.eq?.arme);return TECH[o?modId(o):'poing']||TECH.poing};
+const BENED=()=>faites()>=26?[{id:'ares',nom:"Bénédiction d'Arès",d:'ta technique fait +20 % de dégâts'}]:[];
+const SVG_TECH='<svg viewBox="0 0 24 24"><path d="M14.5 3l6.5.5-.5 6.5-9 9-2.5-2.5-2.5 2.5-2-2 2.5-2.5L5 12z"/></svg>';
 const DIEUX=[{id:'zeus',nom:'Foudre de Zeus',ic:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h6l-2 8 10-13h-6z"/></svg>',niv:1}];
 const DIEU=()=>DIEUX.find(x=>x.id===S.dieu)||DIEUX[0];
 /* ===== Arène du Colisée : 1 ticket par séance de gym ; chaque monstre a 3 défis (vétéran, corrompu, champion) ; finir les 3 donne un objet unique ===== */
@@ -1845,7 +1856,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   <div class="icC"><button id="cVite" aria-label="Vitesse du combat : 1×">1×</button>
    <button id="cFuir" aria-label="Fuir le combat"><img src="assets/ui/porte.png" alt="" width="32" height="32"></button>
    <div class="confC" id="cConf" hidden><span>Fuir le combat ?</span><button id="cOui">Fuir</button><button id="cNon">Rester</button></div></div>
-  <div class="spec"><div class="dieu" title="${DIEU().nom}">${DIEU().ic}</div><div class="jaugeS"><span>${DIEU().nom}</span><div class="jS" id="cJb"><i id="cJ"></i><b class="eclairs"></b></div></div></div>
+  <div class="spec"><div class="dieu" title="${H.tech.nom}">${H.tech.type==='foudre'?DIEU().ic:SVG_TECH}</div><div class="jaugeS"><span>Élan · ${H.tech.nom}</span><div class="jS" id="cJb"><i id="cJ"></i><b class="eclairs"></b></div></div></div>
   <div class="actC"></div></div>`;
  document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(innerWidth/390,innerHeight/844);sc0.style.scale=k0}
  const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
@@ -1882,16 +1893,16 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  (async()=>{await T(1300);txt('Le combat commence !');
   while(!fini&&d.isConnected){tour++;const sp2=E.j>=100;
    // le héros attaque (coup spécial si la jauge est pleine, parfois deux coups avec la dague)
-   if(sp2){Son.sfx('fort');txt(`<b>${DIEU().nom} !</b>`);hEl.classList.add('charge');$d('#cJb').classList.add('surcharge');await T(700);hEl.classList.remove('charge')}
+   if(sp2){Son.sfx('fort');txt(`<b>${H.tech.nom} !</b>`);hEl.classList.add('charge');$d('#cJb').classList.add('surcharge');await T(700);hEl.classList.remove('charge')}
    const evH=E.heros();
    if(evH[0]?.dort){bulle('Zzz…',HX-20,HY-150,'');txt('Tu es endormi par la flûte… tu perds ton tour.');await T(700)}
    else for(const r of evH){
     proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
     if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} ${pl('esquive','esquivent')} ton coup !`)}
-    else{if(sp2){foudre();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
-     mobF(2,0);mEl.style.translate='6px 0';const mu=sp2?1-(M.res.foudre||0)+(M.faible.foudre||0):1-(M.res.physique||0)+(M.faible.physique||0);
-     bulle((sp2?'⚡ ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
-     txt((sp2?`<b>${DIEU().nom}</b> : −${r.v} PV`:`${r.deux?'Deuxième coup':'Tu frappes'} : −${r.v} PV`)+(mu>1.1?' · <b>très efficace !</b>':mu<.9?' · peu efficace…':''))}
+    else{if(sp2){if(H.tech.type==='foudre')foudre();else flash();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
+     mobF(2,0);mEl.style.translate='6px 0';const tT=sp2?H.tech.type||'physique':'physique',mu=sp2&&tT==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):1-(M.res[tT]||0)+(M.faible[tT]||0);
+     bulle((sp2?(H.tech.type==='foudre'?'⚡ ':'✦ '):r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
+     txt((sp2?`<b>${H.tech.nom}</b>${r.deux?' (suite)':''} : −${r.v} PV${r.etou?' · le monstre est étourdi !':''}`:`${r.deux?'Deuxième coup':'Tu frappes'} : −${r.v} PV`)+(mu>1.1?' · <b>très efficace !</b>':mu<.9?' · peu efficace…':''))}
     sync();await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0)}
    sync();if(E.mp<=0){await terminer(true);break}
    if(fuite){await terminer(false);break}
@@ -2071,7 +2082,7 @@ const CH1=[
  {t:'Bien équipé',d:"Les combats donnent parfois des objets. Ouvre l'onglet Héros pour les équiper.",o:[['Équipe un objet',equipes,1]],or:120},
  {t:'La régularité',d:"C'est le sport qui fait avancer le jeu : chaque séance débloque du butin en combat.",o:[['Fais 3 séances',()=>seancesP(),3]],or:150,obj:1},
  {t:"À l'orée de la forêt",d:"Le niveau 5 est un mini-boss. Touche-le pour lire sa fiche et connaître son point faible.",o:[['Gagne 4 combats',gagnes,4]],or:150},
- {t:'Le Lion de Némée',d:"Sa peau d'or résiste aux armes, mais la foudre de Zeus passe. Remplis ta jauge !",o:[['Vaincs le Lion de Némée',gagnes,5]],or:150,dr:2,boss:'lion'},
+ {t:'Le Lion de Némée',d:"Sa peau d'or résiste à tes coups, mais ta technique d'arme la traverse. Remplis ta jauge d'élan !",o:[['Vaincs le Lion de Némée',gagnes,5]],or:150,dr:2,boss:'lion'},
  {t:'Le forgeron',d:"La Forge rend tes objets plus forts avec de l'or. Essaie avec ta nouvelle cape !",o:[['Améliore un objet à la Forge',()=>S.inv.some(o=>o.p>0)?1:0,1]],or:200},
  {t:'Le marcheur',d:"Envoie un villageois en expédition : tes pas de la semaine la font avancer.",o:[['Réussis une expédition à la marche',()=>S.expOk?1:0,1]],or:200,dr:1},
  {t:"L'Hydre de Lerne",d:"Trois têtes, trois morsures. Frappe fort et vite avant qu'une tête repousse.",o:[["Vaincs l'Hydre de Lerne",gagnes,10]],or:250,obj:1},
@@ -2095,7 +2106,7 @@ function vChapitre(c){const k=ch1(),m=CH1[k],pct=Math.round(k/CH1.length*100);
  return h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch1]');if(!b||busy||b.disabled)return;const k=+b.dataset.ch1,c=compute();if(k!==ch1()||!ch1Ok(c))return;
  const m=CH1[k],g=Math.round(m.or*orH()),G={titre:m.fin?'Fin de la démo !':'Mission réussie !',sous:m.fin?'Chapitre 1 terminé · le chapitre 2 arrive bientôt':m.t,gains:[{ic:'or',n:g,l:'Or'}],objets:[]};
- S.gold+=g;if(m.dr){S.dr=(S.dr||0)+m.dr;G.gains.push({ic:'drachme',n:m.dr,l:'Drachmes'})}
+ S.gold+=g;if(m.dr){S.dr=(S.dr||0)+m.dr;G.gains.push({ic:'drachme',n:m.dr,l:'Drachmes'})}if(m.fin)G.gains.push({ic:'etoile',n:1,l:"Bénédiction d'Arès"});
  if(m.boss){G.objets.push(donnerObjBoss(m.boss));G.coffre=1}else if(m.obj){G.objets.push(tirerObjet(c,'de mission'));G.coffre=1}
  S.ch1=k+1;save();majPanneau(b);fenetreGain(G)});
 /* Parcours de l'early game : 4 semaines d'objectifs (comptés depuis le début de la partie) */
