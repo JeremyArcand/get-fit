@@ -685,11 +685,11 @@ const K=0.42,TH=[0,8,16,25,34,44,54,65,77,90],HIST=42;
 const ZONES=[
 {id:'village',nom:'Village',de:'du village',lvl:1,req:s=>true},
 {id:'arcadie',nom:'Île 1 · Héraclès',de:"de l'île 1",lvl:2,req:s=>true},
-{id:'parnasse',nom:'Île 2 · Ulysse',de:"de l'île 2",lvl:6,req:s=>faites()>=26&&!early(),txt:"termine l'île 1"},
-{id:'volcan',nom:'Île 3 · Persée',de:"de l'île 3",lvl:9,req:s=>faites()>=26&&!early(),txt:"termine l'île 1"},
+{id:'parnasse',nom:'Île 2 · Ulysse',de:"de l'île 2",lvl:6,req:s=>false,txt:'après la démo'},
+{id:'volcan',nom:'Île 3 · Persée',de:"de l'île 3",lvl:9,req:s=>false,txt:'après la démo'},
 {id:'crete',nom:'Labyrinthe de Crète',de:'de Crète',lvl:13,req:s=>s.agora>=6,txt:'Agora 6',now:s=>s.agora},
-{id:'olympe',nom:'Mont Olympe',de:"de l'Olympe",lvl:10,req:s=>faites()>=26&&!early(),txt:"termine l'île 4"},
-{id:'enfers',nom:'Île 4 · Les Enfers',de:'des Enfers',lvl:18,req:s=>faites()>=26&&!early(),txt:"termine l'île 3"}];
+{id:'olympe',nom:'Mont Olympe',de:"de l'Olympe",lvl:10,req:s=>false,txt:'après la démo'},
+{id:'enfers',nom:'Île 4 · Les Enfers',de:'des Enfers',lvl:18,req:s=>false,txt:'après la démo'}];
 let SAGA=null,sagaErr=false,mapZ=2,mapSel=null,SHEETS=null;
 // Ennemis par étape (1 = harpie d'origine). Les donjons de fin de chapitre (dernière étape du Volcan, de la Crète, de l'Olympe et des Enfers) ont leur boss en version Champion.
 // 10 niveaux par île : Arcadie 1-10, Parnasse 11-20, Volcan 21-30, Crète 31-40, Olympe 41-50, Enfers 51-60 (le 10e est un boss)
@@ -2086,7 +2086,7 @@ const CH1=[
 const ch1=()=>Math.min(S.ch1||0,CH1.length),ch1Ok=c=>{const m=CH1[ch1()];return!!m&&m.o.every(([,f,n])=>f(c)>=n)};
 function vChapitre(c){const k=ch1(),m=CH1[k],pct=Math.round(k/CH1.length*100);
  let h=`<h3 class="rub">${ic('carte')}Chapitre 1 · Les travaux d'Héraclès<small>${k}/${CH1.length}</small></h3>${bar(k,CH1.length)}`;
- if(!m)return h+`<div class="tal lig">${ic('trophee',1)}<span><b>Chapitre 1 terminé !</b> Arès est vaincu. L'île 2 t'attend.</span></div>`;
+ if(!m)return h+`<div class="tal lig">${ic('trophee',1)}<span><b>Chapitre 1 terminé, fin de la démo !</b> Arès est vaincu. Le chapitre 2 (île 2) arrive bientôt.</span></div>`;
  const ok=m.o.every(([,f,n])=>f(c)>=n),g=Math.round(m.or*orH());
  h+=`<div class="defi"><div class="row sp"><b style="font-size:14px">Mission ${k+1} · ${m.t}</b></div><div class="t12" style="margin:3px 0 6px">${m.d}</div>`
   +m.o.map(([t,f,n])=>{const v=Math.min(n,f(c));return`<div class="lig t12" style="margin:3px 0">${v>=n?ic('check'):ic('sablier')}<span style="flex:1">${t}</span><b>${n>1?`${nb(v)}/${nb(n)}`:v>=n?'✓':''}</b></div>`}).join('')
@@ -2094,7 +2094,7 @@ function vChapitre(c){const k=ch1(),m=CH1[k],pct=Math.round(k/CH1.length*100);
  if(CH1[k+1])h+=`<div class="tal lig">${ic('cadenas')}<span>Mission suivante : ${CH1[k+1].t}</span></div>`;
  return h}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ch1]');if(!b||busy||b.disabled)return;const k=+b.dataset.ch1,c=compute();if(k!==ch1()||!ch1Ok(c))return;
- const m=CH1[k],g=Math.round(m.or*orH()),G={titre:m.fin?'Chapitre 1 terminé !':'Mission réussie !',sous:m.t,gains:[{ic:'or',n:g,l:'Or'}],objets:[]};
+ const m=CH1[k],g=Math.round(m.or*orH()),G={titre:m.fin?'Fin de la démo !':'Mission réussie !',sous:m.fin?'Chapitre 1 terminé · le chapitre 2 arrive bientôt':m.t,gains:[{ic:'or',n:g,l:'Or'}],objets:[]};
  S.gold+=g;if(m.dr){S.dr=(S.dr||0)+m.dr;G.gains.push({ic:'drachme',n:m.dr,l:'Drachmes'})}
  if(m.boss){G.objets.push(donnerObjBoss(m.boss));G.coffre=1}else if(m.obj){G.objets.push(tirerObjet(c,'de mission'));G.coffre=1}
  S.ch1=k+1;save();majPanneau(b);fenetreGain(G)});
