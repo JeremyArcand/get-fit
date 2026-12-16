@@ -1530,27 +1530,44 @@ const PROF={harpie:{pv:.94,atk:.99,def:.8,esq:15,double:.35,faible:{foudre:.5},c
  cyclope:{pv:1.12,atk:.87,def:.9,esq:0,charge:2.2,faibleCrit:1,cap:'Lent mais écrasant · vulnérable aux critiques'},
  talos:{pv:1,atk:.91,def:1.4,res:{feu:.5,poison:.5},faible:{foudre:.5},cap:'Bronze : résiste au feu, craint la foudre'},
  mimic:{pv:.91,atk:.91,def:1,vamp:.3,cap:'Vole ta vie à chaque morsure'}};
+/* Boss de l'île 1 : profil propre + mécanisme (mec) géré par le moteur. 2e phase à 50 % de PV. */
+const BOSSP={5:{mec:'lion',pv:.95,atk:1.0,def:1,res:{physique:.4},faible:{feu:.5,foudre:.5},cap:"Peau d'or : tes coups font −40 %, mais la foudre de Zeus passe. À mi-vie, il rugit (ATK +15 %)."},
+ 10:{mec:'hydre',pv:1.25,atk:1.0,def:.95,cap:"3 têtes : une morsure par tête. Une tête repousse si tu traînes 3 tours. Frappe fort et vite !"},
+ 15:{mec:'sanglier',pv:1.3,atk:.8,def:1.15,resCrit:1,charge:2,cap:"Il gratte le sol avant de charger (×2). À mi-vie, il charge tous les 2 tours."},
+ 20:{mec:'nuee',pv:1.1,atk:1.0,def:.85,esq:12,cap:"Une nuée de 3 oiseaux : 3 petites attaques par tour. Chaque oiseau abattu en retire une. À mi-vie : pluie de plumes."},
+ 25:{mec:'juments',pv:1.0,atk:.95,def:.95,vamp:.25,cap:"Elles se soignent en mordant. À mi-vie, elles s'emballent (attaques doubles plus fréquentes)."},
+ 26:{mec:'ares',pv:1.05,atk:.88,def:1.1,res:{feu:.2},cap:"Soif de guerre : +5 % d'ATK à chaque coup qu'il porte. À mi-vie, Phobos et Déimos te troublent (tu rates plus souvent)."}};
+const PH2={lion:"<b>Le Lion rugit !</b> Son attaque augmente.",hydre:'',sanglier:"<b>Le Sanglier enrage !</b> Il chargera tous les 2 tours.",nuee:"<b>Pluie de plumes !</b> Les oiseaux frappent plus fort.",juments:"<b>Les Juments s'emballent !</b>",ares:"<b>Arès appelle Phobos et Déimos !</b> La peur te fait rater plus souvent."};
 /* Héros « attendu » au niveau L (joueur régulier, équipement moyen) : sert d'étalon aux monstres. */
 const hAttendu=L=>({pv:(100+13*L)*1.12,atk:(10+3.2*L)*1.15,def:(5+2*L)*1.06});
-function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.round((e?.v==='corrompu'?18+.15*(n-1):e?.v==='veteran'?14+.15*(n-1):1+.36*(n-1))*10)/10,P=PROF[e?.m]||PROF.harpie,h=hAttendu(L),
+function statsMonstre(n,e){const boss=SAGA.nodes[n-1].boss||donjon(n),L=Math.round((e?.v==='corrompu'?18+.15*(n-1):e?.v==='veteran'?14+.15*(n-1):1+.36*(n-1))*10)/10,BP=n<=ILE1&&e?.t&&BOSSP[n],P=BP||PROF[e?.m]||PROF.harpie,h=hAttendu(L),
  m=(boss?1.05:1)*(e?.v==='champion'?1.3:1),pv=Math.round(1.2*h.pv*P.pv*m),atk=Math.round(.9*h.atk*P.atk*m),def=Math.round(.6*h.def*P.def*m);
- const type=e?.v==='corrompu'?'feu':e?.m==='talos'?'feu':'physique';
- return{L,boss,pv,atk,def,esq:P.esq??5,type,res:P.res||{},faible:P.faible||{},double:P.double||0,sommeil:P.sommeil||0,charge:P.charge||1.6,resCrit:!!(P.resCrit||e?.v==='champion'),faibleCrit:!!P.faibleCrit,vamp:P.vamp||0,cap:P.cap,
+ const type=e?.v==='corrompu'?'feu':!BP&&e?.m==='talos'?'feu':'physique';
+ return{L,boss,pv,atk,def,esq:P.esq??5,type,res:P.res||{},faible:P.faible||{},double:P.double||0,sommeil:P.sommeil||0,charge:P.charge||1.6,resCrit:!!(P.resCrit||e?.v==='champion'),faibleCrit:!!P.faibleCrit,vamp:P.vamp||0,cap:P.cap,mec:BP?.mec,
   force:Math.round(forceDe(h)*m*(P.pv+P.atk+P.def)/3),conseil:Math.ceil(L)+(boss?1:0)}}
 /* Moteur de combat (aucun affichage) : heros() et monstre() jouent un tour et renvoient la liste des coups. */
-function moteur(H,M,R=Math.random){const s={hp:H.pv,mp:M.pv,j:0,t:0,dort:0},mul=t=>1-(M.res[t]||0)+(M.faible[t]||0),j=v=>{s.j=Math.min(100,s.j+v*H.jauge)};
+function moteur(H,M,R=Math.random){const s={hp:H.pv,mp:M.pv,j:0,t:0,dort:0,ph:0,cpt:0,rage:0,peur:0,tete:M.mec==='hydre'||M.mec==='nuee'?3:0},mul=t=>1-(M.res[t]||0)+(M.faible[t]||0),j=v=>{s.j=Math.min(100,s.j+v*H.jauge)};
  s.heros=()=>{s.t++;const ev=[];if(s.dort){s.dort=0;return[{dort:1}]}
   if(s.j>=100){const v=Math.max(1,Math.round((H.atk*H.spe-M.def*.3)*mul('foudre')*(.95+R()*.1)));s.j=0;s.mp-=v;return[{v,spe:1}]}
-  const n=1+(R()*100<H.double?1:0);for(let k=0;k<n&&s.mp>0;k++){if(R()*100<M.esq){ev.push({rate:1});continue}
+  const n=1+(R()*100<H.double?1:0);for(let k=0;k<n&&s.mp>0;k++){if(R()*100<M.esq+s.peur){ev.push({rate:1});continue}
    const c=R()*100<H.crit*(M.resCrit?.4:1),v=Math.max(1,Math.round((H.atk*(.7+R()*.6)-M.def*.5)*(c?(M.faibleCrit?H.critD+.5:H.critD):1)*mul('physique')*(k?.6:1)));s.mp-=v;j(10);ev.push({v,crit:c,deux:k})}
   return ev};
- s.monstre=()=>{const ev=[],charge=s.t%3===0,n=1+(R()<M.double?1:0);
+ s.monstre=()=>{const ev=[],mec=M.mec,pc=s.mp/M.pv;
+  // 2e phase à 50 % de PV
+  if(mec&&!s.ph&&pc<=.5){s.ph=1;if(PH2[mec])ev.push({msg:PH2[mec]});if(mec==='ares')s.peur=10}
+  // têtes de l'Hydre / oiseaux de la nuée : leur nombre suit les PV
+  if(s.tete){const vivants=Math.max(1,Math.ceil(pc*3-1e-9));
+   if(vivants<s.tete){ev.push({msg:mec==='hydre'?`<b>Une tête tombe !</b> Il en reste ${vivants}.`:`<b>Un oiseau tombe !</b> Il en reste ${vivants}.`});s.tete=vivants;s.cpt=0}
+   else if(mec==='hydre'&&s.tete<3&&++s.cpt>=3){const v=Math.round(M.pv*.12);s.mp=Math.min(M.pv,s.mp+v);s.tete=Math.min(3,Math.max(1,Math.ceil(s.mp/M.pv*3-1e-9)));s.cpt=0;ev.push({msg:`<b>Une tête repousse !</b> L'Hydre récupère ${v} PV.`,soinM:v})}}
+  const tous=mec==='sanglier'&&s.ph?2:3,charge=s.t%tous===0,dbl=mec==='juments'&&s.ph?.35:M.double,
+   n=s.tete?s.tete:1+(R()<dbl?1:0),fac=k=>mec==='hydre'?.5:mec==='nuee'?(s.ph?.6:.5):k?.6:1,atkM=(mec==='lion'&&s.ph?1.15:1)*(1+.05*s.rage);
   for(let k=0;k<n&&s.hp>0&&s.mp>0;k++){if(R()*100<H.esq){j(8);ev.push({esq:1});if(R()*100<H.riposte){const v=Math.max(1,Math.round(H.atk*.6));s.mp-=v;ev.push({riposte:v})}continue}
-   const c=R()<.1,dEff=M.type==='physique'?H.def*.5:H.def*.15,v=Math.max(1,Math.round((M.atk*(.7+R()*.6)-dEff)*(charge?M.charge:1)*(c?1.5:1)*(k?.6:1)*(1-(H.res[M.type]||0))));
-   s.hp-=v;j(14);const x={v,crit:c,charge,type:M.type,deux:k};ev.push(x);
+   const c=R()<.1,dEff=(M.type==='physique'?H.def*.5:H.def*.15)*(s.tete?.5:1),v=Math.max(1,Math.round((M.atk*atkM*(.7+R()*.6)-dEff)*(charge&&!s.tete?M.charge:1)*(c?1.5:1)*fac(k)*(1-(H.res[M.type]||0))));
+   s.hp-=v;j(s.tete?7:14);const x={v,crit:c,charge:charge&&!s.tete,type:M.type,deux:s.tete?0:k,tete:s.tete?k+1:0};ev.push(x);if(mec==='ares'){s.rage++;x.rage=s.rage}
    if(H.epines){x.epines=Math.max(1,Math.round(H.def*H.epines));s.mp-=x.epines}
    if(M.vamp){x.soin=Math.round(v*M.vamp);s.mp=Math.min(M.pv,s.mp+x.soin)}
    if(M.sommeil&&R()<M.sommeil){s.dort=1;x.dodo=1}}
+  if(mec==='sanglier'&&s.hp>0&&s.mp>0&&(s.t+1)%(s.ph?2:3)===0)ev.push({msg:'<b>Le Sanglier gratte le sol…</b> il va charger au prochain tour !'});
   return ev};
  return s}
 /*FIN MOTEUR*/
@@ -1833,7 +1850,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
   $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');
   if(win&&REW){const r=REW;REW=null;setTimeout(()=>{if(d.isConnected)fenetreGain(r,()=>fermer(),d)},700)}$d('#cOk').onclick=()=>fermer()};
- const E=moteur(H,M),sync=()=>{hp=E.hp;mp=E.mp;jauge=E.j;maj()},TYP={feu:'🔥 ',poison:'☠ ',foudre:'⚡ '};
+ const pl=(a,b)=>/^Les /.test(titreE(e))?b:a,E=moteur(H,M),sync=()=>{hp=E.hp;mp=E.mp;jauge=E.j;maj()},TYP={feu:'🔥 ',poison:'☠ ',foudre:'⚡ '};
  (async()=>{await T(1300);txt('Le combat commence !');
   while(!fini&&d.isConnected){tour++;const sp2=E.j>=100;
    // le héros attaque (coup spécial si la jauge est pleine, parfois deux coups avec la dague)
@@ -1842,7 +1859,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    if(evH[0]?.dort){bulle('Zzz…',HX-20,HY-150,'');txt('Tu es endormi par la flûte… tu perds ton tour.');await T(700)}
    else for(const r of evH){
     proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
-    if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} esquive ton coup !`)}
+    if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} ${pl('esquive','esquivent')} ton coup !`)}
     else{if(sp2){foudre();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
      mobF(2,0);mEl.style.translate='6px 0';const mu=sp2?1-(M.res.foudre||0)+(M.faible.foudre||0):1-(M.res.physique||0)+(M.faible.physique||0);
      bulle((sp2?'⚡ ':r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
@@ -1853,13 +1870,14 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    await T(320);
    // riposte du monstre
    const evM=E.monstre(),charge=evM.some(x=>x.charge);
-   if(charge){mEl.classList.add('charge');txt(`${titreE(e)} prépare une attaque puissante…`);await T(500)}
-   for(const r of evM){if(r.riposte){bulle('Riposte '+r.riposte,MX-30,MY-fh*K-30,'crit');txt(`Riposte ! −${r.riposte} PV`);sync();await T(380);continue}
+   if(charge){mEl.classList.add('charge');txt(`${titreE(e)} ${pl('prépare','préparent')} une attaque puissante…`);await T(500)}
+   for(const r of evM){if(r.msg){txt(r.msg);if(r.soinM)bulle('+'+r.soinM,MX-30,MY-fh*K-30,'soin');sec();sync();await T(900);continue}
+    if(r.riposte){bulle('Riposte '+r.riposte,MX-30,MY-fh*K-30,'crit');txt(`Riposte ! −${r.riposte} PV`);sync();await T(380);continue}
     const na=pm.images[1];
     for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
-      if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${titreE(e)} rate ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
+      if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${r.tete?(M.mec==='hydre'?'Une tête':'Un oiseau'):titreE(e)} ${r.tete?'rate':pl('rate','ratent')} ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
       else{Son.sfx('touche');hEl.classList.add('touche');hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
-       txt(`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} te touche : −${r.v} PV${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
+       txt(`${r.tete?(M.mec==='hydre'?`La tête ${r.tete} te mord`:`L'oiseau ${r.tete} te frappe`):`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} ${pl('te touche','te touchent')}`} : −${r.v} PV${r.rage?` · rage ×${(1+.05*r.rage).toFixed(2)}`:''}${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
        if(r.epines)bulle('-'+r.epines,MX-30,MY-fh*K-30,'')}
       sync()}
      await T(115)}
