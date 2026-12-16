@@ -636,6 +636,16 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .bat.chantier .echaf{position:absolute;left:50%;top:10%;width:14px;height:20px;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;animation:marteler .5s steps(1) infinite}
 @keyframes marteler{0%{background-position:0 0}50%{background-position:-42px 0}}
 
+/* Récit : prologue et dialogues (texte seulement) */
+.recit{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(84px + env(safe-area-inset-bottom));background:#140d0866}
+.recitB{position:relative;width:min(100%,420px);border:22px solid transparent;border-image:url(assets/ui/gui/parchemin.png) 16 fill/22px round;image-rendering:pixelated;color:#2a1f18;font:16px/1.45 var(--fb);animation:pop .24s cubic-bezier(.2,1.35,.4,1)}
+.recitN{position:absolute;top:-30px;left:-6px;padding:3px 12px;background:#1b1410;color:#ffcf3a;font:15px var(--ft);border-radius:0}
+.recitB p{margin:4px 0 8px}.recitB .btn{display:flex;margin-left:auto}
+.prolo{position:fixed;inset:0;z-index:9001;display:grid;place-items:center;padding:20px;background:#0d0906f0}
+.proloB{width:min(100%,400px);border:22px solid transparent;border-image:url(assets/ui/gui/parchemin.png) 16 fill/22px round;image-rendering:pixelated;color:#2a1f18;text-align:center;font:18px/1.5 var(--fb)}
+.proloB h2{font:26px var(--ft);margin:4px 0 10px;color:#1b1410}.proloB p{min-height:7.5em;margin:0 0 10px}
+.proloP{display:flex;gap:6px;justify-content:center;margin-bottom:12px}.proloP i{width:8px;height:8px;background:#c9b48c}.proloP i.on{background:#a13728}
+.proloB .lien,.recitB .lien{background:none;border:0;color:#7a5a40;font:14px var(--fb);text-decoration:underline;cursor:pointer;padding:8px}
 /* Thème de l'aventure (16 déc.) : police grecque, parchemin pixel, boutons terre cuite mats */
 body.aventure{--fb:Philosopher,Figtree,sans-serif;--ft:'Marcellus SC',Cinzel,serif;font-synthesis-weight:none}
 body.aventure :is(h1,h2,h3){font-weight:400}
@@ -907,7 +917,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['ch1','potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
+const JEU=['ch1','ch1vu','prolo','potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -2093,10 +2103,47 @@ const CH1=[
  {t:'Les Oiseaux de Stymphale',d:"Une nuée de trois oiseaux : chaque oiseau abattu, c'est une attaque de moins.",o:[['Vaincs les Oiseaux de Stymphale',gagnes,20]],or:350,obj:1},
  {t:"Digne d'Héraclès",d:"Arès approche. Il te faut de la force et de la régularité.",o:[['Atteins le niveau 9',c=>c.hero,9],['Fais 15 séances au total',()=>seancesP(),15]],or:400,dr:2},
  {t:'Les Juments de Diomède',d:"Elles se soignent en mordant : de gros coups valent mieux que beaucoup de petits.",o:[['Vaincs les Juments de Diomède',gagnes,25]],or:400,obj:1},
- {t:'Arès, dieu de la guerre',d:"Son attaque grandit à chaque coup qu'il porte. Ne laisse pas le combat durer.",o:[['Vaincs Arès',gagnes,26]],or:1000,dr:5,fin:1}];
+ {t:'Arès, dieu de la guerre',d:"Son attaque grandit à chaque coup qu'il porte. Ne laisse pas le combat durer.",o:[['Vaincs Arès',gagnes,26]],or:1000,dr:5,boss:'ares',fin:1}];
+/* Récit (texte seulement) : prologue, Hermès présente chaque mission, scène d'Arès à la fin de la démo. */
+const PROLOGUE=["Il y a trois lunes, le monstre <b>Typhon</b> s'est libéré de sa prison, sous l'Etna.",
+ "Son rugissement a brisé le pont entre les hommes et l'Olympe. Affaiblis, les dieux ne peuvent plus descendre sur Terre.",
+ "Les monstres des légendes sont revenus. Une brume de chaos couvre le monde. Ton village n'est plus qu'une ruine.",
+ "Tu n'es ni un dieu, ni un demi-dieu. Juste un <b>gladiateur</b> qui a survécu. Pourtant, une voix t'a choisi : celle de <b>Zeus</b>.",
+ "Mais Zeus ne peut rien te donner. Désormais, la force des dieux ne passe que par <b>l'effort des mortels</b>. Chaque goutte de sueur deviendra de l'ichor dans tes veines."];
+const HERMES=["Commence par le commencement : une séance. Une vraie. Ta montre me la racontera.",
+ "J'ai ouvert le portail vers l'île d'Héraclès. Les monstres y rôdent. Va en battre un : chaque combat coûte 20 énergie.",
+ "Un héros qui dort dans les ruines, ça ne rassure personne. Rebâtis ta maison : les survivants reprendront espoir.",
+ "Un gladiateur ne se bat pas en tunique. Les monstres laissent parfois des objets : équipe-les dans l'onglet Héros. Chaque arme a sa technique.",
+ "Un héros, ce n'est pas un exploit. C'est une habitude. Trois séances, et on en reparle.",
+ "Tu entends ce rugissement ? Le Lion de Némée est revenu. Fais d'abord tes preuves dans la forêt… et lis sa fiche avant de l'affronter.",
+ "Premier des douze travaux d'Héraclès. Sa peau d'or résiste aux armes, mais ta technique trouve la faille. Remplis ta jauge d'élan !",
+ "Belle cape ! Le vieux forgeron du village a repris son marteau. Il peut la rendre encore plus solide.",
+ "Moi, c'est la route que je préfère. Envoie un villageois en expédition : tes pas de la semaine le feront avancer.",
+ "Le marais de Lerne empoisonne les terres. L'Hydre a trois têtes : frappe fort et vite, avant qu'une tête repousse.",
+ "Des villageois sont revenus. Ils replantent. Récolte le potager : tes familiers ont faim.",
+ "Zeus te regarde. Il aime la constance. Dix séances, gladiateur.",
+ "Le chaos a gelé la montagne d'Érymanthe. Quand le Sanglier gratte le sol, il charge au tour suivant. Prépare-toi.",
+ "La Bibliothèque garde les techniques des anciens héros. Un point de talent par niveau : sers-t'en.",
+ "Une nuée de bronze cache le soleil sur le lac de Stymphale. Chaque oiseau abattu, c'est une attaque de moins.",
+ "Arès t'attend au bout de l'île. Il ne respecte qu'une chose : la force. Deviens digne d'Héraclès.",
+ "Les juments mangeuses d'hommes de Diomède gardent la route de l'arène. Elles se soignent en mordant : frappe fort.",
+ "Arès, dieu de la guerre. Le chaos l'a rendu fou. Ne le tue pas, gladiateur : libère-le. Et ne laisse pas le combat durer."];
+const ARES=[['Arès',"… Où suis-je ? Ce brouillard dans ma tête… c'était <b>Typhon</b>."],['Arès',"Tu m'as vaincu, mortel. Personne n'avait fait ça depuis Héraclès."],
+ ['Arès',"Prends ma lance et ma bénédiction. Et écoute bien : <b>Héraclès n'est pas mort</b>. Typhon l'a enchaîné au fond des Enfers."],['Hermès',"Eh bien… je crois qu'on a du travail. <b>Fin du chapitre 1.</b>"]];
+function dire(L,puis){document.querySelector('.recit')?.remove();let i=0;const o=document.createElement('div');o.className='recit';o.setAttribute('role','dialog');o.setAttribute('aria-live','polite');document.body.append(o);
+ const montre=()=>{const[nom,t]=L[i];o.innerHTML=`<div class="recitB"><span class="recitN">${nom}</span><p>${t}</p><button class="btn">${i<L.length-1?'Suivant':'Continuer'}</button></div>`;
+  o.querySelector('button').onclick=ev=>{ev.stopPropagation();if(++i<L.length)montre();else{o.remove();puis&&puis()}}};montre()}
+function prologue(puis){document.querySelector('.prolo')?.remove();let i=0;const o=document.createElement('div');o.className='prolo';o.setAttribute('role','dialog');o.setAttribute('aria-label','Prologue');document.body.append(o);
+ const fin=()=>{o.remove();if(!S.prolo){S.prolo=1;save()}puis&&puis()};
+ const montre=()=>{o.innerHTML=`<div class="proloB"><h2>Prologue</h2><p>${PROLOGUE[i]}</p><div class="proloP">${PROLOGUE.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div><div class="row sp"><button class="lien" data-passer>Passer</button><button class="btn">${i<PROLOGUE.length-1?'Suivant':'Commencer'}</button></div></div>`;
+  o.querySelector('.btn').onclick=()=>{if(++i<PROLOGUE.length)montre();else fin()};o.querySelector('[data-passer]').onclick=fin};montre()}
+function histoire(){if(S.mode!=='aventure'||(typeof ENC!=='undefined'&&ENC)||busy||document.querySelector('.recit,.prolo,.gainF,dialog[open],.bataille,dialog.duel'))return;
+ if(!S.prolo)return prologue(()=>setTimeout(histoire,400));
+ const k=ch1();if(k<CH1.length&&S.ch1vu!==k){S.ch1vu=k;save();dire([...(k===0?[['Hermès',"Salut, gladiateur ! Hermès, messager des dieux… et désormais ton guide. Zeus t'a choisi, va savoir pourquoi. Bon. On s'y met ?"]]:[]),['Hermès',HERMES[k]],['Hermès',`<b>Mission ${k+1} · ${CH1[k].t}</b> : ${CH1[k].o.map(x=>x[0].toLowerCase()).join(', ')}. Tu la retrouves dans les Quêtes.`]])}}
+document.addEventListener('click',e=>{if(e.target.closest('[data-prolo]')){e.stopPropagation();prologue()}});
 const ch1=()=>Math.min(S.ch1||0,CH1.length),ch1Ok=c=>{const m=CH1[ch1()];return!!m&&m.o.every(([,f,n])=>f(c)>=n)};
 function vChapitre(c){const k=ch1(),m=CH1[k],pct=Math.round(k/CH1.length*100);
- let h=`<h3 class="rub">${ic('carte')}Chapitre 1 · Les travaux d'Héraclès<small>${k}/${CH1.length}</small></h3>${bar(k,CH1.length)}`;
+ let h=`<h3 class="rub">${ic('carte')}Chapitre 1 · Les travaux d'Héraclès<small>${k}/${CH1.length}</small></h3>${bar(k,CH1.length)}<div class="lig t12" style="justify-content:flex-end"><button class="lien" data-prolo>Revoir le prologue</button></div>`;
  if(!m)return h+`<div class="tal lig">${ic('trophee',1)}<span><b>Chapitre 1 terminé, fin de la démo !</b> Arès est vaincu. Le chapitre 2 (île 2) arrive bientôt.</span></div>`;
  const ok=m.o.every(([,f,n])=>f(c)>=n),g=Math.round(m.or*orH());
  h+=`<div class="defi"><div class="row sp"><b style="font-size:14px">Mission ${k+1} · ${m.t}</b></div><div class="t12" style="margin:3px 0 6px">${m.d}</div>`
@@ -2108,7 +2155,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ch1]');if(
  const m=CH1[k],g=Math.round(m.or*orH()),G={titre:m.fin?'Fin de la démo !':'Mission réussie !',sous:m.fin?'Chapitre 1 terminé · le chapitre 2 arrive bientôt':m.t,gains:[{ic:'or',n:g,l:'Or'}],objets:[]};
  S.gold+=g;if(m.dr){S.dr=(S.dr||0)+m.dr;G.gains.push({ic:'drachme',n:m.dr,l:'Drachmes'})}if(m.fin)G.gains.push({ic:'etoile',n:1,l:"Bénédiction d'Arès"});
  if(m.boss){G.objets.push(donnerObjBoss(m.boss));G.coffre=1}else if(m.obj){G.objets.push(tirerObjet(c,'de mission'));G.coffre=1}
- S.ch1=k+1;save();majPanneau(b);fenetreGain(G)});
+ S.ch1=k+1;save();majPanneau(b);if(m.fin){document.querySelector('dialog[open]')?.close();dire(ARES,()=>fenetreGain(G))}else fenetreGain(G)});
 /* Parcours de l'early game : 4 semaines d'objectifs (comptés depuis le début de la partie) */
 const depuis=()=>S.days.filter(d=>!S.debut||!d.date||d.date>=S.debut),seancesP=()=>depuis().reduce((n,d)=>n+d.acts.length,0),pasP=()=>depuis().reduce((n,d)=>n+(d.steps||0),0);
 const PARC=[
@@ -2152,7 +2199,7 @@ function render(){if(!document.querySelector('.bataille'))document.body.classLis
   if(t==='village'){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();animerVie();animerHeros();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}const mondeR=t==='carte'&&mondeActif(),ileR=t==='carte'&&(ileActive()||mondeR);$('adv').classList.toggle('ileR',ileR);
   if(mondeR){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}$('world').innerHTML=vMonde(c);const mv=$('mondeV'),pi=mv?.querySelector('.pion')?.closest('.ilem');if(pi)mv.scrollTop=pi.offsetTop-mv.clientHeight/2+80}
   else if(ileR&&!ENC){if(MW!==RG){if(MW===VJ){panVillage=panXY;panXY=RG.id==='arcadie'?panIle:null}else panXY=null;MW=RG;HM=null;if(!MW.pos){const d=MW.spots.filter(s=>s.n<=faites()).pop();MW.pos=d?d.h:MW.entree.porte}}$('world').innerHTML=vRegion(c);initIle();animerVie();animerHeros()}
-  $('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):ileR&&!mondeR?vBoutonsIle():'';$('heroCard').innerHTML=vHeroCard(c);
+  $('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):ileR&&!mondeR?vBoutonsIle():'';$('heroCard').innerHTML=vHeroCard(c);setTimeout(histoire,700);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route'&&!ileR;v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?(ileR?'':vCarte(c)):t==='heros'?vHeros(c):'';if(t==='carte'&&!ileR){if(rt)montrerRoute(c);else initMap(c);if(RG)v.insertAdjacentHTML('beforeend','<button class="btn retourMonde" data-vuemonde>← Carte des îles</button>')}majPoupees()}
  else{const jour=fmt(dateOf(c.n-1));
   $('dt').textContent=t==='jour'?jour[0].toUpperCase()+jour.slice(1)+(S.source!=='garmin'&&c.n>HIST?` · jour simulé +${c.n-HIST}`:''):SOUS[t];
