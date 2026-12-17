@@ -186,19 +186,19 @@ body.aventure .app{display:none}
 /* animations « vivantes » des nouveaux dessins (déc. 2026) : respiration, élan d'attaque, recul, mort, victoire */
 .cMonW.vif{animation:entreM .7s ease-out,souffleM 1.9s ease-in-out .7s infinite}
 @keyframes souffleM{50%{transform:scale(1.03,.97)}}
-.cMonW.vif.att{animation:atkM .5s ease-out}
+.cMonW.la{animation:none}.cMonW.vif.la{animation:souffleM 1.9s ease-in-out infinite}.cMonW.vif.att{animation:atkM .5s ease-out}
 @keyframes atkM{25%{transform:scale(.93,1.07) translateX(8px)}55%{transform:scale(1.09,.93) skewX(6deg) translateX(-10px)}100%{transform:none}}
-.cMonW.vif.aie{animation:aieM .45s ease-out}
+.cMonW.vif.aie{animation:aieM .45s ease-out}.cMonW.vif.la.att{animation:atkM .5s ease-out}.cMonW.vif.la.aie{animation:aieM .45s ease-out}
 @keyframes aieM{20%{transform:rotate(5deg) translateX(10px) scale(.97,1.03)}45%{transform:rotate(-3deg) translateX(-4px)}70%{transform:rotate(1.5deg)}}
-.cMonW.vif.mort{animation:mortM .9s ease-in forwards}
+.cMonW.vif.mort,.cMonW.vif.la.mort{animation:mortM .9s ease-in forwards}
 @keyframes mortM{30%{transform:rotate(6deg) scale(1.04,.96)}100%{transform:rotate(14deg) translateY(18px) scale(1.1,.4);opacity:0}}
 body.h2 .cHeros{transform-origin:36% 94%;animation:entreH .7s ease-out,souffleH 2.1s ease-in-out .7s infinite}
 @keyframes souffleH{50%{transform:scale(1.02,.98)}}
-body.h2 .cHeros.att{animation:atkH .42s ease-out}
+body.h2 .cHeros.la{animation:souffleH 2.1s ease-in-out infinite}.cHeros.la.att{animation:atkH .42s ease-out}
 @keyframes atkH{30%{transform:scale(.95,1.05) skewX(5deg)}60%{transform:scale(1.07,.94) skewX(-9deg)}}
-body.h2 .cHeros.aie{animation:aieH .4s ease-out}
+body.h2 .cHeros.aie{animation:aieH .4s ease-out}.cHeros.la.aie{animation:aieH .4s ease-out}
 @keyframes aieH{25%{transform:rotate(-6deg) scale(.97,1.03)}60%{transform:rotate(2deg)}}
-body.h2 .cHeros.gagne{animation:gagneH .9s ease-out .5s 2}
+body.h2 .cHeros.gagne,.cHeros.la.gagne{animation:gagneH .9s ease-out .5s 2}
 @keyframes gagneH{40%{transform:translateY(-22px) scale(.97,1.04)}70%{transform:scale(1.05,.95)}}
 body.h2 .herosV .hmar{background-size:96px 96px}
 body.h2 .herosV:not(.marche) .hfig{animation:souffleV 2.2s ease-in-out infinite}
@@ -1993,7 +1993,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    <div class="confC" id="cConf" hidden><span>Fuir le combat ?</span><button id="cOui">Fuir</button><button id="cNon">Rester</button></div></div>
   <div class="spec"><div class="dieu" title="${H.tech.nom}">${H.tech.type==='foudre'?DIEU().ic:SVG_TECH}</div><div class="jaugeS"><span>Élan · ${H.tech.nom}</span><div class="jS" id="cJb"><i id="cJ"></i><b class="eclairs"></b></div></div></div>
   <div class="actC"></div></div>`;
- document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(innerWidth/390,innerHeight/844);sc0.style.scale=k0}
+ document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);setTimeout(()=>{d.querySelector('#cHeros')?.classList.add('la');d.querySelector('#cMonW')?.classList.add('la')},750);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(innerWidth/390,innerHeight/844);sc0.style.scale=k0}
  const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),mW=d.querySelector('#cMonW'),vif=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);clearTimeout(el['_'+c]);el['_'+c]=setTimeout(()=>el.classList.remove(c),520)},$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
  const coul=(el,f)=>{el.style.width=Math.max(0,f*100)+'%';el.className=f>.5?'':f>.2?'jaune':'rouge'};
  const maj=()=>{coul($d('#cH'),hp/H.pv);coul($d('#cM'),mp/M.pv);$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
