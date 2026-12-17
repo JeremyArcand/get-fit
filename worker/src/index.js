@@ -236,7 +236,7 @@ async function routesGarmin(req, env, url) {
   }
   if (p === '/garmin/status') { const g = await connexionDe(env, J.uid); return json({ connecte: !!g, depuis: g?.created_at || null }) }
   if (p === '/garmin/days') {
-    const from = url.searchParams.get('from') || '0000-01-01';
+    const from = url.searchParams.get('from') || '2000-01-01';
     const L = await sbReq(env, `garmin_days?user_id=eq.${J.uid}&date=gte.${from}&select=date,data&order=date`);
     return json((L || []).map(x => ({ date: x.date, ...x.data })));
   }
