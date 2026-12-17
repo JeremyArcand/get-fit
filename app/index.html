@@ -979,9 +979,9 @@ async function appelGx(G,chemin){let tok=G.token;
 function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)man[d.date]=m}
  const par=Object.fromEntries(L.map(d=>[d.date,d])),auj=jourISO(),deb=S.days.find(d=>!d.vide)?.date||L[0]?.date||auj,jours=[];
  const vieux=Object.fromEntries(S.days.filter(d=>d.date&&!d.vide).map(d=>[d.date,d]));
- for(let k=deb;k<=auj;k=plusJour(k,1)){if(!par[k]&&vieux[k]){jours.push(vieux[k]);continue}const x=par[k]||{};
+ for(let k=deb;k<=auj;k=plusJour(k,1)){if(!par[k]&&vieux[k]){jours.push(vieux[k]);continue}const x=par[k]||{},v=vieux[k]||{}; // v : ce qu'on avait déjà (les pas ne baissent jamais dans une journée)
   jours.push({date:k,acts:[...(x.acts||[]).map(a=>({t:MET[a.t]?a.t:'autre',mins:a.mins||0,src:'garmin',hrAvg:a.hrAvg??null,kcal:a.kcal??null,g:a.g||''})).filter(a=>a.mins>0),...(man[k]||[])],
-   sleep:x.sleep??null,sleepMin:x.sleepMin??null,steps:x.steps||0,rhrG:x.rhr??null,bb:x.bb??null})}
+   sleep:x.sleep??v.sleep??null,sleepMin:x.sleepMin??v.sleepMin??null,steps:Math.max(x.steps||0,v.steps||0),rhrG:x.rhr??v.rhrG??null,bb:x.bb??v.bb??null})}
  S.days=jours}
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
