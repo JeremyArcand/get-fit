@@ -780,8 +780,9 @@ const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:
 const RAR=[['Commun',78],['Rare',17],['Ultra-rare',4],['Mythique',.9],['Légendaire',.1]];
 const SLOTS={arme:['Arme','glaive'],bouclier:['Bouclier','bouclier'],casque:['Casque','casque'],armure:['Armure','armure'],cape:['Cape','cape'],amulette:['Amulette','amulette']};
 /* modèles : [nom, stats de base, deux mains]. L'ordre suit les lignes de assets/heros/icones.png. */
-const MOD={arme:{glaive:['Épée courte',{atk:5}],epee:['Épée longue',{atk:6}],lance:['Lance',{atk:5,def:1}],hache:['Hache',{atk:7}],arc:['Arc',{atk:9},1],dague:['Dague',{atk:4}],baton:['Bâton',{atk:3,pv:6}]},
- bouclier:{parma:['Parma',{atk:1,def:4}],scutum:['Scutum',{def:6}],hoplon:['Hoplon',{def:5,pv:10}],pointes:['Bouclier à pointes',{atk:1,def:5}],egide:['Égide',{def:6,pv:8}]},
+/* déc. 2026 : 6 armes + 1 bouclier, chacun avec 5 dessins (un par rareté). Les autres boucliers viendront en phase 2. */
+const MOD={arme:{epee:['Épée',{atk:6}],lance:['Lance',{atk:5,def:1}],masse:['Masse',{atk:7}],arc:['Arc',{atk:9},1],dague:["Dague d'assassin",{atk:4}],baton:['Bâton de mage',{atk:3,pv:6}]},
+ bouclier:{bouclier:['Bouclier',{def:5,pv:8}]},
  casque:{cuir:['Casque de cuir',{def:2,pv:8}],mirmillon:['Casque de mirmillon',{def:3,pv:10}],corinthien:['Casque corinthien',{def:4,pv:12}]},
  armure:{cuir:['Plastron de cuir',{def:2,pv:18}],ecailles:["Cotte d'écailles",{def:3,pv:22}],cuirasse:['Cuirasse',{def:4,pv:20}]},
  cape:{courte:['Cape courte',{pv:10}],longue:['Grande cape',{def:1,pv:14}],lion:['Peau de lion',{atk:2,def:2,pv:8}]},
@@ -789,17 +790,20 @@ const MOD={arme:{glaive:['Épée courte',{atk:5}],epee:['Épée longue',{atk:6}]
 /* Objets uniques des boss de l'île 1 : rares (1 chance sur 10 par victoire), stats propres + un effet actif dès l'early game. */
 const BOBJ={lion:{s:'cape',m:'lion',n:'Peau du Lion de Némée',r:1,st:{atk:1,def:2,pv:8},eff:{res:{physique:.06}},boss:5},
  hydre:{s:'amulette',m:'amulette',n:"Croc de l'Hydre",r:2,st:{atk:2,pv:6},eff:{venin:.02},boss:10},
- sanglier:{s:'bouclier',m:'hoplon',n:"Défenses d'Érymanthe",r:2,st:{def:3,pv:6},eff:{epines:.2},boss:15},
+ sanglier:{s:'bouclier',m:'bouclier',n:"Défenses d'Érymanthe",r:2,st:{def:3,pv:6},eff:{epines:.2},boss:15},
  stymphale:{s:'arme',m:'arc',n:'Arc de Stymphale',r:2,st:{atk:4},eff:{double:15},boss:20},
  juments:{s:'casque',m:'corinthien',n:'Bride de Diomède',r:2,st:{def:2,pv:8},eff:{vamp:.06},boss:25},
  ares:{s:'arme',m:'lance',n:"Lance d'Arès",r:3,st:{atk:3,def:1},eff:{crit:5,perce:.2},boss:26}};
 const BOBJ_N=Object.fromEntries(Object.entries(BOBJ).map(([k,v])=>[v.boss,k])),DROP_BOSS=.1;
 function donnerObjBoss(k){const b=BOBJ[k],o={id:++S.seq,s:b.s,m:b.m,n:b.n,r:b.r,p:0,b:k};S.inv.push(o);return o}
-const ALIAS_V={dague:'glaive',baton:'lance',pointes:'hoplon',egide:'hoplon'};
-const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m)).filter(x=>!ALIAS_V[x.split('.')[1]]);
+/* anciens modèles → nouveaux (conversion des objets déjà gagnés) */
+const ANCIEN_M={glaive:'epee',hache:'masse',parma:'bouclier',scutum:'bouclier',hoplon:'bouclier',pointes:'bouclier',egide:'bouclier'};
+/* calques de l'ancien héros (poupée) : modèles proches */
+const ALIAS_V={masse:'hache',dague:'glaive',baton:'lance',bouclier:'hoplon'};
+const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m));
 /* nouveaux modèles sans dessin propre : on réutilise l'icône et le calque d'un modèle proche */
 function visMod(m){return ALIAS_V[m]||m}
-const MDEF={arme:o=>/^Lance/.test(o.n)?'lance':'glaive',bouclier:o=>o.r>=2?'hoplon':'parma',casque:o=>['cuir','mirmillon','corinthien'][Math.min(2,o.r)],armure:o=>['cuir','ecailles','cuirasse'][Math.min(2,o.r)],cape:()=>'courte',amulette:()=>'amulette'};
+const MDEF={arme:o=>ANCIEN_M[o.m]||(/^Lance/.test(o.n)?'lance':'epee'),bouclier:()=>'bouclier',casque:o=>['cuir','mirmillon','corinthien'][Math.min(2,o.r)],armure:o=>['cuir','ecailles','cuirasse'][Math.min(2,o.r)],cape:()=>'courte',amulette:()=>'amulette'};
 const modId=o=>MOD[o.s]?.[o.m]?o.m:(MDEF[o.s]||(()=>'amulette'))(o),modele=o=>(MOD[o.s]||MOD.amulette)[modId(o)],deuxMains=o=>!!modele(o)[2];
 const MULT=[1,1.6,2.5,4,6],PRIX=[8,25,80,250,800];
 const DECO=[['colonne','Colonnes doriques',150,['left:27.7%;bottom:55.3%','left:66.3%;bottom:55.3%'],7.2],['statue','Statue d\'Athéna',300,['left:74.5%;bottom:44.5%'],11.3],['fontaine','Fontaine',500,['left:77%;bottom:.5%'],19.5]];
@@ -812,7 +816,7 @@ S.seq??=0;S.eq??={};S.deco??=[];
 if(S.source==='garmin'&&!S.eg1){const hier=(d=>{d.setDate(d.getDate()-1);return d.toLocaleDateString('fr-CA')})(new Date());S={days:S.days||[],quests:[],inv:[],gold:150,seq:0,eq:{},deco:[],source:'garmin',mode:S.mode,tabS:S.tabS,tabA:'village',eg1:Date.now(),debut:new Date().toLocaleDateString('fr-CA'),paye:hier,v10:1,niv:{}};try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}}
 /* anciennes sauvegardes : objets {n, r:'Rare'} → {id, s:emplacement, n, r:0-4, p:amélioration} */
 S.inv=S.inv.map(o=>o.id?o:{id:++S.seq,s:{Glaive:'arme',Lance:'arme',Bouclier:'bouclier',Casque:'casque',Cnémides:'armure',Amulette:'amulette'}[o.n.split(' ')[0]]||'amulette',n:o.n.replace(" de d'"," d'"),r:Math.max(0,RAR.findIndex(x=>x[0]===o.r)),p:0});
-S.inv.forEach(o=>{if(!MOD[o.s])o.s='amulette';o.m=modId(o)});
+S.inv.forEach(o=>{if(!MOD[o.s])o.s='amulette';const v=o.m;o.m=modId(o);const a=MOD[o.s][o.m][0];if(v!==o.m&&ANCIEN_M[v])o.n=o.n.replace(/^(Épée courte|Épée longue|Hache|Parma|Scutum|Hoplon|Bouclier à pointes|Égide)/,a)});
 let per='8s',filtre='tout',tout=false;
 const onglet=()=>S.mode==='aventure'?S.tabA:S.tabS;
 function fresh(){const days=[];for(let i=0;i<HIST;i++)days.push(genDay(i,null));return{days,quests:[],inv:[],gold:0}}
@@ -1573,7 +1577,7 @@ const semblables=o=>S.inv.filter(x=>x.n===o.n&&x.r===o.r&&!porte(x)).sort((a,b)=
 const chanceButin=n=>(SAGA?.nodes[n-1]?.boss||donjon(n))&&n>faites()?1:n>faites()?.3:.15;
 const butinDispo=c=>createur()?99:Math.max(0,S.days.slice(-7).reduce((s,d)=>s+d.acts.length,0)-S.quests.filter(q=>q.loot&&q.day>=c.n-7).length);
 const icObj=(s,px)=>`<img class="px" src="assets/icons/ic_${SLOTS[s][1]}.png" alt="" width="${px}" height="${px}">`;
-const icO=(o,px,cl='')=>`<span class="ico ${cl}" style="width:${px}px;height:${px}px;background-size:${5*px}px auto;background-position:-${o.r*px}px -${Math.max(0,ICO_L.indexOf(o.s+'.'+visMod(modId(o))))*px}px"></span>`;
+const icO=(o,px,cl='')=>`<span class="ico ${cl}" style="width:${px}px;height:${px}px;background-size:${5*px}px auto;background-position:-${o.r*px}px -${Math.max(0,ICO_L.indexOf(o.s+'.'+modId(o)))*px}px"></span>`;
 const nomObj=o=>`${esc(o.n)}${o.p?` +${o.p}`:''}`,rar=o=>`<span class="rr r${o.r}">${RAR[o.r][0]}</span>`;
 function vHeros(c){const t=totaux(),gr={};
  for(const o of S.inv.filter(o=>!porte(o))){const k=[o.n,o.r,o.p].join('|');(gr[k]??=[]).push(o)}
@@ -1673,8 +1677,8 @@ function corpsH(c){const D=S.days,n=D.length,w=D.slice(-28),force=w.reduce((s,d)
  dr=Math.max(0,(c.rhr0||68)-(c.today.rhrAvg||68)),nuit=D[n-2]?.sleep??75;
  return{force,cardio,pas7:Math.round(pas7),nuit,atkP:Math.min(.32,.02*force),defP:Math.min(.16,.01*force),pvP:Math.min(.3,cardio/2000)+Math.min(.1,.02*dr),esq:Math.min(5,Math.floor(pas7/2000)),crit:Math.round(5+10*Math.max(0,Math.min(1,(nuit-50)/45)))}}
 /* Effets propres à chaque modèle d'équipement (plus forts avec la rareté : ×(1 + 0,25·rareté)) */
-const EFF={arme:{glaive:{crit:3},epee:{critD:.2},dague:{esq:4,double:15},lance:{jauge:.15},hache:{},arc:{double:10},baton:{spe:.6,jauge:.1}},
- bouclier:{parma:{esq:2},scutum:{res:{physique:.06}},hoplon:{},pointes:{epines:.35},egide:{res:{feu:.15,foudre:.15}}},
+const EFF={arme:{epee:{crit:3,critD:.1},dague:{esq:4,double:15},lance:{jauge:.15},masse:{},arc:{double:10},baton:{spe:.6,jauge:.1}},
+ bouclier:{bouclier:{res:{physique:.04}}},
  casque:{},armure:{ecailles:{res:{feu:.08}},cuirasse:{res:{physique:.05}}},cape:{longue:{esq:1},lion:{res:{physique:.05}}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
 const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`technique +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,venin:v=>`venin : le monstre perd ${Math.round(v*100)} % de ses PV chaque tour`,vamp:v=>`vol de vie ${Math.round(v*100)} %`,perce:v=>`perce ${Math.round(v*100)} % de la DEF`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
 function effetObj(o){if(o.b&&BOBJ[o.b])return BOBJ[o.b].eff;if(early())return{};const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
@@ -1751,7 +1755,7 @@ function fenetreGain(G,puis,parent){const o=document.createElement('div');o.clas
  o.querySelector('[data-gok]').onclick=()=>{o.classList.add('sort');setTimeout(()=>{o.remove();puis&&puis()},220)}}
 /* Techniques d'arme : lancées quand la jauge d'élan est pleine. Les pouvoirs divins viennent ensuite des dieux libérés (bénédictions). */
 const TECH={glaive:{nom:'Assaut',d:'3 coups rapides',n:3,m:.95,def:.3},epee:{nom:'Coup de taille',d:'un coup très puissant',n:1,m:2.7,def:.3},
- lance:{nom:'Percée',d:'un coup qui ignore la défense',n:1,m:2.4,def:0},hache:{nom:'Fracas',d:'gros coup qui étourdit 1 tour',n:1,m:1.8,def:.3,etou:1},
+ lance:{nom:'Percée',d:'un coup qui ignore la défense',n:1,m:2.4,def:0},masse:{nom:'Fracas',d:'gros coup qui étourdit 1 tour',n:1,m:1.8,def:.3,etou:1},
  arc:{nom:'Volée',d:'4 flèches qui ne ratent jamais',n:4,m:.68,def:.2},dague:{nom:'Coup dans le dos',d:'un critique garanti',n:1,m:1.75,def:.3,crit:1},
  baton:{nom:"Éclair d'Hermès",d:'dégâts magiques (foudre)',n:1,m:2.5,def:.1,type:'foudre'},poing:{nom:'Coup du gladiateur',d:'un coup puissant',n:1,m:2.5,def:.3}};
 const techDe=()=>{const o=objet(S.eq?.arme);return TECH[o?modId(o):'poing']||TECH.poing};
@@ -2341,7 +2345,7 @@ function majPanneau(b){const d=b.closest('dialog[data-panneau]');render();if(d){
 /* ---- effets d'attaque (déc. 2026) : chaque monstre et chaque arme a son geste ----
    fxAttaque(scene, sorte, x, y, fort) dessine un effet SVG centré sur (x, y) dans la scène de combat. */
 const FX_MONSTRE={lion:['griffe','morsure'],nemee:['griffe','morsure'],harpie:['griffe','griffe'],satyre:['impact','impact'],sanglier:['corne','charge'],erymanthe:['corne','charge'],hydre:['morsure','morsure'],stymphale:['plumes','plumes'],juments:['sabot','morsure'],ares:['lance','lance'],cyclope:['impact','impact'],talos:['impact','impact']};
-const FX_ARME={poing:'poing',glaive:'lame',epee:'lame',dague:'dague',lance:'lance',hache:'hache',arc:'fleche',baton:'eclair'};
+const FX_ARME={poing:'poing',epee:'lame',dague:'dague',lance:'lance',masse:'impact',arc:'fleche',baton:'eclair'};
 const fxArme=()=>{const o=objet(S.eq?.arme);return FX_ARME[o?modId(o):'poing']||'lame'};
 function fxAttaque(sc,sorte,x,y,fort,sens=1){const z=fort?1.35:1,e=document.createElement('div');e.className='fxA fx-'+sorte+(fort?' fort':'');e.style.cssText=`left:${x}px;top:${y}px;--z:${z};--s:${sens}`;
  const S_={
