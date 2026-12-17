@@ -183,6 +183,26 @@ body.aventure .app{display:none}
 .hfig.ok{background-position-y:0;background-size:48px 32px}
 .hfig:not(.ok){animation:none}
 @keyframes respireI{0%,49.9%{background-position-x:0}50%,100%{background-position-x:-24px}}
+/* animations « vivantes » des nouveaux dessins (déc. 2026) : respiration, élan d'attaque, recul, mort, victoire */
+.cMonW.vif{animation:entreM .7s ease-out,souffleM 1.9s ease-in-out .7s infinite}
+@keyframes souffleM{50%{transform:scale(1.03,.97)}}
+.cMonW.vif.att{animation:atkM .5s ease-out}
+@keyframes atkM{25%{transform:scale(.93,1.07) translateX(8px)}55%{transform:scale(1.09,.93) skewX(6deg) translateX(-10px)}100%{transform:none}}
+.cMonW.vif.aie{animation:aieM .45s ease-out}
+@keyframes aieM{20%{transform:rotate(5deg) translateX(10px) scale(.97,1.03)}45%{transform:rotate(-3deg) translateX(-4px)}70%{transform:rotate(1.5deg)}}
+.cMonW.vif.mort{animation:mortM .9s ease-in forwards}
+@keyframes mortM{30%{transform:rotate(6deg) scale(1.04,.96)}100%{transform:rotate(14deg) translateY(18px) scale(1.1,.4);opacity:0}}
+body.h2 .cHeros{transform-origin:36% 94%;animation:entreH .7s ease-out,souffleH 2.1s ease-in-out .7s infinite}
+@keyframes souffleH{50%{transform:scale(1.02,.98)}}
+body.h2 .cHeros.att{animation:atkH .42s ease-out}
+@keyframes atkH{30%{transform:scale(.95,1.05) skewX(5deg)}60%{transform:scale(1.07,.94) skewX(-9deg)}}
+body.h2 .cHeros.aie{animation:aieH .4s ease-out}
+@keyframes aieH{25%{transform:rotate(-6deg) scale(.97,1.03)}60%{transform:rotate(2deg)}}
+body.h2 .cHeros.gagne{animation:gagneH .9s ease-out .5s 2}
+@keyframes gagneH{40%{transform:translateY(-22px) scale(.97,1.04)}70%{transform:scale(1.05,.95)}}
+body.h2 .herosV .hmar{background-size:96px 96px}
+body.h2 .herosV:not(.marche) .hfig{animation:souffleV 2.2s ease-in-out infinite}
+@keyframes souffleV{50%{transform:scale(1.03,.97)}}
 .introB{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,rgba(255,190,80,.32),rgba(20,12,8,.94) 64%),#1e1612;color:#f4e9d0;font-family:var(--fb);animation:introIn .45s ease-out}
 .introB.sort{opacity:0;transition:opacity .25s}
 @keyframes introIn{from{opacity:0}}
@@ -1177,6 +1197,7 @@ function boucleHeros(now){const el=$('herosV');if(!el){bouclH=0;return}const dt=
   const P0=h.P[k-1],P1=h.P[k],L=h.cum[k]-h.cum[k-1]||1,t=(h.dist-h.cum[k-1])/L,x=P0[0]+(P1[0]-P0[0])*t,y=P0[1]+(P1[1]-P0[1])*t,dx=P1[0]-P0[0],dy=P1[1]-P0[1];
   if(Math.abs(dy)>Math.abs(dx)*.2)h.dos=dy<0;
   const fr=Math.floor(h.dist/7)%4;el.classList.toggle('dos',h.dos);placerHeros(h,x,y);
+  if(H2.ok){const q=el.querySelector('.hmar');if(q)q.style.backgroundPositionY=`-${(dx<-.5?1:dx>.5?2:0)*32}px`}
   for(const q of el.querySelectorAll('.hdos,.hmar'))q.style.backgroundPositionX=`-${fr*24}px`;
   h.xy=[x,y];const tu=tuileDe(x,y);if(marchable(...tu))h.cur=tu;
   const tr=h.trace,dl=tr.length?Math.hypot(x-tr[tr.length-1][0],y-tr[tr.length-1][1]):9;if(dl>=1){tr.push([x,y]);if(tr.length>80)tr.shift()}
@@ -1940,7 +1961,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   <div class="carteC cJ"><b>Toi</b><small>Niv. ${c.hero}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cH"></i></div></div><span id="cHt"></span></div>
   <div class="carteC cE"><b>${titreE(e)}</b><small>${sp?.boss?'Boss':'Niv. '+n}</small><div class="pvL"><em>PV</em><div class="pvB"><i id="cM"></i></div></div><span id="cMt"></span></div>
   <div class="cHeros" id="cHeros" data-poupee="profil" style="left:${HX-108}px;top:${HY-244}px"></div>
-  <div class="cMonW"><div class="cMon" id="cMon" style="left:${MX-fx*K}px;top:${MY-fy*K}px;width:${CW}px;height:${CH}px;scale:${K};background-image:url(${src})"></div></div>
+  <div class="cMonW${cbm?.n?' vif':''}" id="cMonW" style="transform-origin:${MX}px ${MY}px"><div class="cMon" id="cMon" style="left:${MX-fx*K}px;top:${MY-fy*K}px;width:${CW}px;height:${CH}px;scale:${K};background-image:url(${src})"></div></div>
   <div class="flash" id="cFlash"></div>
   <div class="txtC" id="cTxt" aria-live="polite">${e.m==='harpie'?'Une harpie':titreE(e)} surgit devant toi !</div>
   <div class="icC"><button id="cVite" aria-label="Vitesse du combat : 1×">1×</button>
@@ -1949,7 +1970,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
   <div class="spec"><div class="dieu" title="${H.tech.nom}">${H.tech.type==='foudre'?DIEU().ic:SVG_TECH}</div><div class="jaugeS"><span>Élan · ${H.tech.nom}</span><div class="jS" id="cJb"><i id="cJ"></i><b class="eclairs"></b></div></div></div>
   <div class="actC"></div></div>`;
  document.body.append(d);setTimeout(()=>{if(d.isConnected)document.body.classList.add('enCombat')},350);majPoupees();semerDeco(d.querySelector('.scene'),decor);{const sc0=d.querySelector('.scene'),k0=Math.min(innerWidth/390,innerHeight/844);sc0.style.scale=k0}
- const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
+ const sc=d.querySelector('.scene'),hEl=d.querySelector('#cHeros'),mEl=d.querySelector('#cMon'),mW=d.querySelector('#cMonW'),vif=(el,c)=>{if(!el)return;el.classList.remove(c);void el.offsetWidth;el.classList.add(c);clearTimeout(el['_'+c]);el['_'+c]=setTimeout(()=>el.classList.remove(c),520)},$d=q=>d.querySelector(q),txt=t=>$d('#cTxt').innerHTML=t;
  const coul=(el,f)=>{el.style.width=Math.max(0,f*100)+'%';el.className=f>.5?'':f>.2?'jaune':'rouge'};
  const maj=()=>{coul($d('#cH'),hp/H.pv);coul($d('#cM'),mp/M.pv);$d('#cHt').textContent=`${Math.max(0,hp)} / ${H.pv}`;$d('#cMt').textContent=`${Math.max(0,mp)} / ${M.pv}`;
   const j=$d('#cJ');if(j){const f=jauge/100,mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t)),c1=f<.6?mix([22,52,140],[86,160,245],f/.6):mix([86,160,245],[232,246,255],(f-.6)/.4);
@@ -1974,7 +1995,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  Son.musique(M.boss?'boss':'combat');maj();
  const fermer=()=>{document.body.classList.remove('enCombat');d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
  const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();$d('.icC')?.remove();let t;
-  if(win){Son.sfx('victoire');mEl.classList.add('meurt');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
+  if(win){Son.sfx('victoire');mEl.classList.add('meurt');mW?.classList.add('mort');hEl.classList.add('gagne');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
    if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
   else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
   $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');
@@ -1987,10 +2008,10 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    const evH=E.heros();
    if(evH[0]?.dort){bulle('Zzz…',HX-20,HY-150,'');txt('Tu es endormi par la flûte… tu perds ton tour.');await T(700)}
    else for(const r of evH){
-    proF(1);await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
+    proF(1);vif(hEl,'att');await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
     if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} ${pl('esquive','esquivent')} ton coup !`)}
     else{if(sp2){if(H.tech.type==='foudre')foudre();else flash();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
-     mobF(2,0);mEl.style.translate='6px 0';const tT=sp2?H.tech.type||'physique':'physique',mu=sp2&&tT==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):1-(M.res[tT]||0)+(M.faible[tT]||0);
+     mobF(2,0);vif(mW,'aie');mEl.style.translate='6px 0';const tT=sp2?H.tech.type||'physique':'physique',mu=sp2&&tT==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):1-(M.res[tT]||0)+(M.faible[tT]||0);
      bulle((sp2?(H.tech.type==='foudre'?'⚡ ':'✦ '):r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
      txt((sp2?`<b>${H.tech.nom}</b>${r.deux?' (suite)':''} : −${r.v} PV${r.etou?' · le monstre est étourdi !':''}`:`${r.deux?'Deuxième coup':'Tu frappes'} : −${r.v} PV`)+(mu>1.1?' · <b>très efficace !</b>':mu<.9?' · peu efficace…':''))}
     sync();await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0)}
@@ -2003,9 +2024,9 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    for(const r of evM){if(r.msg){txt(r.msg);if(r.soinM)bulle('+'+r.soinM,MX-30,MY-fh*K-30,'soin');if(!r.court)sec();sync();await T(r.court?450:900);if(E.mp<=0)break;continue}
     if(r.riposte){bulle('Riposte '+r.riposte,MX-30,MY-fh*K-30,'crit');txt(`Riposte ! −${r.riposte} PV`);sync();await T(380);continue}
     const na=pm.images[1];
-    for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
+    vif(mW,'att');for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
       if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${r.tete?(M.mec==='hydre'?'Une tête':'Un oiseau'):titreE(e)} ${r.tete?'rate':pl('rate','ratent')} ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
-      else{Son.sfx('touche');hEl.classList.add('touche');hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
+      else{Son.sfx('touche');hEl.classList.add('touche');vif(hEl,'aie');hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
        txt(`${r.tete?(M.mec==='hydre'?`La tête ${r.tete} te mord`:`L'oiseau ${r.tete} te frappe`):`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} ${pl('te touche','te touchent')}`} : −${r.v} PV${r.rage?` · rage ×${(1+.05*r.rage).toFixed(2)}`:''}${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
        if(r.epines)bulle('-'+r.epines,MX-30,MY-fh*K-30,'')}
       sync()}
@@ -2105,12 +2126,12 @@ const h2Img=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerr
 const h2Charger=()=>H2.p??=Promise.all([h2Img('assets/heros2/marche.png'),h2Img('assets/heros2/combat.png')]).then(([m,c])=>{H2.m=m;H2.c=c;H2.ok=!!(m&&c);document.body.classList.toggle('h2',H2.ok)});
 // vue → [largeur, hauteur, nb d'images] (unités de la poupée), hauteur du héros, pied (y), centre (x)
 const H2V={dos:[24,36,4,21,34.5,12],face:[48,64,2,42,61,24],marche:[48,64,4,42,61,24],profil:[92,64,5,50,62.5,30]};
-function h2Planche(vue,k){const key=vue+k;if(H2.cache[key])return H2.cache[key];const[w,h,n,ht,py,cx]=H2V[vue],c=document.createElement('canvas');c.width=w*n*k;c.height=h*k;
+function h2Planche(vue,k){const key=vue+k;if(H2.cache[key])return H2.cache[key];const[w,h,n,ht,py,cx]=H2V[vue],R=vue==='marche'?3:1,c=document.createElement('canvas');c.width=w*n*k;c.height=h*k*R;
  const g=c.getContext('2d');g.imageSmoothingEnabled=k<4;g.imageSmoothingQuality='high';
- for(let f=0;f<n;f++){let src=H2.m,sx,sy,sw=39,sh=65;
+ for(let rr=0;rr<R;rr++)for(let f=0;f<n;f++){let src=H2.m,sx,sy,sw=39,sh=65;
   if(vue==='profil'){src=H2.c;sx=0;sy=0;sw=H2.c.width;sh=H2.c.height}
-  else{const row=vue==='dos'?3:0,col=vue==='face'?0:f;sx=col*39;sy=row*65}
-  const s=ht/sh,dw=sw*s,dh=ht,x=f*w+cx-dw/2,y=py-dh+(vue==='face'&&f===1?.5:0);
+  else{const row=vue==='dos'?3:rr,col=vue==='face'?0:f;sx=col*39;sy=row*65}
+  const s=ht/sh,dw=sw*s,dh=ht,x=f*w+cx-dw/2,y=rr*h+py-dh+(vue==='face'&&f===1?.5:0);
   g.drawImage(src,sx,sy,sw,sh,Math.round(x*k),Math.round(y*k),Math.round(dw*k),Math.round(dh*k))}
  if(k===4)c.h2url=c.toDataURL();return H2.cache[key]=c}
 {const _ch=Poupee.charger,_pl=Poupee.planche,_hd=Poupee.urlHD,_u=Poupee.url;
