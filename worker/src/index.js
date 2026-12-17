@@ -179,9 +179,27 @@ async function majJour(env, uid, date, f) {
   await sbReq(env, 'garmin_days?on_conflict=user_id,date', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify({ user_id: uid, date, data: d, updated_at: new Date().toISOString() }) });
 }
 // Garmin pousse les résumés vers POST /garmin/push : { activities:[…], dailies:[…], sleeps:[…], deregistrations:[…], userPermissionsChange:[…] }
-async function recevoir(env, o) {
+// Mode « ping » : Garmin envoie seulement une adresse (callbackURL) ; on va chercher les résumés avec le jeton du joueur.
+async function deplier(env, o) {
+  const out = {};
+  for (const [k, L] of Object.entries(o || {})) {
+    if (!Array.isArray(L)) continue;
+    out[k] = [];
+    for (const x of L) {
+      if (!x?.callbackURL) { out[k].push(x); continue }
+      try {
+        const uid = await uidDeGarmin(env, x.userId), g = uid && await jetonGarmin(env, uid);
+        const r = await fetch(x.callbackURL, { headers: g ? { Authorization: 'Bearer ' + g.access_token } : {} });
+        if (r.ok) { const j = await r.json(); for (const y of Array.isArray(j) ? j : []) out[k].push({ userId: x.userId, ...y }) }
+      } catch (e) { console.log('ping', e.message) }
+    }
+  }
+  return out;
+}
+async function recevoir(env, brut) {
+  const o = await deplier(env, brut);
   const memo = {}, uidDe = async gid => gid ? (memo[gid] ??= await uidDeGarmin(env, gid)) : null;
-  for (const a of o.activities || []) {
+  for (const a of [...(o.activities || []), ...(o.manuallyUpdatedActivities || [])]) {
     const uid = await uidDe(a.userId); if (!uid) continue;
     const g = String(a.activityType || '').toLowerCase();
     await majJour(env, uid, dateLocale(a.startTimeInSeconds || 0, a.startTimeOffsetInSeconds || 0), d => {
