@@ -706,10 +706,10 @@ let SAGA=null,sagaErr=false,mapZ=2,mapSel=null,SHEETS=null;
 const MONSTRE=[,...'harpie harpie satyre satyre harpie satyre sanglier satyre sanglier sanglier'.split(' '),...'lion harpie lion satyre lion harpie lion satyre lion lion'.split(' '),
  ...'cyclope lion cyclope cyclope talos cyclope talos cyclope talos talos'.split(' '),...'minotaure talos minotaure cyclope minotaure talos minotaure minotaure talos minotaure'.split(' '),
  ...'meduse minotaure meduse talos meduse minotaure meduse meduse talos meduse'.split(' '),...'cerbere meduse cerbere minotaure cerbere meduse cerbere talos cerbere cerbere'.split(' ')];
-MONSTRE.splice(1,26,...'harpie satyre harpie satyre lion satyre lion satyre lion cyclope sanglier satyre sanglier satyre sanglier harpie lion harpie sanglier harpie lion sanglier satyre lion lion talos'.split(' '));
+MONSTRE.splice(1,26,...'harpie satyre harpie satyre nemee satyre lion satyre lion hydre sanglier satyre sanglier satyre erymanthe harpie lion harpie sanglier stymphale lion sanglier satyre lion juments ares'.split(' '));
 const ILE1=26,BOSS1=[5,10,15,20,25,26],TITRE1={5:'Le Lion de Némée',10:"L'Hydre de Lerne",15:"Le Sanglier d'Érymanthe",20:'Les Oiseaux de Stymphale',25:'Les Juments de Diomède',26:'Arès'};
 const CHEF={volcan:'talos',crete:'minotaure',olympe:'meduse',enfers:'cerbere'};
-const NOM_E={harpie:'Une harpie',satyre:'Un satyre',sanglier:'Le sanglier d\'Érymanthe',lion:'Un lion de Némée',cyclope:'Le cyclope',talos:'Talos',minotaure:'Le Minotaure',meduse:'Méduse',cerbere:'Cerbère',mimic:'Un mimic'};
+const NOM_E={harpie:'Une harpie',satyre:'Un satyre',sanglier:'Un sanglier',lion:'Un lion',nemee:'Le Lion de Némée',hydre:"L'Hydre de Lerne",erymanthe:"Le Sanglier d'Érymanthe",stymphale:'Les Oiseaux de Stymphale',juments:'Les Juments de Diomède',ares:'Arès',cyclope:'Le cyclope',talos:'Talos',minotaure:'Le Minotaure',meduse:'Méduse',cerbere:'Cerbère',mimic:'Un mimic'};
 const VERS_E={veteran:'vétéran',corrompu:'corrompu',champion:'champion',shiny:'doré'};
 const RAR=[['Commun',78],['Rare',17],['Ultra-rare',4],['Mythique',.9],['Légendaire',.1]];
 const SLOTS={arme:['Arme','glaive'],bouclier:['Bouclier','bouclier'],casque:['Casque','casque'],armure:['Armure','armure'],cape:['Cape','cape'],amulette:['Amulette','amulette']};
@@ -1707,7 +1707,7 @@ const donjon=n=>!!CHEF[zoneDe(n).id]&&derniere(n);
 const passages=n=>S.quests.filter(q=>q.n===n&&q.win&&!q.mimic).length;
 function ennemiDe(n,shiny,mode){const vm=VARM[mode],h={nom:'harpie',m:'harpie',v:shiny?'shiny':vm||''};const fx=createur()&&S.cr?.ennemi;if(fx&&fx!=='harpie'&&SHEETS?.planches[fx]){const[m,v]=fx.split('_');return{nom:fx,m,v:v==='ouvert'?'':v||''}}if(fx==='harpie')return h;if(n===1||!SHEETS)return h;
  const d=donjon(n),m=d?CHEF[zoneDe(n).id]:MONSTRE[n],v=shiny?'shiny':vm||(d?'champion':'normal');
- const r=SHEETS.planches[m+'_'+v]?{nom:m+'_'+v,m,v}:{...h};if(TITRE1[n]&&n<=ILE1&&!shiny)r.t=TITRE1[n];return r}
+ const r=SHEETS.planches[m+'_'+v]||EISO[m+'_'+v]?{nom:m+'_'+v,m,v}:{...h};if(TITRE1[n]&&n<=ILE1&&!shiny)r.t=TITRE1[n];return r}
 const VERS_F={veteran:'vétérane',corrompu:'corrompue',champion:'championne',shiny:'dorée'};
 const titreE=e=>e.t||NOM_E[e.m]+(VERS_E[e.v]?` ${(/^Une /.test(NOM_E[e.m])?VERS_F:VERS_E)[e.v]}`:'');
 // Coffres : 1 étape sur 12 en cache un, tiré chaque semaine ; c'est un mimic.
@@ -1891,7 +1891,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  let hp=H.pv,mp=M.pv,tour=0,fini=false,vite=1,fuite=false,jauge=0,special=false;
  const T=ms=>new Promise(r=>setTimeout(r,(reduit?Math.min(ms,120):ms)/vite));
  const cle=`${e.m}_${e.v||'normal'}`,cbm=EISO[cle]?.cb,nom=e.m==='harpie'?'harpie_normal':e.nom,pm=cbm?{images:[2,4,2]}:EI.planches[nom],[fx,fy,fh,fw]=cbm?[...cbm.pieds,cbm.haut,cbm.w]:EI.pieds[nom],src=cbm?`assets/regions/cb_${cle}.png`:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=cbm?[cbm.w,cbm.h]:pm.cadre;
- const K=cbm?2:Math.min(2,150/fh,180/fw),MX=288,MY=464,HX=104,HY=464;
+ const K=cbm?.n?3:cbm?2:Math.min(2,150/fh,180/fw),MX=cbm?.n?Math.min(288,384-(CW-fx)*K):288,MY=464,HX=104,HY=464;
  const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
  const LIEU=LIEU_C||MW.id||'arcadie';DCD=DCDS[LIEU]||null;const decor=DCD?Object.keys(DCD)[Math.floor(Math.random()*Object.keys(DCD).length)]:null;
  d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${LIEU}${decor?'_'+decor:''}.png)">
@@ -1975,7 +1975,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    if(fuite){await terminer(false);break}
    await T(340)}})()}
 /* Combat au tour par tour. fin(win) renvoie le texte de récompense. */
-function combat(e,n,fin){if(MW!==VJ&&$('herosV')&&MW.spots.some(s=>s.n===n))return combatIle(e,n,fin);const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
+function combat(e,n,fin){if(MW!==VJ&&$('herosV')&&MW.spots.some(s=>s.n===n))return combatIle(e,n,fin);if(e.m!=='harpie'&&e.m!=='mimic'&&!SHEETS?.planches[e.nom]&&EISO[`${e.m}_${e.v||'normal'}`])return combatPage(e,n,fin,()=>render());const c=compute(),H=statsHeros(c),M=statsMonstre(n,e),harpie=e.m==='harpie',d=document.createElement('dialog');
  let hp=H.pv,mp=M.pv,tour=0,recharge=0,charge=false,fini=false,occupe=false,vite=1,fuite=false;
  d.className='duel';d.setAttribute('aria-label','Combat');
  d.innerHTML=`<div class="pvs"><div class="pv"><div class="nm"><b>Toi · niv. ${c.hero}</b><span id="hpT"></span></div><div class="jauge"><i id="hpB"></i></div></div><div class="pv mon"><div class="nm"><b>${e.m==='mimic'?'Mimic':titreE(e)}</b><span id="mpT"></span></div><div class="jauge"><i id="mpB"></i></div></div></div>
