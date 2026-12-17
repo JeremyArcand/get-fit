@@ -2051,14 +2051,14 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    for(const r of evM){if(r.msg){txt(r.msg);if(r.soinM)bulle('+'+r.soinM,MX-30,MY-fh*K-30,'soin');if(!r.court)sec();sync();await T(r.court?450:900);if(E.mp<=0)break;continue}
     if(r.riposte){bulle('Riposte '+r.riposte,MX-30,MY-fh*K-30,'crit');txt(`Riposte ! −${r.riposte} PV`);sync();await T(380);continue}
     const na=pm.images[1];
-    vif(mW,'att');for(let k=0;k<na;k++){mobF(1,k,r.charge||r.crit);if(k===1)mEl.style.translate=att?'-14px 0':'-34px 0';if(k===na-2){
+    vif(mW,'att');mW.style.zIndex=4;/* celui qui attaque passe devant */for(let k=0;k<na;k++){mobF(1,k,r.charge||r.crit);if(k===1)mEl.style.translate=att?'-14px 0':'-34px 0';if(k===na-2){
       if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${r.tete?(M.mec==='hydre'?'Une tête':'Un oiseau'):titreE(e)} ${r.tete?'rate':pl('rate','ratent')} ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
       else{Son.sfx('touche');hEl.classList.add('touche');vif(hEl,'aie');{const fm=FX_MONSTRE[e.m]||['impact','impact'],gros=r.crit||r.charge;fxAttaque(sc,fm[gros?1:0],HX+30,HY-110,gros,-1)}hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
        txt(`${r.tete?(M.mec==='hydre'?`La tête ${r.tete} te mord`:`L'oiseau ${r.tete} te frappe`):`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} ${pl('te touche','te touchent')}`} : −${r.v} PV${r.rage?` · rage ×${(1+.05*r.rage).toFixed(2)}`:''}${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
        if(r.epines)bulle('-'+r.epines,MX-30,MY-fh*K-30,'')}
       sync()}
      await T(115)}
-    mEl.style.translate='';mobRepos();await T(150);hEl.classList.remove('touche');hEl.style.translate=''}
+    mEl.style.translate='';mobRepos();mW.style.zIndex='';await T(150);hEl.classList.remove('touche');hEl.style.translate=''}
    mEl.classList.remove('charge');sync();
    if(E.mp<=0){await terminer(true);break}
    if(E.hp<=0){await terminer(false);break}
