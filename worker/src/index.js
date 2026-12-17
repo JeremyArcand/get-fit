@@ -131,6 +131,116 @@ async function tous(env) {
   return L.filter(U => U.cle);
 }
 
+
+// --- Garmin Connect Developer Program (accès « Starter ») : OAuth 2.0 PKCE + données poussées par Garmin ---
+// Le joueur est reconnu par son jeton de session Supabase (connexion Google dans l'app).
+// Secrets : GARMIN_CLIENT_ID et GARMIN_CLIENT_SECRET (portail développeur Garmin). Variables publiques : SB_URL, SB_KEY.
+// KV : g:<uid> = jetons Garmin ; gid:<garminUserId> = uid ; oauth:<state> = vérificateur PKCE (10 min) ; s:<uid>:day:<date> = journée.
+const G_AUTH = 'https://connect.garmin.com/oauth2Confirm', G_TOKEN = 'https://connectapi.garmin.com/di-oauth2-service/oauth/token', G_API = 'https://apis.garmin.com/wellness-api/rest';
+const APP_URL = 'https://jeremyarcand.github.io/get-fit/';
+const b64url = u => b64(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+async function joueurSb(env, req) {
+  const t = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  if (!t || t.split('.').length !== 3 || !env.SB_URL) return null;
+  const r = await fetch(env.SB_URL + '/auth/v1/user', { headers: { apikey: env.SB_KEY, Authorization: 'Bearer ' + t } });
+  if (!r.ok) return null;
+  const u = await r.json();
+  return u?.id ? { uid: u.id, email: u.email } : null;
+}
+async function jetonGarmin(env, uid) {
+  const g = await env.DATA.get('g:' + uid, 'json');
+  if (!g) return null;
+  if (g.exp > Date.now() + 600_000) return g;
+  const r = await fetch(G_TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'refresh_token', client_id: env.GARMIN_CLIENT_ID, client_secret: env.GARMIN_CLIENT_SECRET, refresh_token: g.refresh }) });
+  if (!r.ok) throw new Error(`Garmin refuse de renouveler l'accès (HTTP ${r.status})`);
+  const j = await r.json();
+  Object.assign(g, { access: j.access_token, refresh: j.refresh_token || g.refresh, exp: Date.now() + (j.expires_in || 86400) * 1000 });
+  await env.DATA.put('g:' + uid, JSON.stringify(g));
+  return g;
+}
+// Journée vide au format de l'app
+const journee = () => ({ acts: [], sleep: null, sleepMin: null, steps: 0, rhr: null, bb: null });
+const dateLocale = (sec, off = 0) => new Date((sec + off) * 1000).toISOString().slice(0, 10);
+async function majJour(env, uid, date, f) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date || '')) return;
+  const k = `s:${uid}:day:${date}`, d = (await env.DATA.get(k, 'json')) || journee();
+  f(d); await env.DATA.put(k, JSON.stringify(d));
+}
+// Garmin pousse les résumés vers POST /garmin/push : { activities:[…], dailies:[…], sleeps:[…], deregistrations:[…], userPermissionsChange:[…] }
+async function recevoir(env, o) {
+  const uidDe = async gid => gid && env.DATA.get('gid:' + gid);
+  for (const a of o.activities || []) {
+    const uid = await uidDe(a.userId); if (!uid) continue;
+    const g = String(a.activityType || '').toLowerCase();
+    await majJour(env, uid, dateLocale(a.startTimeInSeconds || 0, a.startTimeOffsetInSeconds || 0), d => {
+      const id = a.summaryId || a.activityId; d.acts = d.acts.filter(x => x.id !== id);
+      d.acts.push({ id, t: typeApp(g), g, mins: Math.round((a.durationInSeconds || 0) / 60), src: 'garmin', hrAvg: a.averageHeartRateInBeatsPerMinute ?? null, kcal: a.activeKilocalories ?? null });
+    });
+  }
+  for (const s of o.dailies || []) {
+    const uid = await uidDe(s.userId); if (!uid) continue;
+    await majJour(env, uid, s.calendarDate, d => { d.steps = s.steps ?? d.steps; d.rhr = s.restingHeartRateInBeatsPerMinute ?? d.rhr; if (s.bodyBatteryHighestValue != null) d.bb = s.bodyBatteryHighestValue });
+  }
+  for (const s of o.sleeps || []) {
+    const uid = await uidDe(s.userId); if (!uid) continue;
+    await majJour(env, uid, s.calendarDate, d => {
+      d.sleepMin = s.durationInSeconds ? Math.round(s.durationInSeconds / 60) : d.sleepMin;
+      const sc = s.overallSleepScore?.value ?? s.sleepScores?.overall?.value ?? s.sleepScore ?? null; if (sc != null) d.sleep = sc;
+    });
+  }
+  for (const x of o.deregistrations || []) { const uid = await uidDe(x.userId); if (uid) { await env.DATA.delete('g:' + uid); await env.DATA.delete('gid:' + x.userId) } }
+}
+async function routesGarmin(req, env, url) {
+  const p = url.pathname;
+  // retour de Garmin après le consentement (navigation du navigateur, sans jeton)
+  if (p === '/garmin/callback') {
+    const st = url.searchParams.get('state'), code = url.searchParams.get('code'), o = st && await env.DATA.get('oauth:' + st, 'json');
+    const retour = r => Response.redirect(APP_URL + '?garmin=' + r, 302);
+    if (!o || !code) return retour(url.searchParams.get('error') ? 'refus' : 'erreur');
+    await env.DATA.delete('oauth:' + st);
+    const r = await fetch(G_TOKEN, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams({ grant_type: 'authorization_code', client_id: env.GARMIN_CLIENT_ID, client_secret: env.GARMIN_CLIENT_SECRET, code, code_verifier: o.v, redirect_uri: url.origin + '/garmin/callback' }) });
+    if (!r.ok) return retour('erreur');
+    const j = await r.json(), access = j.access_token;
+    const u = await fetch(G_API + '/user/id', { headers: { Authorization: 'Bearer ' + access } }).then(x => x.ok ? x.json() : null).catch(() => null);
+    if (!u?.userId) return retour('erreur');
+    const ancien = await env.DATA.get('g:' + o.uid, 'json'); if (ancien?.gid && ancien.gid !== u.userId) await env.DATA.delete('gid:' + ancien.gid);
+    await env.DATA.put('g:' + o.uid, JSON.stringify({ gid: u.userId, access, refresh: j.refresh_token, exp: Date.now() + (j.expires_in || 86400) * 1000, cree: new Date().toISOString() }));
+    await env.DATA.put('gid:' + u.userId, o.uid);
+    return retour('ok');
+  }
+  // Garmin pousse les données : on répond vite et on range en arrière-plan
+  if (p === '/garmin/push' && req.method === 'POST') {
+    const o = await req.json().catch(() => ({}));
+    await recevoir(env, o).catch(e => console.log('push', e.message));
+    return new Response('ok', { status: 200 });
+  }
+  const J = await joueurSb(env, req).catch(() => null);
+  if (!J) return json({ erreur: 'Connecte-toi avec Google dans l\'app' }, 401);
+  if (p === '/garmin/start' && req.method === 'POST') {
+    if (!env.GARMIN_CLIENT_ID) return json({ erreur: 'Garmin pas encore configuré sur le serveur' }, 503);
+    const v = b64url(crypto.getRandomValues(new Uint8Array(48))), st = b64url(crypto.getRandomValues(new Uint8Array(18)));
+    const ch = b64url(await crypto.subtle.digest('SHA-256', enc.encode(v)));
+    await env.DATA.put('oauth:' + st, JSON.stringify({ uid: J.uid, v }), { expirationTtl: 600 });
+    const q = new URLSearchParams({ response_type: 'code', client_id: env.GARMIN_CLIENT_ID, code_challenge: ch, code_challenge_method: 'S256', redirect_uri: url.origin + '/garmin/callback', state: st });
+    return json({ url: G_AUTH + '?' + q });
+  }
+  if (p === '/garmin/status') { const g = await env.DATA.get('g:' + J.uid, 'json'); return json({ connecte: !!g, depuis: g?.cree || null }) }
+  if (p === '/garmin/days') {
+    const from = url.searchParams.get('from') || '0000', pre = `s:${J.uid}:day:`, days = []; let cursor;
+    do { const l = await env.DATA.list({ prefix: pre, cursor }); cursor = l.list_complete ? null : l.cursor; for (const k of l.keys) { const d = k.name.slice(pre.length); if (d >= from) days.push({ date: d, ...(await env.DATA.get(k.name, 'json')) }) } } while (cursor);
+    return json(days.sort((a, b) => a.date.localeCompare(b.date)));
+  }
+  // déconnecter Garmin (Garmin exige de le prévenir) ; ?tout=1 efface aussi les journées reçues
+  if (p === '/garmin/connexion' && req.method === 'DELETE') {
+    const g = await jetonGarmin(env, J.uid).catch(() => null);
+    if (g) { await fetch(G_API + '/user/registration', { method: 'DELETE', headers: { Authorization: 'Bearer ' + g.access } }).catch(() => {}); await env.DATA.delete('gid:' + g.gid) }
+    await env.DATA.delete('g:' + J.uid);
+    if (url.searchParams.get('tout')) { let c; do { const l = await env.DATA.list({ prefix: `s:${J.uid}:`, cursor: c }); c = l.list_complete ? null : l.cursor; for (const k of l.keys) await env.DATA.delete(k.name) } while (c) }
+    return json({ ok: true });
+  }
+  return json({ erreur: 'Route inconnue' }, 404);
+}
+
 export default {
   async scheduled(_evt, env, ctx) {
     ctx.waitUntil((async () => { for (const U of await tous(env)) await sync(env, U, 3).catch(e => env.DATA.put(U.p + 'garmin:status', JSON.stringify({ ok: false, at: new Date().toISOString(), erreur: e.message }))); })());
@@ -139,6 +249,7 @@ export default {
     if (req.method === 'OPTIONS') return new Response(null, { headers: CORS });
     const url = new URL(req.url);
     if (url.pathname === '/inscription' && req.method === 'POST') return inscription(env, req);
+    if (url.pathname.startsWith('/garmin/')) { try { return await routesGarmin(req, env, url) } catch (e) { return json({ erreur: e.message }, 502) } }
     const U = await auth(env, req).catch(() => null);
     if (!U) return json({ erreur: 'Non autorisé' }, 401);
     try {

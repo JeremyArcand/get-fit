@@ -15,3 +15,11 @@ id = "525568f210734aa1b6cb081d6b189b0d"
 #   wrangler secret put APP_TOKEN      (jeton partagé avec l'app)
 #   wrangler secret put MASTER_KEY     (longue phrase secrète : chiffre les clés Garmin des amis)
 #   wrangler secret put INVITE_CODE    (code à donner à un ami pour qu'il crée son compte)
+
+# Connexion Google (Supabase) : valeurs publiques, sans danger dans le dépôt
+[vars]
+SB_URL = "https://gssogsffrtbqipkwtlfl.supabase.co"
+SB_KEY = "sb_publishable_4lNkJ59SRIsUwNxooD7ytg_zw-CVYZg"
+# Garmin Connect Developer Program (secrets) :
+#   wrangler secret put GARMIN_CLIENT_ID
+#   wrangler secret put GARMIN_CLIENT_SECRET

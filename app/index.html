@@ -906,11 +906,14 @@ const setGx=v=>{try{v?localStorage.setItem('getfit-garmin',JSON.stringify(v)):lo
 const jourISO=(d=new Date())=>d.toLocaleDateString('fr-CA');
 const plusJour=(iso,k)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+k);return jourISO(d)};
 let syncEnCours=false;
-async function appelGx(G,chemin){const r=await fetch(G.url.replace(/\/$/,'')+chemin,{headers:{Authorization:'Bearer '+G.token}});
+async function appelGx(G,chemin){let tok=G.token;
+ if(G.sb){if(/^\/(sync|save)/.test(chemin))return{};if(!sb)throw new Error('Connexion au compte en cours…');tok=(await sb.auth.getSession()).data.session?.access_token;if(!tok)throw new Error('Connecte-toi avec Google pour lire ta montre');chemin='/garmin'+chemin}
+ const r=await fetch(G.url.replace(/\/$/,'')+chemin,{headers:{Authorization:'Bearer '+tok}});
  if(r.status===401)throw new Error('Mot de passe refusé par le Worker');if(!r.ok)throw new Error(`Worker : erreur ${r.status}`);return r.json()}
 function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)man[d.date]=m}
  const par=Object.fromEntries(L.map(d=>[d.date,d])),auj=jourISO(),deb=S.days.find(d=>!d.vide)?.date||L[0]?.date||auj,jours=[];
- for(let k=deb;k<=auj;k=plusJour(k,1)){const x=par[k]||{};
+ const vieux=Object.fromEntries(S.days.filter(d=>d.date&&!d.vide).map(d=>[d.date,d]));
+ for(let k=deb;k<=auj;k=plusJour(k,1)){if(!par[k]&&vieux[k]){jours.push(vieux[k]);continue}const x=par[k]||{};
   jours.push({date:k,acts:[...(x.acts||[]).map(a=>({t:MET[a.t]?a.t:'autre',mins:a.mins||0,src:'garmin',hrAvg:a.hrAvg??null,kcal:a.kcal??null,g:a.g||''})).filter(a=>a.mins>0),...(man[k]||[])],
    sleep:x.sleep??null,sleepMin:x.sleepMin??null,steps:x.steps||0,rhrG:x.rhr??null,bb:x.bb??null})}
  S.days=jours}
@@ -923,7 +926,7 @@ function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
  for(const d of S.days)if(d.date)d.acts=d.acts.filter(a=>a.src!=='manuel').concat(man[d.date]||[])}
 let minuteurJeu=null;
-function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||syncEnCours)return;clearTimeout(minuteurJeu);
+function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||G.sb||syncEnCours)return;clearTimeout(minuteurJeu);
  minuteurJeu=setTimeout(async()=>{try{const r=await fetch(G.url.replace(/\/$/,'')+'/save',{method:'PUT',headers:{Authorization:'Bearer '+G.token,'Content-Type':'application/json'},body:JSON.stringify(etatJeu())});
   const j=await r.json();if(j.plusRecente)syncGarmin(false)}catch(e){}},1500)}
 async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
@@ -937,9 +940,9 @@ const nomJoueur=()=>{const m=compte?.user_metadata||{};return m.given_name||(m.f
 function chargerSb(){if(!SB_URL||!SB_KEY)return;const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
  sc.onload=()=>{try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   sb.auth.onAuthStateChange((ev,s)=>{const avant=compte?.id;compte=s?.user||null;sbPret=true;
-   if(compte&&compte.id!==avant)setTimeout(()=>tirerSb(ev==='SIGNED_IN'),0);else if(!compte&&avant||ev==='INITIAL_SESSION')setTimeout(()=>{if(onglet()==='profil')render()},0)})}catch(e){sbPret=true}};
+   if(compte&&compte.id!==avant)setTimeout(()=>{tirerSb(ev==='SIGNED_IN');if(gx()?.sb)syncGarmin(false)},0);else if(!compte&&avant||ev==='INITIAL_SESSION')setTimeout(()=>{if(onglet()==='profil')render()},0)})}catch(e){sbPret=true}};
  sc.onerror=()=>{sbPret=true};document.head.append(sc)}
-function donneesSb(){const G=gx();return{jeu:etatJeu(),source:S.source,gx:G?{url:G.url,token:G.token}:null,nom:nomJoueur()}}
+function donneesSb(){const G=gx();return{jeu:etatJeu(),source:S.source,gx:G?(G.sb?{url:G.url,sb:1}:{url:G.url,token:G.token}):null,nom:nomJoueur()}}
 function pousserSb(){if(!sb||!compte||S.source!=='garmin')return;clearTimeout(minuteurSb);
  minuteurSb=setTimeout(async()=>{try{const{error}=await sb.from('game_sessions').upsert({user_id:compte.id,data:donneesSb(),updated_at:new Date().toISOString()});if(error)throw error;sbErr=null}catch(e){sbErr=e.message||'erreur';console.warn('Supabase',e)}if(onglet()==='profil')render()},2000)}
 /* au retour de Google (ou à l'ouverture) : la partie la plus récente gagne ; un appareil neuf récupère aussi le lien avec la montre */
@@ -967,13 +970,30 @@ function vCompte(){if(!SB_URL)return'';
  return`<div class="vase"><div class="row sp"><div class="tit">${ui('temple',24)}<b>Compte</b></div><span class="past ${sbErr?'f':reel?'r':'o'}">${sbErr?'Erreur':reel?'Sauvegardé':'Connecté'}</span></div>
   <div class="t13" style="margin-top:4px">${esc(compte.email||'')}</div><div class="t12" style="margin-top:2px">${reel?'Ta partie est sauvegardée en ligne : connecte-toi avec le même compte sur un autre appareil pour la retrouver.':'Connecte ta montre ci-dessous pour commencer ta vraie partie ; elle sera sauvegardée en ligne.'}</div>
   ${sbErr?`<div class="t12 ko">Sauvegarde en ligne impossible : ${esc(sbErr)}</div>`:''}<button class="lien" id="sbOut" style="margin-top:6px">Se déconnecter</button></div>`}
-function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
- if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
-  <div class="t13" style="margin-top:4px">Garmin Venu 3 · ${S.days.length} jours · ${h?`synchro à ${h}`:'pas encore synchronisée'}</div>${G?.err?`<div class="t12 ko">${esc(G.err)}</div>`:''}
-  <button class="btnp" id="gxSync" style="margin-top:10px">${ui('chrono',20)}Synchroniser maintenant</button><button class="lien" id="gxDemo">Passer au mode créateur</button></div>`;
+/* Garmin officiel (programme développeur) : consentement chez Garmin, puis Garmin pousse les données au Worker */
+async function garminOfficiel(b){if(!sb||!compte)return toast('Connecte-toi d\'abord avec Google (carte Compte)');b.disabled=true;b.textContent='Ouverture de Garmin…';
+ try{const tok=(await sb.auth.getSession()).data.session?.access_token,r=await fetch(GX_URL+'/garmin/start',{method:'POST',headers:{Authorization:'Bearer '+tok}}),j=await r.json();if(!r.ok||!j.url)throw new Error(j.erreur||'Erreur '+r.status);location.href=j.url}
+ catch(e){b.disabled=false;b.textContent='Connecter ma montre Garmin';toast(e.message==='Failed to fetch'?'Serveur injoignable':e.message)}}
+async function garminOff(){if(!confirm('Déconnecter ta montre Garmin ? Ta partie est gardée, mais tes nouvelles séances ne seront plus reçues.'))return;
+ try{const tok=(await sb.auth.getSession()).data.session?.access_token;await fetch(GX_URL+'/garmin/connexion',{method:'DELETE',headers:{Authorization:'Bearer '+tok}})}catch(e){}
+ setGx(null);save();render();toast('Montre déconnectée')}
+/* retour de Garmin : ?garmin=ok|refus|erreur */
+(()=>{const q=new URLSearchParams(location.search),g=q.get('garmin');if(!g)return;history.replaceState(null,'',location.pathname);
+ if(g!=='ok')return setTimeout(()=>toast(g==='refus'?'Connexion Garmin annulée':'La connexion Garmin a échoué, réessaie'),800);
+ setGx({url:GX_URL,sb:1});if(S.source!=='garmin'){localStorage.setItem('getfit-demo',JSON.stringify(S));localStorage.removeItem('getfit-reel');
+  const hier=(d=>{d.setDate(d.getDate()-1);return d.toLocaleDateString('fr-CA')})(new Date());S={days:[],quests:[],inv:[],gold:150,seq:0,eq:{},deco:[],source:'garmin',mode:S.mode,tabS:'profil',tabA:'village',eg1:Date.now(),debut:new Date().toLocaleDateString('fr-CA'),paye:hier,v10:1,niv:{}}}
+ try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}setTimeout(()=>toast('Montre Garmin connectée ! Tes prochaines séances arriveront toutes seules.'),800)})();
+function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null,
+ btnO=`<button class="btnp" id="gxOauth" style="margin-top:10px">${ui('batterie',20)}Connecter ma montre Garmin</button>`,sansCompte='<div class="t12" style="margin-top:6px">Connecte-toi d\'abord avec Google (carte Compte), puis connecte ta montre.</div>';
+ if(reel&&G)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
+  <div class="t13" style="margin-top:4px">Garmin${G.sb?'':' Venu 3'} · ${S.days.length} jours · ${h?`${G.sb?'lue':'synchro'} à ${h}`:'pas encore synchronisée'}</div>${G.sb?'<div class="t12" style="margin-top:2px">Tes séances, tes pas et ton sommeil arrivent tout seuls quand ta montre se synchronise avec Garmin Connect.</div>':''}${G?.err?`<div class="t12 ko">${esc(G.err)}</div>`:''}
+  <button class="btnp" id="gxSync" style="margin-top:10px">${ui('chrono',20)}${G.sb?'Actualiser':'Synchroniser maintenant'}</button>${G.sb?'<button class="lien" id="gxOff">Déconnecter ma montre</button>':compte?'<button class="lien" id="gxOauth">Passer à la connexion Garmin officielle</button>':''}<button class="lien" id="gxDemo">Passer au mode créateur</button></div>`;
+ if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Déconnectée</span></div><div class="t13" style="margin-top:4px">Ta partie est gardée. Reconnecte ta montre pour recevoir tes nouvelles séances.</div>${compte?btnO:sansCompte}</div>`;
  const garde=!!localStorage.getItem('getfit-reel');
- return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Mode créateur</span></div><div class="t13" style="margin-top:4px">${garde?'Tu joues le <b>profil de test</b> (niveau et or fictifs). Ta vraie partie avec la Garmin est gardée de côté : touche le bouton pour la reprendre.':'Garmin Venu 3 · pas encore connectée'}</div>
-  <button class="btnp" id="${garde?'gxReel':'gxCo'}" style="margin-top:10px">${ui('batterie',20)}${garde?'Reprendre mes vraies données':'Connecter ma montre'}</button></div>`}
+ if(garde)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Mode créateur</span></div><div class="t13" style="margin-top:4px">Tu joues le <b>profil de test</b> (niveau et or fictifs). Ta vraie partie avec la Garmin est gardée de côté : touche le bouton pour la reprendre.</div>
+  <button class="btnp" id="gxReel" style="margin-top:10px">${ui('batterie',20)}Reprendre mes vraies données</button></div>`;
+ return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past o">Mode créateur</span></div><div class="t13" style="margin-top:4px">Garmin · pas encore connectée. Ton héros commencera sa vraie partie avec tes données Garmin.</div>
+  ${compte?btnO:sansCompte}<button class="lien" id="gxCo">Ancienne méthode (clé API personnelle)</button></div>`}
 function ficheGx(){fiche(`<h3>Connecter ma montre</h3><div class="mute">Ton héros repart de zéro avec tes vraies données Garmin. Le mode créateur est gardé de côté, tu pourras y revenir.</div>
  <label class="t12" for="gxU" style="display:block;margin-top:10px">Adresse du Worker</label><input id="gxU" type="url" value="${esc(gx()?.url||GX_URL)}" autocomplete="off">
  <label class="t12" for="gxT" style="display:block;margin-top:8px">Mot de passe (APP_TOKEN)</label><input id="gxT" type="password" autocomplete="current-password">
@@ -2324,6 +2344,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}
  if(b.id==='sbGo')return connexionSb(b);
  if(b.id==='sbOut')return deconnexionSb();
+ if(b.id==='gxOauth')return garminOfficiel(b);
+ if(b.id==='gxOff')return garminOff();
  if(b.id==='gxCo')return ficheGx();
  if(b.id==='gxGo')return connecterGx(b);
  if(b.id==='gxIns')return inscrireGx(b);
