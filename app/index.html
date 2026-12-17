@@ -203,6 +203,30 @@ body.h2 .cHeros.gagne{animation:gagneH .9s ease-out .5s 2}
 body.h2 .herosV .hmar{background-size:96px 96px}
 body.h2 .herosV:not(.marche) .hfig{animation:souffleV 2.2s ease-in-out infinite}
 @keyframes souffleV{50%{transform:scale(1.03,.97)}}
+.fxA{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;pointer-events:none;z-index:6;transform:scale(var(--z)) scaleX(var(--s));filter:drop-shadow(0 0 3px #fff8) drop-shadow(0 2px 0 #1e161288)}
+.fxA svg{width:100%;height:100%;overflow:visible}
+.fxA .tr{fill:none;stroke:#fff;stroke-width:5;stroke-linecap:round;stroke-dasharray:110;stroke-dashoffset:110;animation:trait .22s var(--d,0ms) ease-out forwards,fondu .35s calc(var(--d,0ms) + .25s) forwards;filter:drop-shadow(0 0 2px #e8262a)}
+.fxA .arcL{fill:none;stroke:#fff6d0;stroke-width:7;stroke-linecap:round;stroke-dasharray:150;stroke-dashoffset:150;animation:trait .2s var(--d,0ms) ease-out forwards,fondu .3s .24s forwards;filter:drop-shadow(0 0 4px #ffd54a)}
+.fxA .arcL.fin{stroke-width:4}.fxA .arcL.lourd{stroke-width:11;stroke:#ffe9b0}
+.fxA .pique{fill:none;stroke:#fff6d0;stroke-width:4;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100;animation:trait .14s ease-out forwards,fondu .3s .2s forwards}
+.fxA .et{fill:#fff4c2;stroke:#ffb43a;stroke-width:2;transform-origin:0 0;animation:eclate .35s ease-out forwards}
+.fxA .onde{fill:none;stroke:#fff;stroke-width:3;transform-origin:0 0;animation:onde .45s ease-out forwards}
+.fxA .mh,.fxA .mb{fill:#f4e9d0;stroke:#1e1612;stroke-width:2.5}
+.fxA .mh{animation:mordH .42s ease-in forwards}.fxA .mb{animation:mordB .42s ease-in forwards}
+.fxA .fente{fill:none;stroke:#1e1612;stroke-width:3;opacity:0;animation:fondu .4s .15s reverse forwards}
+.fxA .vol{animation:vole .22s ease-out forwards}.fxA .pointe{fill:#d9d2c0}.fxA .plume{stroke:#cb5936;stroke-width:3}
+.fxA .eclair{fill:none;stroke:#fffbe6;stroke-width:6;stroke-linejoin:bevel;filter:drop-shadow(0 0 6px #6cc8ff);animation:clignE .45s steps(3) forwards}
+.fxA .fer{fill:#8193aa;stroke:#1e1612;stroke-width:2.5;transform-origin:0 0;animation:eclate .35s ease-out forwards}
+.fxA .plumeB{fill:#c08132;stroke:#593825;stroke-width:1.5;transform:translateY(-20px);opacity:0;animation:tombe .45s var(--d,0ms) ease-in forwards}
+.fxA.fort .et,.fxA.fort .onde{animation-duration:.5s}
+@keyframes trait{to{stroke-dashoffset:0}}@keyframes fondu{to{opacity:0}}
+@keyframes eclate{0%{transform:scale(.2);opacity:1}70%{opacity:1}100%{transform:scale(1.15);opacity:0}}
+@keyframes onde{0%{transform:scale(.3);opacity:.9}100%{transform:scale(2.2);opacity:0}}
+@keyframes mordH{0%{transform:translateY(-34px);opacity:0}55%{transform:translateY(0);opacity:1}100%{transform:translateY(2px);opacity:0}}
+@keyframes mordB{0%{transform:translateY(34px);opacity:0}55%{transform:translateY(0);opacity:1}100%{transform:translateY(-2px);opacity:0}}
+@keyframes vole{0%{transform:translateX(-160px);opacity:1}90%{opacity:1}100%{transform:translateX(0);opacity:0}}
+@keyframes clignE{0%{opacity:1}50%{opacity:.3}100%{opacity:0}}
+@keyframes tombe{30%{opacity:1}100%{transform:translateY(30px) rotate(30deg);opacity:0}}
 .introB{position:fixed;inset:0;z-index:9000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(20px + env(safe-area-inset-top)) 18px calc(20px + env(safe-area-inset-bottom));background:radial-gradient(ellipse at 50% 40%,rgba(255,190,80,.32),rgba(20,12,8,.94) 64%),#1e1612;color:#f4e9d0;font-family:var(--fb);animation:introIn .45s ease-out}
 .introB.sort{opacity:0;transition:opacity .25s}
 @keyframes introIn{from{opacity:0}}
@@ -2011,7 +2035,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
     proF(1);vif(hEl,'att');await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
     if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} ${pl('esquive','esquivent')} ton coup !`)}
     else{if(sp2){if(H.tech.type==='foudre')foudre();else flash();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
-     mobF(2,0);vif(mW,'aie');mEl.style.translate='6px 0';const tT=sp2?H.tech.type||'physique':'physique',mu=sp2&&tT==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):1-(M.res[tT]||0)+(M.faible[tT]||0);
+     mobF(2,0);vif(mW,'aie');fxAttaque(sc,sp2&&H.tech?.type==='foudre'?'eclair':fxArme(),MX-6,MY-Math.min(fh*K*.55,130),sp2||r.crit);mEl.style.translate='6px 0';const tT=sp2?H.tech.type||'physique':'physique',mu=sp2&&tT==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):1-(M.res[tT]||0)+(M.faible[tT]||0);
      bulle((sp2?(H.tech.type==='foudre'?'⚡ ':'✦ '):r.crit?'CRIT ':'')+r.v,MX-30,MY-fh*K-30,sp2?'spe':r.crit?'crit':'');if(r.crit&&!sp2)sec();
      txt((sp2?`<b>${H.tech.nom}</b>${r.deux?' (suite)':''} : −${r.v} PV${r.etou?' · le monstre est étourdi !':''}`:`${r.deux?'Deuxième coup':'Tu frappes'} : −${r.v} PV`)+(mu>1.1?' · <b>très efficace !</b>':mu<.9?' · peu efficace…':''))}
     sync();await T(120);mobF(2,1);await T(140);proF(4);hEl.style.translate='';mEl.style.translate='';mobRepos();await T(150);proF(0)}
@@ -2026,7 +2050,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
     const na=pm.images[1];
     vif(mW,'att');for(let k=0;k<na;k++){mobF(1,k);if(k===1)mEl.style.translate='-34px 0';if(k===na-2){
       if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${r.tete?(M.mec==='hydre'?'Une tête':'Un oiseau'):titreE(e)} ${r.tete?'rate':pl('rate','ratent')} ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
-      else{Son.sfx('touche');hEl.classList.add('touche');vif(hEl,'aie');hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
+      else{Son.sfx('touche');hEl.classList.add('touche');vif(hEl,'aie');{const fm=FX_MONSTRE[e.m]||['impact','impact'],gros=r.crit||r.charge;fxAttaque(sc,fm[gros?1:0],HX+30,HY-110,gros,-1)}hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
        txt(`${r.tete?(M.mec==='hydre'?`La tête ${r.tete} te mord`:`L'oiseau ${r.tete} te frappe`):`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} ${pl('te touche','te touchent')}`} : −${r.v} PV${r.rage?` · rage ×${(1+.05*r.rage).toFixed(2)}`:''}${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
        if(r.epines)bulle('-'+r.epines,MX-30,MY-fh*K-30,'')}
       sync()}
@@ -2310,6 +2334,28 @@ function vBoutique(c){const A=achatsB(),O=offresDuJour(),or=`<span class="t12" s
  <div class="tal row">${ic('coffre',1)}<div style="flex:1"><b>Coffre mystère</b><div class="t12">Un objet au hasard, rareté selon la chance · 1 par jour</div></div>${A.coffre?`<span class="pill">${ic('check')}Acheté</span>`:btn('coffre',600,1)}</div>`}
 function panneau(id){const d=fiche(id==='quetes'?vQuetes(compute()):vBoutique(compute()),id==='quetes'?'Quêtes du jour':'Boutique',`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bimg" src="assets/ui/gui/${id}_btn.png" alt="" width="96" height="96"></div>`);d.dataset.panneau=id}
 function majPanneau(b){const d=b.closest('dialog[data-panneau]');render();if(d){const f=d.querySelector('.fin'),y=f.scrollTop;f.innerHTML=d.dataset.panneau==='quetes'?vQuetes(compute()):vBoutique(compute());f.scrollTop=y}}
+/* ---- effets d'attaque (déc. 2026) : chaque monstre et chaque arme a son geste ----
+   fxAttaque(scene, sorte, x, y, fort) dessine un effet SVG centré sur (x, y) dans la scène de combat. */
+const FX_MONSTRE={lion:['griffe','morsure'],nemee:['griffe','morsure'],harpie:['griffe','griffe'],satyre:['impact','impact'],sanglier:['corne','charge'],erymanthe:['corne','charge'],hydre:['morsure','morsure'],stymphale:['plumes','plumes'],juments:['sabot','morsure'],ares:['lance','lance'],cyclope:['impact','impact'],talos:['impact','impact']};
+const FX_ARME={poing:'poing',glaive:'lame',epee:'lame',dague:'dague',lance:'lance',hache:'hache',arc:'fleche',baton:'eclair'};
+const fxArme=()=>{const o=objet(S.eq?.arme);return FX_ARME[o?modId(o):'poing']||'lame'};
+function fxAttaque(sc,sorte,x,y,fort,sens=1){const z=fort?1.35:1,e=document.createElement('div');e.className='fxA fx-'+sorte+(fort?' fort':'');e.style.cssText=`left:${x}px;top:${y}px;--z:${z};--s:${sens}`;
+ const S_={
+  griffe:`<svg viewBox="-60 -60 120 120">${[-22,0,22].map((d,i)=>`<path class="tr" style="--d:${i*45}ms" d="M${-34+d} -40 L${10+d} 42" />`).join('')}</svg>`,
+  morsure:`<svg viewBox="-60 -60 120 120"><path class="mh" d="M-46 -8 Q0 -46 46 -8 ${[30,15,0,-15,-30].map(x=>`L${x+6} -14 L${x} -2`).join(' ')} Z"/><path class="mb" d="M-46 8 Q0 46 46 8 ${[30,15,0,-15,-30].map(x=>`L${x+6} 14 L${x} 2`).join(' ')} Z"/></svg>`,
+  impact:`<svg viewBox="-60 -60 120 120"><polygon class="et" points="${[...Array(16)].map((_,i)=>{const a=i*Math.PI/8,r=i%2?16:44;return`${Math.cos(a)*r},${Math.sin(a)*r}`}).join(' ')}"/></svg>`,
+  poing:`<svg viewBox="-60 -60 120 120"><polygon class="et" points="${[...Array(12)].map((_,i)=>{const a=i*Math.PI/6,r=i%2?12:34;return`${Math.cos(a)*r},${Math.sin(a)*r}`}).join(' ')}"/><circle class="onde" r="20"/></svg>`,
+  lame:`<svg viewBox="-60 -60 120 120"><path class="arcL" d="M-40 -44 Q48 -26 30 48" /></svg>`,
+  dague:`<svg viewBox="-60 -60 120 120">${[0,1].map(i=>`<path class="arcL fin" style="--d:${i*110}ms" d="M${-36+i*10} ${-30+i*16} L${36+i*6} ${12+i*16}" />`).join('')}</svg>`,
+  lance:`<svg viewBox="-60 -60 120 120"><path class="pique" d="M-58 0 L40 0" /><polygon class="et" points="40,0 52,-8 60,0 52,8"/></svg>`,
+  hache:`<svg viewBox="-60 -60 120 120"><path class="arcL lourd" d="M-30 -52 Q36 -20 10 52" /><path class="fente" d="M-6 10 L4 22 L-4 32 L6 46"/></svg>`,
+  fleche:`<svg viewBox="-60 -60 120 120"><g class="vol"><path class="pique" d="M-50 0 L30 0"/><polygon class="pointe" points="30,-5 42,0 30,5"/><path class="plume" d="M-50 0 L-58 -6 M-50 0 L-58 6"/></g></svg>`,
+  eclair:`<svg viewBox="-60 -60 120 120"><polyline class="eclair" points="-6,-58 8,-20 -8,-14 10,24 -4,28 6,58"/></svg>`,
+  corne:`<svg viewBox="-60 -60 120 120"><path class="arcL" d="M-40 30 Q-10 -50 40 -30"/><path class="arcL" style="--d:60ms" d="M-36 44 Q0 -30 44 -10"/></svg>`,
+  charge:`<svg viewBox="-60 -60 120 120"><polygon class="et" points="${[...Array(18)].map((_,i)=>{const a=i*Math.PI/9,r=i%2?18:56;return`${Math.cos(a)*r},${Math.sin(a)*r}`}).join(' ')}"/><circle class="onde" r="26"/></svg>`,
+  sabot:`<svg viewBox="-60 -60 120 120"><path class="fer" d="M-18 22 Q-26 -22 0 -24 Q26 -22 18 22 L10 22 Q14 -10 0 -12 Q-14 -10 -10 22 Z"/><circle class="onde" r="22"/></svg>`,
+  plumes:`<svg viewBox="-60 -60 120 120">${[-28,0,28].map((d,i)=>`<path class="plumeB" style="--d:${i*70}ms" d="M${d} -50 L${d+8} -8 L${d+2} -4 Z"/>`).join('')}</svg>`};
+ e.innerHTML=S_[sorte]||S_.impact;sc.append(e);setTimeout(()=>e.remove(),fort?900:700)}
 /* écran de présentation d'un boss, la première fois qu'on l'affronte */
 const INTRO_B={
  5:{rang:'Mini-boss',cit:"Sa peau d'or ne craint aucune lame.",meca:"Peau d'or",txt:"Tes coups normaux font −40 %. Ta <b>technique d'arme</b> traverse sa peau : remplis ta jauge d'élan !",ph2:"À mi-vie, il rugit : son attaque augmente."},
