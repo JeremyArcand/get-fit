@@ -23,3 +23,5 @@ SB_KEY = "sb_publishable_4lNkJ59SRIsUwNxooD7ytg_zw-CVYZg"
 # Garmin Connect Developer Program (secrets) :
 #   wrangler secret put GARMIN_CLIENT_ID
 #   wrangler secret put GARMIN_CLIENT_SECRET
+# Supabase (clé secrète « sb_secret_… », jamais dans l'app ni le dépôt) :
+#   wrangler secret put SB_SECRET_KEY
