@@ -757,7 +757,7 @@ function genDay(i,choice){
  if(t){const mins=t==='muscu'?Math.round(gauss(i,58,7)):t==='course'?Math.round(gauss(i,30,4)):60;acts.push({t,mins,src:t==='hockey'?'manuel':'garmin'})}
  return{acts,sleep:Math.round(Math.min(98,Math.max(35,gauss(i*7,76,7)-(dow>=5&&rnd(i*11)<.25?18:0)))),steps:Math.round(gauss(i*5,9500,1500))}}
 function load(){try{return JSON.parse(localStorage.getItem('getfit-proto'))}catch(e){return null}}
-function save(){S.t=Date.now();try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}if(typeof pousserJeu==='function')pousserJeu()}
+function save(){S.t=Date.now();try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}if(typeof pousserJeu==='function'){pousserJeu();pousserSb()}}
 const cost=n=>Math.round(100*1.25**(n-1));
 /* L'or gagné grandit avec le niveau du héros : +12 % par niveau */
 let HERO_L=1;const orH=()=>1+.12*(HERO_L-1);
@@ -929,6 +929,44 @@ function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||syncEnCours)retur
 async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
  try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0)||J.eg1&&(!S.eg1||J.eg1<S.eg1))appliquerJeu(J);payerPas();G.last=Date.now();if(force)G.lf=G.last;G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
  catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='profil')render()}finally{syncEnCours=false}}
+/* --- Comptes (Supabase) : connexion Google ; la partie est gardée en ligne dans la table « game_sessions » (une ligne par joueur, protégée par RLS).
+   La clé publique (publishable) est faite pour être dans l'app ; la clé secrète ne doit jamais y être. --- */
+const SB_URL='https://gssogsffrtbqipkwtlfl.supabase.co',SB_KEY='sb_publishable_4lNkJ59SRIsUwNxooD7ytg_zw-CVYZg';
+let sb=null,compte=null,sbPret=false,minuteurSb=null;
+const nomJoueur=()=>{const m=compte?.user_metadata||{};return m.given_name||(m.full_name||m.name||'').split(' ')[0]||S.nom||'Héros'};
+function chargerSb(){if(!SB_URL||!SB_KEY)return;const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
+ sc.onload=()=>{try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
+  sb.auth.onAuthStateChange((ev,s)=>{const avant=compte?.id;compte=s?.user||null;sbPret=true;
+   if(compte&&compte.id!==avant)setTimeout(()=>tirerSb(ev==='SIGNED_IN'),0);else if(!compte&&avant||ev==='INITIAL_SESSION')setTimeout(()=>{if(onglet()==='profil')render()},0)})}catch(e){sbPret=true}};
+ sc.onerror=()=>{sbPret=true};document.head.append(sc)}
+function donneesSb(){const G=gx();return{jeu:etatJeu(),source:S.source,gx:G?{url:G.url,token:G.token}:null,nom:nomJoueur()}}
+function pousserSb(){if(!sb||!compte||S.source!=='garmin')return;clearTimeout(minuteurSb);
+ minuteurSb=setTimeout(async()=>{try{const{error}=await sb.from('game_sessions').upsert({user_id:compte.id,data:donneesSb(),updated_at:new Date().toISOString()});if(error)throw error;S.sbOk=Date.now()}catch(e){console.warn('Supabase',e)}},2000)}
+/* au retour de Google (ou à l'ouverture) : la partie la plus récente gagne ; un appareil neuf récupère aussi le lien avec la montre */
+async function tirerSb(bruit){if(!sb||!compte)return;
+ try{const{data,error}=await sb.from('game_sessions').select('data').eq('user_id',compte.id).maybeSingle();if(error)throw error;const d=data?.data;
+  if(!d||!d.jeu){if(S.source==='garmin')pousserSb();if(bruit)toast(S.source==='garmin'?'Compte créé : ta partie est sauvegardée en ligne':'Compte créé. Connecte ta montre pour commencer ta vraie partie.');render();return}
+  if(d.gx&&!gx())setGx(d.gx);
+  if(S.source!=='garmin'&&d.source==='garmin'&&gx()){localStorage.setItem('getfit-demo',JSON.stringify(S));localStorage.removeItem('getfit-reel');
+   S={days:[],quests:[],inv:[],gold:0,seq:0,eq:{},deco:[],source:'garmin',mode:S.mode,tabS:S.tabS,tabA:'village'};appliquerJeu(d.jeu)}
+  else if(S.source==='garmin'&&(d.jeu.t||0)>(S.t||0))appliquerJeu(d.jeu);
+  else if(S.source==='garmin'&&(S.t||0)>(d.jeu.t||0))pousserSb();
+  try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}
+  render();if(bruit)toast(`Bon retour, ${nomJoueur()} !`);if(S.source==='garmin')syncGarmin(false)}
+ catch(e){if(bruit)toast('Compte : '+(e.message||'erreur'))}}
+async function connexionSb(b){if(!sb)return toast('Connexion indisponible pour le moment');b.disabled=true;b.textContent='Ouverture de Google…';
+ const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
+ if(error){b.disabled=false;b.textContent='Continuer avec Google';toast(error.message)}}
+async function deconnexionSb(){if(!sb)return;await sb.auth.signOut().catch(()=>{});compte=null;render();toast('Déconnecté. Ta partie reste sauvegardée en ligne.')}
+function vCompte(){if(!SB_URL)return'';
+ if(!sbPret)return`<div class="vase"><div class="tit">${ui('temple',24)}<b>Compte</b></div><div class="t13" style="margin-top:4px">Chargement…</div></div>`;
+ if(!sb)return`<div class="vase"><div class="tit">${ui('temple',24)}<b>Compte</b></div><div class="t13" style="margin-top:4px">Connexion impossible pour l'instant (hors ligne ?). Ta partie reste sur ce téléphone.</div></div>`;
+ if(!compte)return`<div class="vase"><div class="tit">${ui('temple',24)}<b>Compte</b></div><div class="t13" style="margin-top:4px">Connecte-toi pour sauvegarder ta partie en ligne et la retrouver sur tous tes appareils.</div>
+  <button class="btnp" id="sbGo" style="margin-top:10px"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continuer avec Google</button></div>`;
+ const reel=S.source==='garmin';
+ return`<div class="vase"><div class="row sp"><div class="tit">${ui('temple',24)}<b>Compte</b></div><span class="past ${reel?'r':'o'}">${reel?'Sauvegardé':'Connecté'}</span></div>
+  <div class="t13" style="margin-top:4px">${esc(compte.email||'')}</div><div class="t12" style="margin-top:2px">${reel?'Ta partie est sauvegardée en ligne : connecte-toi avec le même compte sur un autre appareil pour la retrouver.':'Connecte ta montre ci-dessous pour commencer ta vraie partie ; elle sera sauvegardée en ligne.'}</div>
+  <button class="lien" id="sbOut" style="margin-top:6px">Se déconnecter</button></div>`}
 function vMontre(){const G=gx(),reel=S.source==='garmin',h=G?.last?new Date(G.last).toLocaleTimeString('fr-CA',{hour:'2-digit',minute:'2-digit'}):null;
  if(reel)return`<div class="vase"><div class="row sp"><div class="tit">${ui('batterie',24)}<b>Montre</b></div><span class="past ${G?.err?'f':'r'}">${G?.err?'Erreur':'Connectée'}</span></div>
   <div class="t13" style="margin-top:4px">Garmin Venu 3 · ${S.days.length} jours · ${h?`synchro à ${h}`:'pas encore synchronisée'}</div>${G?.err?`<div class="t12 ko">${esc(G.err)}</div>`:''}
@@ -973,8 +1011,8 @@ function vCreateur(c){if(!createur())return'';const k=S.cr||{},num=(id,lab,min,m
  <div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap"><button class="btn mini" id="crObjets">+5 objets</button><button class="btn mini" id="crTout">Tout l'équipement</button><button class="btn mini" id="crCarte">Toute la carte faite</button><button class="btn mini" id="crRaz">Remettre à zéro</button></div></div>`}
 function vProfil(c){const mus=muscu28(),dr=Math.round(c.today.rhrAvg-c.rhr0),k=semCompletes();
  const bat=(ic,nom,b,txt,quoi)=>{const w=idleWarn(c,b,quoi);return`<div class="lig">${ui(ic,32)}<div style="flex:1"><div class="row sp"><b>${nom}</b><span style="font:12px Silkscreen,monospace">NIV ${b.l}${b.rec>b.l?` · RECORD ${b.rec}`:''}</span></div>${blocs(b.l-1,9,'#c4623a','#eadbc4',8,2)}<div class="t12" style="margin-top:3px">${txt}</div>${w?`<div class="t12 ko">${w}</div>`:''}</div></div>`};
- return`<div class="sv"><div class="vase row" style="gap:12px"><span class="portrait grand" data-poupee="face" role="img" aria-label="Ton héros"></span><div style="flex:1"><div style="font:800 18px var(--ft)">Jérémy</div><div class="t13">${rang(c)} · niveau ${c.hero} · ${nb(c.xp)} / ${nb(c.need)} XP</div>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}<div class="t12" style="margin-top:4px">Bonus de repos : ${nb(Math.round(c.bank))} XP en réserve</div></div></div>
- ${vMontre()}${vCreateur(c)}
+ return`<div class="sv"><div class="vase row" style="gap:12px"><span class="portrait grand" data-poupee="face" role="img" aria-label="Ton héros"></span><div style="flex:1"><div style="font:800 18px var(--ft)">${esc(nomJoueur())}</div><div class="t13">${rang(c)} · niveau ${c.hero} · ${nb(c.xp)} / ${nb(c.need)} XP</div>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}<div class="t12" style="margin-top:4px">Bonus de repos : ${nb(Math.round(c.bank))} XP en réserve</div></div></div>
+ ${vCompte()}${vMontre()}${vCreateur(c)}
  <div class="vase liste"><div style="padding-top:6px"><b>Ton village</b> <span class="t12">· le miroir de ta forme</span></div>${bat('forge','Forge',c.F,`Régularité muscu : ${mus} séances / 28 jours`,'muscu')}${bat('stade','Stade',c.St,`FC au repos ${Math.round(c.today.rhrAvg)} bpm, ${signe(dr)} depuis le départ`,'cardio')}${bat('agora','Agora',c.A,`${k} semaine${k>=2?'s':''} complète${k>=2?'s':''}`,'séance')}</div>
  <div class="vase liste"><div class="lig opt"><span>Objectif de séances</span><b>4 / semaine</b></div><div class="lig opt"><span>Objectif de pas</span><b>10 000 / jour</b></div><button class="lig opt" id="export"><span>Exporter mes données</span><b>›</b></button></div>
  ${S.source==='garmin'?'':`<div class="vase"><b>Simuler demain</b><p class="t13" style="margin:2px 0 8px">Pour tester le prototype, choisis ta journée et ta nuit.</p><label class="t12" for="simA">Activité</label><select id="simA"><option value="muscu">Musculation 60 min (montre)</option><option value="course">Course 30 min (montre)</option><option value="hockey">Hockey 60 min (saisie)</option><option value="repos">Repos</option></select><label class="t12" for="simS" style="display:block;margin-top:8px">Nuit suivante</label><select id="simS"><option value="86">Bonne nuit (8 h)</option><option value="72" selected>Nuit normale</option><option value="52">Party (5 h)</option></select><button class="btnp" id="simGo" style="margin-top:12px">${ui('chrono',20)}Avancer d'un jour</button><button class="lien" id="sim14" style="margin-top:6px">Sauter 14 jours de repos</button></div>`}</div>`}
@@ -1430,7 +1468,7 @@ function banBat(id){const c=compute(),k=imgBat(id,c),[,,w,h]=ISO[k],z=Math.max(1
  return`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bnu" src="assets/ui/nuage2.png" alt="" style="right:60px;top:26px;width:90px;animation-delay:-9s"><img class="bimg" src="assets/ile/${k}.png" alt="" width="${Math.round(w*z)}" height="${Math.round(h*z)}"></div>`}
 const FONDS=[['#f4ead8','#d9c7a6'],['#d8ecff','#7fb0e0'],['#efdcff','#a77bd6'],['#ffe3d2','#e0805c'],['#fff3c4','#e3b23c']];
 const banObj=o=>`<div class="banniere obj" style="--hal:${FONDS[o.r][0]};--fond:${FONDS[o.r][1]}">${icO(o,64,'bimg')}</div>`;
-function vHeroCard(c){return`<span class="portrait" data-poupee="face" role="img" aria-label="Ton héros"></span><span style="flex:1;display:block"><span style="display:block;font:800 17px var(--ft)">Jérémy · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
+function vHeroCard(c){return`<span class="portrait" data-poupee="face" role="img" aria-label="Ton héros"></span><span style="flex:1;display:block"><span style="display:block;font:800 17px var(--ft)">${esc(nomJoueur())} · ${rang(c)}</span><span class="t13" style="display:block">Niveau ${c.hero} · Forge ${c.forge} · Stade ${c.stade} · Agora ${c.agora}</span>${blocs(Math.floor(c.xp/c.need*12),12,'#ffcf3a','#eadbc4',8,2)}</span>`}
 /* --- économie --- */
 const orPas=d=>Math.round(Math.min(d.steps,12000)/200*orH());
 /* XP bonus du jour (victoires, quêtes) : S.xpj = {date: xp} ; gardé 60 jours */
@@ -2284,6 +2322,8 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='crObjets'){const c=compute();for(let i=0;i<5;i++)tirerObjet(c,'de test');save();render();return toast('5 objets ajoutés à l\'inventaire')}
  if(b.id==='crCarte'){S.saga=SAGA?.nodes.length||60;save();render();return toast('Toute la carte est faite')}
  if(b.id==='crRaz'){const keep={mode:S.mode,tabS:S.tabS,tabA:S.tabA};S=Object.assign(fresh(),keep,{source:'createur',seq:0,eq:{},deco:[],cr:{}});save();render();return toast('Mode créateur remis à zéro')}
+ if(b.id==='sbGo')return connexionSb(b);
+ if(b.id==='sbOut')return deconnexionSb();
  if(b.id==='gxCo')return ficheGx();
  if(b.id==='gxGo')return connecterGx(b);
  if(b.id==='gxIns')return inscrireGx(b);
@@ -2336,7 +2376,7 @@ document.addEventListener('change',ev=>{const k=ev.target.dataset?.cr;if(!k||!cr
 render();
 /* à l'ouverture : si la dernière vraie relecture chez Garmin date de plus de 15 min, on la redemande (nouvelle séance visible sans attendre l'heure) */
 const syncAuto=()=>{const G=gx();if(S.source!=='garmin'||!G)return;const f=!G.lf||Date.now()-G.lf>9e5;if(f||!G.last||Date.now()-G.last>6e5)syncGarmin(f)};
-syncAuto();document.addEventListener('visibilitychange',()=>{if(!document.hidden)syncAuto()});
+syncAuto();chargerSb();document.addEventListener('visibilitychange',()=>{if(!document.hidden){syncAuto();if(compte)tirerSb(false)}});
 fetch('assets/scenes/saga_nodes.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SAGA=j;SAGA.nodes.forEach(o=>{if(o.n<=ILE1)o.boss=BOSS1.includes(o.n)});migrer10();save()}).catch(()=>{sagaErr=true}).finally(()=>{if(onglet()==='carte')render()});
 fetch('assets/sprites/ennemis/sheets.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(j=>{SHEETS=j;if(onglet()==='carte'&&SAGA)render()}).catch(()=>{});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{})}
