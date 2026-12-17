@@ -2032,7 +2032,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
    const evH=E.heros();
    if(evH[0]?.dort){bulle('Zzz…',HX-20,HY-150,'');txt('Tu es endormi par la flûte… tu perds ton tour.');await T(700)}
    else for(const r of evH){
-    proF(1);vif(hEl,'att');await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(3);
+    proF(1);vif(hEl,'att');await T(sp2?380:150);proF(2);hEl.style.translate=sp2?'60px 0':'34px 0';await T(120);proF(sp2||(r.crit&&!r.rate)?3:2);
     if(r.rate){Son.sfx('esquive');mEl.style.translate='18px -6px';bulle('Raté',MX-30,MY-fh*K-30,'');txt(`${titreE(e)} ${pl('esquive','esquivent')} ton coup !`)}
     else{if(sp2){if(H.tech.type==='foudre')foudre();else flash();sec();Son.sfx('crit');$d('#cJb').classList.remove('surcharge')}else Son.sfx(r.crit?'crit':'coup');
      mobF(2,0);vif(mW,'aie');fxAttaque(sc,sp2&&H.tech?.type==='foudre'?'eclair':fxArme(),MX-6,MY-Math.min(fh*K*.55,130),sp2||r.crit);mEl.style.translate='6px 0';const tT=sp2?H.tech.type||'physique':'physique',mu=sp2&&tT==='physique'?(M.res.physique?1.4:1)+(M.faible.physique||0):1-(M.res[tT]||0)+(M.faible[tT]||0);
@@ -2147,15 +2147,16 @@ const eqVis=()=>{const e={};for(const[s,id]of Object.entries(S.eq)){const o=obje
    On fabrique des planches aux mêmes formats que la poupée (dos 24×36×4, face 48×64×2, profil 92×64×5), à 4× pour la netteté. ---- */
 const H2={ok:false,m:null,c:null,cache:{}};
 const h2Img=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
-const h2Charger=()=>H2.p??=Promise.all([h2Img('assets/heros2/marche.png'),h2Img('assets/heros2/combat.png')]).then(([m,c])=>{H2.m=m;H2.c=c;H2.ok=!!(m&&c);document.body.classList.toggle('h2',H2.ok)});
+const h2Charger=()=>H2.p??=Promise.all([h2Img('assets/heros2/marche.png'),h2Img('assets/heros2/combat.png'),h2Img('assets/heros2/attaque_poing.png')]).then(([m,c,a])=>{H2.m=m;H2.c=c;H2.a=a;H2.ok=!!(m&&c);document.body.classList.toggle('h2',H2.ok)});
 // vue → [largeur, hauteur, nb d'images] (unités de la poupée), hauteur du héros, pied (y), centre (x)
 const H2V={dos:[24,36,4,21,34.5,12],face:[48,64,2,42,61,24],marche:[48,64,4,42,61,24],profil:[92,64,5,50,62.5,30]};
 function h2Planche(vue,k){const key=vue+k;if(H2.cache[key])return H2.cache[key];const[w,h,n,ht,py,cx]=H2V[vue],R=vue==='marche'?3:1,c=document.createElement('canvas');c.width=w*n*k;c.height=h*k*R;
  const g=c.getContext('2d');g.imageSmoothingEnabled=k<4;g.imageSmoothingQuality='high';
- for(let rr=0;rr<R;rr++)for(let f=0;f<n;f++){let src=H2.m,sx,sy,sw=39,sh=65;
-  if(vue==='profil'){src=H2.c;sx=0;sy=0;sw=H2.c.width;sh=H2.c.height}
+ for(let rr=0;rr<R;rr++)for(let f=0;f<n;f++){let src=H2.m,sx,sy,sw=39,sh=65,ax=0;
+  // profil : 0 garde, 1 armé, 2 coup de poing, 3 uppercut (coup critique / technique), 4 retour en garde (attaque_poing.png : 4 images de 100×107, dessin ChatGPT remis au pixel du jeu)
+  if(vue==='profil'){if(H2.a){src=H2.a;sw=H2.a.width/4;sh=H2.a.height;sx=[0,1,2,3,0][f]*sw;sy=0;ax=72}else{src=H2.c;sx=0;sy=0;sw=H2.c.width;sh=H2.c.height}}
   else{const row=vue==='dos'?3:rr,col=vue==='face'?0:f;sx=col*39;sy=row*65}
-  const s=ht/sh,dw=sw*s,dh=ht,x=f*w+cx-dw/2,y=rr*h+py-dh+(vue==='face'&&f===1?.5:0);
+  const s=ht/sh,dw=sw*s,dh=ht,x=f*w+cx-(ax?ax*s:dw)/2,y=rr*h+py-dh+(vue==='face'&&f===1?.5:0);
   g.drawImage(src,sx,sy,sw,sh,Math.round(x*k),Math.round(y*k),Math.round(dw*k),Math.round(dh*k))}
  if(k===4)c.h2url=c.toDataURL();return H2.cache[key]=c}
 {const _ch=Poupee.charger,_pl=Poupee.planche,_hd=Poupee.urlHD,_u=Poupee.url;
