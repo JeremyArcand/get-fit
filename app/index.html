@@ -609,7 +609,25 @@ body.h2 .portrait.ok{background-position:-20px -34px}body.h2 .portrait.grand.ok{
 .btn.atk.veteran{background:#9a6a2a}.btn.atk.champion{background:#b8282c}
 .fiche .tick{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:99px;background:#fff3d6;border:2px solid #e0b040;color:#8a5a10;font:800 13px var(--fb)}.btn.atk.corrompu{background:#6b2d8a}
 .monde.corrompu .sol,.monde.corrompu .veg,.monde.corrompu .bat{filter:saturate(.55) hue-rotate(235deg) brightness(.72) contrast(1.1)}
-.mondeV{position:absolute;inset:0;overflow:auto;scrollbar-width:none;background:linear-gradient(#5aa9e6,#9fd3f5 40%,#cfe9fb);overscroll-behavior:contain}
+.mondeV{position:absolute;inset:0;overflow:hidden;background:#17337a linear-gradient(#ffffff12,#00000045);overscroll-behavior:contain}
+.mmeandre{position:absolute;left:0;right:0;height:16px;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='16'%3E%3Cpath d='M0 14H6V3H18V10H11V7H14' fill='none' stroke='%23f6c344' stroke-width='2.6'/%3E%3Cpath d='M14 7V10H22V14H28' fill='none' stroke='%23f6c344' stroke-width='2.6'/%3E%3C/svg%3E") repeat-x}
+.mtitre{position:absolute;left:0;right:0;top:calc(108px + env(safe-area-inset-top));text-align:center;font:400 24px var(--ft);color:#fff;text-shadow:0 2px 0 #0008}
+.mpiste{position:absolute;left:0;right:0;top:calc(180px + env(safe-area-inset-top));bottom:190px;display:flex;align-items:center;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0 calc(50% - 135px)}
+.mpiste::-webkit-scrollbar{display:none}
+.mcarte{flex:none;width:270px;max-height:100%;scroll-snap-align:center;background:linear-gradient(#2d5bb8,#1d3f8c);border:4px solid #f6c344;border-radius:22px;box-shadow:0 0 0 4px #1b1410,0 12px 0 #0b1638;text-align:center;color:#fff;padding:14px 14px 16px;box-sizing:border-box;scale:.86;opacity:.55;transition:scale .25s,opacity .25s;position:relative}
+.mcarte.vu{scale:1;opacity:1}.mcarte.entre{scale:1.08;opacity:.4}
+.mnum{font:15px var(--ft);color:#f6c344;letter-spacing:2px}.mcarte h2{font:400 25px var(--ft);margin:2px 0 0;color:#fff}
+.mcarte p{font-size:13px;margin:4px 6px 0;opacity:.85;min-height:34px}
+.mvig{position:relative;margin:4px auto 0;width:200px}.mvig>img{width:200px;height:auto;image-rendering:pixelated;animation:flotteI 5s ease-in-out infinite;filter:drop-shadow(0 10px 8px #0005)}
+.mcarte.verrou .mvig>img{filter:grayscale(.85) brightness(.8)}.mcarte.bientot .mvig>img{filter:grayscale(1) brightness(.65)}
+.mcarte .drapIle{position:absolute;left:110px;top:8px}
+.metat{font-size:13px;margin-top:2px}.mpr{margin:8px 20px 0;height:12px;border:2px solid #1b1410;background:#0e2156;border-radius:6px;overflow:hidden}.mpr i{display:block;height:100%;background:#f6c344}
+.mbtn{margin:12px auto 0;display:block;width:180px;padding:10px;background:#f6c344;color:#1b1410;border:3px solid #1b1410;border-radius:12px;font:17px var(--ft);box-shadow:0 4px 0 #1b1410}
+.mbtn[aria-disabled]{background:#8a94b8;color:#2a3150}
+.mfl{position:absolute;top:calc(50% - 30px);width:44px;height:44px;border-radius:50%;background:#f6c344;border:3px solid #1b1410;font:700 26px/1 var(--fb);color:#1b1410;padding:0;z-index:3;box-shadow:0 3px 0 #1b1410}
+.mfl.g{left:8px}.mfl.d{right:8px}.mfl.cache{opacity:0;pointer-events:none}
+.mdots{position:absolute;left:0;right:0;bottom:150px;display:flex;justify-content:center;gap:8px}.mdots i{width:10px;height:10px;border-radius:5px;background:#ffffff55;transition:width .2s}.mdots i.on{background:#f6c344;width:24px}
+
 .mondeIn{position:relative;margin:0 auto}
 .mondeV .liens{position:absolute;left:0;top:0;pointer-events:none}.mondeV .liens path{fill:none;stroke:#fff;stroke-width:5;stroke-dasharray:2 11;stroke-linecap:round;opacity:.9}.mondeV .liens path.off{opacity:.35}
 .ilem{position:absolute;width:170px;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;animation:flotteI 5s ease-in-out infinite;transition:scale .35s}
@@ -1957,15 +1975,28 @@ const ILES=[['village','Village'],['arcadie','Île 1 · Héraclès'],['parnasse'
 const niveauxIle=k=>SAGA.nodes.map(o=>o.n).filter(n=>{const z=zoneDe(n).id;return k==='arcadie'?z==='village'||z==='arcadie':z===k});
 const BIENTOT=['crete'];
 function etatIle(c,k){if(k==='village')return'maison';if(k!=='arcadie'&&!createur())return'verrou';if(BIENTOT.includes(k))return'bientot';const L=niveauxIle(k),z=ZONES.find(z=>z.id===k);if(!L.length)return'bientot';if(faites()>=L[L.length-1])return'fini';if(!createur()&&z&&!z.req(c))return'verrou';return L.includes(faites()+1)?'actuel':'avenir'}
-function vMonde(c){const W2=Math.min(innerWidth,520),pas=190,H2=ILES.length*pas+260,X=[.5,.3,.7,.32,.68,.3,.62],pos=ILES.map(([k],i)=>[X[i]*W2,H2-200-i*pas]);
- const cur=ILES.findIndex(([k])=>etatIle(c,k)==='actuel'),ic=cur<0?0:cur;
- return`<div class="mondeV" id="mondeV"><div class="mondeIn" style="height:${H2}px;width:${W2}px">
- ${[[10,80,'nuage1',40],[W2-170,420,'nuage2',55],[20,820,'nuage3',48],[W2-160,1150,'nuage1',60],[30,1400,'nuage2',50]].map(([x,y,n,d],i)=>`<img class="ciel" src="assets/ui/${n}.png" alt="" style="left:${x}px;top:${y}px;width:150px;animation-duration:${d}s;animation-delay:${-i*7}s">`).join('')}
- <svg class="liens" width="${W2}" height="${H2}">${pos.slice(1).map((p,i)=>{const q=pos[i],e=etatIle(c,ILES[i+1][0]);return`<path d="M${q[0]} ${q[1]-10} Q ${(q[0]+p[0])/2+(i%2?-60:60)} ${(q[1]+p[1])/2} ${p[0]} ${p[1]+30}" class="${e==='verrou'||e==='bientot'?'off':''}"/>`}).join('')}</svg>
- ${ILES.map(([k,nom],i)=>{const e=etatIle(c,k),[x,y]=pos[i],L=niveauxIle(k),z=ZONES.find(z=>z.id===k),g=L.filter(n=>n<=faites()).length;
-  const chip=e==='maison'?'Ta maison':e==='fini'?`<i class="ic" style="background-position:-416px 0"></i> Terminée`:e==='verrou'?`<i class="ic" style="background-position:-224px 0"></i> ${z.txt}`:e==='bientot'?'À venir bientôt':`${g}/${L.length} niveaux`;
-  return`<button class="ilem ${e}" data-ilemonde="${k}" style="left:${x-85}px;top:${y-80}px;animation-delay:${-i*.7}s" aria-label="${nom}, ${e==='verrou'?'verrouillée':e==='fini'?'terminée':e==='actuel'?'en cours':''}"><img src="assets/regions/vig_${k}.png" alt="" width="170" height="160"><span class="nomIle"><b>${nom}</b><small>${chip}</small></span>${e==='fini'?'<img class="drapIle" src="assets/regions/drapeau.png" alt="" width="12" height="26">':''}${i===ic?'<div class="pion"><div class="hfig" data-poupee="face"></div></div>':''}</button>`}).join('')}
- </div></div><div class="ileTitre"><b>Carte des îles</b><span>Touche une île pour y entrer</span></div>`}
+/* Carte des mondes (déc. 2026) : un monde à la fois en grande carte, de gauche à droite (flèches ou glisser) */
+const DESC_M={village:'Ta maison : bâtiments, potager et animaux',arcadie:"Les travaux d'Héraclès, du Lion de Némée à Arès",parnasse:"L'odyssée d'Ulysse",volcan:"Persée et la forge d'Héphaïstos",enfers:'La descente chez Hadès',olympe:'Le sommet des dieux'};
+let mondeI=null;
+function vMonde(c){const cur=ILES.findIndex(([k])=>etatIle(c,k)==='actuel');if(mondeI==null)mondeI=cur<0?0:cur;
+ const cartes=ILES.map(([k,nom],i)=>{const e=etatIle(c,k),L=niveauxIle(k),z=ZONES.find(z=>z.id===k),g=L.filter(n=>n<=faites()).length,[num,tit]=nom.includes('·')?nom.split(' · '):[k==='village'?'Ta maison':'Monde final',nom];
+  const etat=e==='maison'?'':e==='fini'?'Monde terminé':e==='verrou'?`Verrouillé : ${z?.txt||''}`:e==='bientot'?'À venir bientôt':`${g} / ${L.length} niveaux`,pc=L.length?Math.round(100*g/L.length):0;
+  const btn=e==='maison'?'Rentrer':e==='verrou'?'Verrouillé':e==='bientot'?'Bientôt':e==='fini'?'Rejouer':'Entrer';
+  return`<div class="mcarte ${e}" data-i="${i}"><div class="mnum">${num.replace('Île','Monde')}</div><h2>${tit}</h2><p>${DESC_M[k]||''}</p>
+  <div class="mvig"><img src="assets/regions/vig_${k}.png" alt="" width="170" height="160">${e==='fini'?'<img class="drapIle" src="assets/regions/drapeau.png" alt="" width="12" height="26">':''}</div>
+  ${etat?`<div class="metat">${etat}</div>`:''}${L.length&&e!=='bientot'?`<div class="mpr"><i style="width:${pc}%"></i></div>`:''}
+  <button class="mbtn" data-ilemonde="${k}"${e==='verrou'||e==='bientot'?' aria-disabled="true"':''}>${btn}</button></div>`}).join('');
+ return`<div class="mondeV" id="mondeV"><div class="mmeandre" style="top:calc(150px + env(safe-area-inset-top))"></div><div class="mmeandre" style="bottom:20px"></div>
+ <div class="mtitre">Choisis ton monde</div>
+ <div class="mpiste" id="mpiste">${cartes}</div>
+ <button class="mfl g" data-mondenav="-1" aria-label="Monde précédent">‹</button><button class="mfl d" data-mondenav="1" aria-label="Monde suivant">›</button>
+ <div class="mdots">${ILES.map((_,i)=>`<i class="${i===mondeI?'on':''}"></i>`).join('')}</div></div>`}
+function initMonde(){const p=$('mpiste');if(!p)return;const cs=[...p.children];
+ const aller=(i,lisse)=>{i=Math.max(0,Math.min(cs.length-1,i));mondeI=i;const el=cs[i];p.scrollTo({left:el.offsetLeft-(p.clientWidth-el.offsetWidth)/2,behavior:lisse?'smooth':'auto'})};
+ const maj=()=>{const m=p.scrollLeft+p.clientWidth/2;let b=0,d=1e9;cs.forEach((el,i)=>{const x=Math.abs(el.offsetLeft+el.offsetWidth/2-m);if(x<d){d=x;b=i}});mondeI=b;
+  cs.forEach((el,i)=>el.classList.toggle('vu',i===b));document.querySelectorAll('.mdots i').forEach((d,i)=>d.classList.toggle('on',i===b));
+  document.querySelector('.mfl.g')?.classList.toggle('cache',b===0);document.querySelector('.mfl.d')?.classList.toggle('cache',b===cs.length-1)};
+ p.addEventListener('scroll',()=>requestAnimationFrame(maj),{passive:true});p._aller=aller;aller(mondeI,false);maj()}
 /* ===== Combat : le héros rejoint le monstre, puis l'écran de combat s'ouvre (face à face) ===== */
 async function combatIle(e,n,fin){const sp=MW.spots.find(s=>s.n===n),el=$('herosV');if(!sp||!el)return;document.querySelector('.ficheN')?.remove();ENC=true;$('adv').classList.add('enc');
  const sw=document.createElement('div');sw.className='swoosh';document.body.append(sw);Son.sfx('portail');await new Promise(r=>setTimeout(r,420));
@@ -2392,7 +2423,7 @@ function render(){if(!document.querySelector('.bataille'))document.body.classLis
  const adv=$('adv');adv.classList.toggle('show',av);adv.dataset.tab=av?t:'';requestAnimationFrame(couleurHaut);
  if(av){$('chips').innerHTML=chipsHtml(c);if(!createur()){if(S.nivVu&&c.hero>S.nivVu){Son.sfx('niveau');setTimeout(()=>toast(`Niveau ${c.hero} !`),50)}if(c.hero!==S.nivVu)S.nivVu=c.hero}
   if(t==='village'){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}Object.keys(RECON).forEach(etatBat);$('world').innerHTML=vScene(c);initIle();animerVillage();animerVie();animerHeros();if(S.batiFini){const id=S.batiFini;delete S.batiFini;save();setTimeout(()=>{Son.sfx('niveau');toast(`${BATS.find(x=>x[0]===id)[1]} rebâti ! Un chemin y mène et de nouveaux villageois arrivent.`)},400)}}const mondeR=t==='carte'&&mondeActif(),ileR=t==='carte'&&(ileActive()||mondeR);$('adv').classList.toggle('ileR',ileR);
-  if(mondeR){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}$('world').innerHTML=vMonde(c);const mv=$('mondeV'),pi=mv?.querySelector('.pion')?.closest('.ilem');if(pi)mv.scrollTop=pi.offsetTop-mv.clientHeight/2+80}
+  if(mondeR){if(MW!==VJ){panIle=panXY;panXY=panVillage;MW=VJ;HM=null}$('world').innerHTML=vMonde(c);initMonde()}
   else if(ileR&&!ENC){if(MW!==RG){if(MW===VJ){panVillage=panXY;panXY=RG.id==='arcadie'?panIle:null}else panXY=null;MW=RG;HM=null;if(!MW.pos){const d=MW.spots.filter(s=>s.n<=faites()).pop();MW.pos=d?d.h:MW.entree.porte}}$('world').innerHTML=vRegion(c);initIle();animerVie();animerHeros()}
   $('vbtns').innerHTML=t==='village'?vBoutonsVillage(c):ileR&&!mondeR?vBoutonsIle():'';$('banMis').innerHTML=t==='village'?vBanMis(c):'';$('heroCard').innerHTML=vHeroCard(c);setTimeout(histoire,700);
   const v=$('advView');const rt=t==='carte'&&!!SAGA&&!!SHEETS&&vueCarte==='route'&&!ileR;v.classList.toggle('plein',rt);v.innerHTML=t==='carte'?(ileR?'':vCarte(c)):t==='heros'?vHeros(c):'';if(t==='carte'&&!ileR){if(rt)montrerRoute(c);else initMap(c);if(RG)v.insertAdjacentHTML('beforeend','<button class="btn retourMonde" data-vuemonde>← Carte des îles</button>')}majPoupees()}
@@ -2495,9 +2526,10 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='zMoins')return zoom(-1);
  if(ENC&&!b.closest('.duelBar'))return;
  if(b.dataset.vuemonde!==undefined){if(busy)return;nuee(()=>{vueCarte='monde';document.querySelector('.mapov')?.remove();render()});return}
+ if(b.dataset.mondenav){const p=$('mpiste');if(p?._aller){p._aller(mondeI+(+b.dataset.mondenav),true);Son.sfx?.('clic')}return}
  if(b.dataset.ilemonde){const k=b.dataset.ilemonde,c=compute(),e=etatIle(c,k);if(k==='village'){S.tabA='village';save();Son.sfx('portail');return render()}
   if(e==='verrou'){const z=ZONES.find(z=>z.id===k);return toast(`${z.nom} : il faut ${z.txt}`)}
-  if(e==='bientot')return toast('Cette île arrive bientôt !');if(busy)return;b.classList.add('entre');nuee(()=>{if(RGS[k]){choisirIle(k);vueCarte='ile'}else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()});return}
+  if(e==='bientot')return toast('Cette île arrive bientôt !');if(busy)return;(b.closest('.mcarte')||b).classList.add('entre');nuee(()=>{if(RGS[k]){choisirIle(k);vueCarte='ile'}else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()});return}
  if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;const n=+b.dataset.mob;document.querySelector('.ficheN')?.remove();ficheNiveau(n);return}
  if(b.dataset.fermefiche!==undefined){document.querySelector('.ficheN')?.remove();return}
  if(b.dataset.portile){if(b.closest('.pan')?.dataset.glisse)return;const k=b.dataset.portile;allerVers(MW[k].porte,{joueur:1,puis:()=>{if(k==='entree'){if(MW.id==='arcadie'){S.tabA='village';save();Son.sfx('portail');render()}else nuee(()=>{vueCarte='monde';render()})}else{if(faites()<MW.spots[MW.spots.length-1].n)return toast('Bats tous les monstres de l\'île pour ouvrir ce portail');const i=ILES.findIndex(x=>x[0]===MW.id),nx=ILES[i+1]?.[0];nuee(()=>{if(nx&&RGS[nx]&&etatIle(compute(),nx)!=='verrou'){choisirIle(nx);vueCarte='ile'}else vueCarte='monde';render()})}}});return}
