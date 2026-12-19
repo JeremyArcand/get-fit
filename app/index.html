@@ -824,27 +824,27 @@ const SLOTS={arme:['Arme','glaive'],bouclier:['Bouclier','bouclier'],casque:['Ca
 /* déc. 2026 : 6 armes + 1 bouclier, chacun avec 5 dessins (un par rareté). Les autres boucliers viendront en phase 2. */
 const MOD={arme:{epee:['Épée',{atk:6}],lance:['Lance',{atk:5,def:1}],masse:['Masse',{atk:7}],arc:['Arc',{atk:9},1],dague:["Dague d'assassin",{atk:4}],baton:['Bâton de mage',{atk:3,pv:6}]},
  bouclier:{bouclier:['Bouclier',{def:5,pv:8}]},
- casque:{cuir:['Casque de cuir',{def:2,pv:8}],mirmillon:['Casque de mirmillon',{def:3,pv:10}],corinthien:['Casque corinthien',{def:4,pv:12}]},
- armure:{cuir:['Plastron de cuir',{def:2,pv:18}],ecailles:["Cotte d'écailles",{def:3,pv:22}],cuirasse:['Cuirasse',{def:4,pv:20}]},
- cape:{courte:['Cape courte',{pv:10}],longue:['Grande cape',{def:1,pv:14}],lion:['Peau de lion',{atk:2,def:2,pv:8}]},
+ casque:{casque:['Casque',{def:3,pv:10}]},
+ armure:{armure:['Armure',{def:3,pv:20}]},
+ cape:{cape:['Cape',{def:1,pv:12}]},
  amulette:{amulette:['Amulette',{atk:2,pv:10}]}};
 /* Objets uniques des boss de l'île 1 : rares (1 chance sur 10 par victoire), stats propres + un effet actif dès l'early game. */
-const BOBJ={lion:{s:'cape',m:'lion',n:'Peau du Lion de Némée',r:1,st:{atk:1,def:2,pv:8},eff:{res:{physique:.06}},boss:5},
+const BOBJ={lion:{s:'cape',m:'cape',n:'Peau du Lion de Némée',r:1,st:{atk:1,def:2,pv:8},eff:{res:{physique:.06}},boss:5},
  hydre:{s:'amulette',m:'amulette',n:"Croc de l'Hydre",r:2,st:{atk:2,pv:6},eff:{venin:.02},boss:10},
  sanglier:{s:'bouclier',m:'bouclier',n:"Défenses d'Érymanthe",r:2,st:{def:3,pv:6},eff:{epines:.2},boss:15},
  stymphale:{s:'arme',m:'arc',n:'Arc de Stymphale',r:2,st:{atk:4},eff:{double:15},boss:20},
- juments:{s:'casque',m:'corinthien',n:'Bride de Diomède',r:2,st:{def:2,pv:8},eff:{vamp:.06},boss:25},
+ juments:{s:'casque',m:'casque',n:'Bride de Diomède',r:2,st:{def:2,pv:8},eff:{vamp:.06},boss:25},
  ares:{s:'arme',m:'lance',n:"Lance d'Arès",r:3,st:{atk:3,def:1},eff:{crit:5,perce:.2},boss:26}};
-const BOBJ_N=Object.fromEntries(Object.entries(BOBJ).map(([k,v])=>[v.boss,k])),DROP_BOSS=.1;
+const BOBJ_NOMS=new Set(Object.values(BOBJ).map(b=>b.n)),BOBJ_N=Object.fromEntries(Object.entries(BOBJ).map(([k,v])=>[v.boss,k])),DROP_BOSS=.1;
 function donnerObjBoss(k){const b=BOBJ[k],o={id:++S.seq,s:b.s,m:b.m,n:b.n,r:b.r,p:0,b:k};S.inv.push(o);return o}
 /* anciens modèles → nouveaux (conversion des objets déjà gagnés) */
 const ANCIEN_M={glaive:'epee',hache:'masse',parma:'bouclier',scutum:'bouclier',hoplon:'bouclier',pointes:'bouclier',egide:'bouclier'};
 /* calques de l'ancien héros (poupée) : modèles proches */
-const ALIAS_V={masse:'hache',dague:'glaive',baton:'lance',bouclier:'hoplon'};
+const ALIAS_V={masse:'hache',dague:'glaive',baton:'lance',bouclier:'hoplon',casque:'corinthien',armure:'cuirasse',cape:'longue'};
 const ICO_L=Object.entries(MOD).flatMap(([s,l])=>Object.keys(l).map(m=>s+'.'+m));
 /* nouveaux modèles sans dessin propre : on réutilise l'icône et le calque d'un modèle proche */
 function visMod(m){return ALIAS_V[m]||m}
-const MDEF={arme:o=>ANCIEN_M[o.m]||(/^Lance/.test(o.n)?'lance':'epee'),bouclier:()=>'bouclier',casque:o=>['cuir','mirmillon','corinthien'][Math.min(2,o.r)],armure:o=>['cuir','ecailles','cuirasse'][Math.min(2,o.r)],cape:()=>'courte',amulette:()=>'amulette'};
+const MDEF={arme:o=>ANCIEN_M[o.m]||(/^Lance/.test(o.n)?'lance':'epee'),bouclier:()=>'bouclier',casque:()=>'casque',armure:()=>'armure',cape:()=>'cape',amulette:()=>'amulette'};
 const modId=o=>MOD[o.s]?.[o.m]?o.m:(MDEF[o.s]||(()=>'amulette'))(o),modele=o=>(MOD[o.s]||MOD.amulette)[modId(o)],deuxMains=o=>!!modele(o)[2];
 const MULT=[1,1.6,2.5,4,6],PRIX=[8,25,80,250,800];
 const DECO=[['colonne','Colonnes doriques',150,['left:27.7%;bottom:55.3%','left:66.3%;bottom:55.3%'],7.2],['statue','Statue d\'Athéna',300,['left:74.5%;bottom:44.5%'],11.3],['fontaine','Fontaine',500,['left:77%;bottom:.5%'],19.5]];
@@ -858,7 +858,7 @@ if(S.source==='garmin'&&!S.eg1){const hier=(d=>{d.setDate(d.getDate()-1);return 
 /* anciennes sauvegardes : objets {n, r:'Rare'} → {id, s:emplacement, n, r:0-4, p:amélioration} */
 S.inv=S.inv.map(o=>o.id?o:{id:++S.seq,s:{Glaive:'arme',Lance:'arme',Bouclier:'bouclier',Casque:'casque',Cnémides:'armure',Amulette:'amulette'}[o.n.split(' ')[0]]||'amulette',n:o.n.replace(" de d'"," d'"),r:Math.max(0,RAR.findIndex(x=>x[0]===o.r)),p:0});
 S.days.forEach(d=>{const m=(d.acts||[]).filter(a=>/walk/i.test(a.g||""));if(m.length){d.acts=d.acts.filter(a=>!m.includes(a));d.marches=[...(d.marches||[]),...m]}});
- S.inv.forEach(o=>{if(!MOD[o.s])o.s='amulette';const v=o.m;o.m=modId(o);const a=MOD[o.s][o.m][0];if(v!==o.m&&ANCIEN_M[v])o.n=o.n.replace(/^(Épée courte|Épée longue|Hache|Parma|Scutum|Hoplon|Bouclier à pointes|Égide)/,a)});
+ S.inv.forEach(o=>{if(!MOD[o.s])o.s='amulette';const v=o.m;o.m=modId(o);const a=MOD[o.s][o.m][0];if(v!==o.m&&!BOBJ_NOMS.has(o.n))o.n=o.n.replace(/^(Épée courte|Épée longue|Hache|Parma|Scutum|Hoplon|Bouclier à pointes|Égide|Casque de cuir|Casque de mirmillon|Casque corinthien|Plastron de cuir|Cotte d'écailles|Cuirasse|Cape courte|Grande cape|Peau de lion)/,a)});
 let per='8s',filtre='tout',tout=false;
 const onglet=()=>{if(S.tabS==='profil')S.tabS='reglages';return S.mode==='aventure'?S.tabA:S.tabS};
 function fresh(){const days=[];for(let i=0;i<HIST;i++)days.push(genDay(i,null));return{days,quests:[],inv:[],gold:0}}
@@ -1733,7 +1733,7 @@ function corpsH(c){const D=S.days,n=D.length,w=D.slice(-28),force=w.reduce((s,d)
 /* Effets propres à chaque modèle d'équipement (plus forts avec la rareté : ×(1 + 0,25·rareté)) */
 const EFF={arme:{epee:{crit:3,critD:.1},dague:{esq:4,double:15},lance:{jauge:.15},masse:{},arc:{double:10},baton:{spe:.6,jauge:.1}},
  bouclier:{bouclier:{res:{physique:.04}}},
- casque:{},armure:{ecailles:{res:{feu:.08}},cuirasse:{res:{physique:.05}}},cape:{longue:{esq:1},lion:{res:{physique:.05}}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
+ casque:{},armure:{armure:{res:{physique:.04}}},cape:{cape:{esq:1}},amulette:{amulette:{res:{feu:.1,poison:.1}}}};
 const EFF_TXT={crit:v=>`+${v} % critique`,critD:v=>`+${Math.round(v*100)} % dégâts critiques`,esq:v=>`+${v} % esquive`,double:v=>`${v} % double attaque`,jauge:v=>`jauge +${Math.round(v*100)} %`,spe:v=>`technique +${Math.round(v*40)} %`,epines:v=>`renvoie ${Math.round(v*100)} % de ta DEF en dégâts`,riposte:v=>`${v} % riposte`,venin:v=>`venin : le monstre perd ${Math.round(v*100)} % de ses PV chaque tour`,vamp:v=>`vol de vie ${Math.round(v*100)} %`,perce:v=>`perce ${Math.round(v*100)} % de la DEF`,res:o=>Object.entries(o).map(([k,v])=>`résiste ${Math.round(v*100)} % ${k}`).join(', ')};
 function effetObj(o){if(o.b&&BOBJ[o.b])return BOBJ[o.b].eff;if(early())return{};const e=EFF[o.s]?.[modId(o)]||{},k=1+.25*o.r,r={};for(const[a,v]of Object.entries(e))r[a]=a==='res'?Object.fromEntries(Object.entries(v).map(([t,x])=>[t,Math.round(x*k*100)/100])):Math.round(v*k*100)/100;return r}
 const effTexte=o=>Object.entries(effetObj(o)).map(([k,v])=>EFF_TXT[k]?.(v)).filter(Boolean).join(' · ');
