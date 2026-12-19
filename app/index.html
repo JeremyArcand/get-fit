@@ -1047,7 +1047,7 @@ function fusion(L){const man={};for(const d of S.days)if(d.date){const m=d.acts.
 /* or des pas : versé une fois par journée terminée */
 function payerPas(){const auj=jourISO();for(const d of S.days)if(d.date&&d.date<auj&&(!S.paye||d.date>S.paye)){S.gold+=orPas(d);S.paye=d.date}}
 /* --- partie de jeu partagée entre appareils (Worker : GET/PUT /save, la plus récente gagne) --- */
-const JEU=['ch1','ch1vu','vuB','prolo','potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati'];
+const JEU=['ch1','ch1vu','vuB','prolo','potOk','parc','expOk','eg1','debut','niv','nour','pot','xpj','quests','inv','gold','seq','eq','deco','tal','defis','coffres','saga','paye','vuIle','en','qj','bq','jour','dr','pity','persos','equipe','exp','ani','troph','bati','ileChoisie'];
 function etatJeu(){const o={t:S.t||Date.now(),manuels:{}};for(const k of JEU)if(S[k]!==undefined)o[k]=S[k];
  for(const d of S.days)if(d.date){const m=d.acts.filter(a=>a.src==='manuel');if(m.length)o.manuels[d.date]=m}return o}
 function appliquerJeu(o){for(const k of JEU)if(o[k]!==undefined)S[k]=o[k];S.t=o.t;const man=o.manuels||{};
@@ -1607,7 +1607,7 @@ async function versCarte(){if(busy)return;Son.sfx('portail');const w=$('world'),
    document.querySelectorAll('#etiq .plaque').forEach(el=>{el.style.left=el.dataset.x*z+'px';el.style.top=el.dataset.y*z+'px'});p.scrollLeft=cx*z-p.clientWidth/2;p.scrollTop=cy*z-(p.clientHeight-170)/2;
    if(t<1)requestAnimationFrame(f);else ok()};requestAnimationFrame(f)});
   zIle=z0;panXY=null}
- await rideau(true,380);await wait(60);S.tabA='carte';vueCarte='monde';mapSel=null;save();render();$('advView').scrollTop=0;w.style.filter='';busy=false;await new Promise(deuxImages);await rideau(false,800)}
+ await rideau(true,380);await wait(60);S.tabA='carte';departCarte();mapSel=null;save();render();$('advView').scrollTop=0;w.style.filter='';busy=false;await new Promise(deuxImages);await rideau(false,800)}
 const imgBat=(id,c)=>id==='forge'?`forge${c.forge>=7?3:c.forge>=4?2:1}`:id;
 function banBat(id){const c=compute(),k=imgBat(id,c),[,,w,h]=ISO[k],z=Math.max(1,Math.min(2.5,Math.floor(126/h*2)/2)),nom=BATS.find(x=>x[0]===id)[1];
  return`<div class="banniere"><img class="bnu" src="assets/ui/nuage1.png" alt="" style="left:14px;top:10px"><img class="bnu" src="assets/ui/nuage2.png" alt="" style="right:60px;top:26px;width:90px;animation-delay:-9s"><img class="bimg" src="assets/ile/${k}.png" alt="" width="${Math.round(w*z)}" height="${Math.round(h*z)}"></div>`}
@@ -1906,6 +1906,9 @@ function ennemi(a,nom,fixe){const m=SHEETS.planches[nom],[W0,H0]=m.cadre,z=[2,1.
 /* ===== Îles de région : les niveaux sont des clairières, les monstres attendent sur le terrain ===== */
 let panVillage=null,panIle=null;
 const ileActive=()=>!!(RG&&EI&&SAGA&&SHEETS)&&vueCarte==='ile';
+/* Portail : la 1re fois, on choisit son monde ; ensuite on arrive directement sur l'île choisie jusqu'à ce qu'elle soit finie.
+   Le bouton « Mondes » (vignette) dans l'île rouvre la sélection. */
+function departCarte(){const k=S.ileChoisie;let ok=false;try{ok=!!(k&&RGS?.[k]&&etatIle(compute(),k)==='actuel')}catch(e){}if(ok){choisirIle(k);vueCarte='ile'}else vueCarte='monde'}
 const mondeActif=()=>!!(RG&&SAGA&&SHEETS)&&vueCarte==='monde';
 const planche=(e,boss)=>{const nom=e.m==='harpie'?'harpie_normal':e.nom;return{nom,src:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,m:EI.planches[nom],p:EI.pieds[nom],k:boss?.7:.5}};
 function vMob(sp,e,cl=''){const[x,y]=ecranF(...sp.c),z=Math.round(profY(y))+1,iso=EISO[`${e.m}_${e.v||'normal'}`];
@@ -1934,7 +1937,7 @@ function vRegion(c){const R=MW,M=modeIle(R.id),cur=curM(R.id,M),fM=n=>faitM(n,R.
  ${ileFinie(R.id)||createur()?`<div class="modesIle" role="group" aria-label="Difficulté de l'île">${MODES.map(([k,nom])=>{const o=modeOuvert(R.id,k),f=modeFini(R.id,k);return`<button class="${k}${k===M?' on':''}" data-modeile="${k}" ${o?'':'aria-disabled="true"'}>${o?'':'🔒 '}${nom}${f?' ✓':''}</button>`}).join('')}</div>`:''}`}
 const GEANT={cyclope:.4,talos:.4};
 const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut*(GEANT[e.m]||.5):planche(e,boss).p[2]*(boss?.7:.5)};
-function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Retour à la carte des îles"><img src="assets/regions/vig_${RG?.id||'arcadie'}.png" alt="" style="width:56px;height:53px"><span>Îles</span></button>`}
+function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Voir les autres mondes"><img src="assets/regions/vig_${RG?.id||'arcadie'}.png" alt="" style="width:56px;height:53px"><span>Mondes</span></button>`}
 const NTYP={physique:'armes',foudre:'⚡ foudre',feu:'🔥 feu',poison:'☠ poison'};
 const traitsM=m=>{const f=Object.keys(m.faible).map(k=>NTYP[k]),r=Object.keys(m.res).map(k=>NTYP[k]);return`<div class="traitsN">${m.cap?`<span>${m.cap}</span>`:''}${f.length?`<span class="fa">Faible : ${f.join(', ')}</span>`:''}${r.length?`<span class="re">Résiste : ${r.join(', ')}</span>`:''}${m.type!=='physique'?`<span class="re">Attaque : ${NTYP[m.type]}</span>`:''}</div>`};
 function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n)&&(!fM||!k||ileFinie(k)):fM||n===cur,mS=statsMonstre(n,e),inconnu=n!==cur&&!fM&&!createur();
@@ -2544,7 +2547,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.id==='ajout')return ficheAjout();
  if(b.id==='mFerme'||b.hasAttribute('data-ferme'))return b.closest('dialog').close();
  if(b.id==='export'){const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));l.download='getfit-donnees.json';l.click();setTimeout(()=>URL.revokeObjectURL(l.href),1000);return}
- if(b.dataset.tab){const go=()=>{if(b.dataset.tab==='carte')vueCarte='monde';S[S.mode==='aventure'?'tabA':'tabS']=b.dataset.tab;mapSel=null;save();render();window.scrollTo(0,0);$('advView').scrollTop=0};if(b.dataset.tab==='carte'&&S.mode==='aventure'&&S.tabA!=='carte'){if(busy)return;nuee(go);return}go();return}
+ if(b.dataset.tab){const go=()=>{if(b.dataset.tab==='carte')departCarte();S[S.mode==='aventure'?'tabA':'tabS']=b.dataset.tab;mapSel=null;save();render();window.scrollTo(0,0);$('advView').scrollTop=0};if(b.dataset.tab==='carte'&&S.mode==='aventure'&&S.tabA!=='carte'){if(busy)return;nuee(go);return}go();return}
  if(b.id==='simGo'){const before=compute(),a=document.getElementById('simA').value;advance(a,+document.getElementById('simS').value);save();const c=render();
   const ups=[['forge','Forge'],['stade','Stade'],['agora','Agora']].filter(([k])=>c[k]>before[k]).map(([,n])=>n);
   toast(c.hero>before.hero?`Niveau ${c.hero} atteint !`:ups.length?`${ups.join(', ')} monte d'un niveau`:`+${c.today.xp} XP`);return}
@@ -2575,7 +2578,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.mondenav){const p=$('mpiste');if(p?._aller){p._aller(mondeI+(+b.dataset.mondenav),true);Son.sfx?.('clic')}return}
  if(b.dataset.ilemonde){const k=b.dataset.ilemonde,c=compute(),e=etatIle(c,k);if(k==='village'){S.tabA='village';save();Son.sfx('portail');return render()}
   if(e==='verrou'){const z=ZONES.find(z=>z.id===k);return toast(`${z.nom} : il faut ${z.txt}`)}
-  if(e==='bientot')return toast('Cette île arrive bientôt !');if(busy)return;(b.closest('.mcarte')||b).classList.add('entre');nuee(()=>{if(RGS[k]){choisirIle(k);vueCarte='ile'}else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()});return}
+  if(e==='bientot')return toast('Cette île arrive bientôt !');if(busy)return;(b.closest('.mcarte')||b).classList.add('entre');nuee(()=>{S.ileChoisie=k;save();if(RGS[k]){choisirIle(k);vueCarte='ile'}else{vueCarte='route';mapSel=niveauxIle(k)[0]}render()});return}
  if(b.dataset.mob){if(b.closest('.pan')?.dataset.glisse)return;const n=+b.dataset.mob;document.querySelector('.ficheN')?.remove();ficheNiveau(n);return}
  if(b.dataset.fermefiche!==undefined){document.querySelector('.ficheN')?.remove();return}
  if(b.dataset.portile){if(b.closest('.pan')?.dataset.glisse)return;const k=b.dataset.portile;allerVers(MW[k].porte,{joueur:1,puis:()=>{if(k==='entree'){if(MW.id==='arcadie'){S.tabA='village';save();Son.sfx('portail');render()}else nuee(()=>{vueCarte='monde';render()})}else{if(faites()<MW.spots[MW.spots.length-1].n)return toast('Bats tous les monstres de l\'île pour ouvrir ce portail');const i=ILES.findIndex(x=>x[0]===MW.id),nx=ILES[i+1]?.[0];nuee(()=>{if(nx&&RGS[nx]&&etatIle(compute(),nx)!=='verrou'){choisirIle(nx);vueCarte='ile'}else vueCarte='monde';render()})}}});return}
