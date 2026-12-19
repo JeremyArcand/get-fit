@@ -560,7 +560,7 @@ body.h2 .portrait.ok{background-position:-20px -34px}body.h2 .portrait.grand.ok{
 @keyframes eclat{0%,68%,100%{opacity:0}78%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.veg.arbre,.souffle,.sol .eclat{animation:none}}
 .adv.ileR .world{display:block}.adv.ileR .advView{display:none}.adv.ileR .vbtns{display:flex}.adv.ileR .heroCard{display:none}
-.herosV .hpro{position:absolute;left:-2px;top:4px;width:46px;height:32px;background:no-repeat 0 0/230px 32px;image-rendering:pixelated;display:none;filter:drop-shadow(0 1px 0 #0003)}
+.herosV .hpro{position:absolute;left:-2px;top:4px;width:46px;height:32px;background:no-repeat 0 0/322px 32px;image-rendering:pixelated;display:none;filter:drop-shadow(0 1px 0 #0003)}
 .herosV.combat .hpro.ok{display:block}.herosV.combat:has(.hpro.ok)>:not(.hpro){display:none}
 .herosV{transition:filter .1s}.herosV.touche{filter:brightness(1.5) sepia(1) saturate(5) hue-rotate(-35deg)}.herosV.ko{filter:grayscale(1) brightness(.75)}
 .sol .mob{position:absolute;left:0;top:0;transform-origin:0 0;padding:0;border:0;background:none;box-shadow:none;cursor:pointer;transition:transform .09s linear}
@@ -714,7 +714,7 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .carteC .pvB{flex:1;height:9px;background:#3a2e28;border:2px solid #1b1410}.carteC .pvB i{display:block;height:100%;background:linear-gradient(#8ee08e,#3fae4a);transition:width .4s}
 .carteC .pvB i.jaune{background:linear-gradient(#ffe27a,#e0a820)}.carteC .pvB i.rouge{background:linear-gradient(#ff8a7a,#d8342c)}.carteC span{grid-column:1/-1;font:700 11px var(--fb);color:#6b5a48;text-align:right}
 @keyframes carteIn{from{translate:-200px 0}}@keyframes carteInD{from{translate:200px 0}}
-.cHeros{position:absolute;width:368px;height:256px;background:no-repeat 0 0/1840px 256px;image-rendering:pixelated;transition:translate .12s ease-out,filter .1s;animation:entreH .7s ease-out;z-index:3}
+.cHeros{position:absolute;width:368px;height:256px;background:no-repeat 0 0/2576px 256px;image-rendering:pixelated;transition:translate .12s ease-out,filter .1s;animation:entreH .7s ease-out;z-index:3}
 .cHeros.touche{filter:brightness(1.6) sepia(1) saturate(5) hue-rotate(-35deg)}.cHeros.ko{filter:grayscale(1) brightness(.7);rotate:-80deg;translate:0 50px}.cHeros.fuit{translate:-260px 0;transition:translate .8s ease-in}
 @keyframes entreH{from{translate:-260px 0}}
 .cMon{position:absolute;background-repeat:no-repeat;image-rendering:pixelated;transform-origin:0 0;animation:mobR steps(4) infinite;transition:translate .1s ease-out;z-index:2}
@@ -1058,7 +1058,7 @@ function pousserJeu(){const G=gx();if(S.source!=='garmin'||!G||G.sb||syncEnCours
   const j=await r.json();if(j.plusRecente)syncGarmin(false)}catch(e){}},1500)}
 async function syncGarmin(force,bruit){const G=gx();if(!G||S.source!=='garmin'||syncEnCours)return;syncEnCours=true;
  try{if(force)await appelGx(G,'/sync?days=3');const[L,J]=await Promise.all([appelGx(G,'/days'),appelGx(G,'/save').catch(()=>({}))]);fusion(L);if((J.t||0)>(S.t||0)||J.eg1&&(!S.eg1||J.eg1<S.eg1))appliquerJeu(J);payerPas();G.last=Date.now();if(force)G.lf=G.last;G.err=null;setGx(G);syncEnCours=false;save();render();if(bruit)toast('Données Garmin à jour')}
- catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='profil')render()}finally{syncEnCours=false}}
+ catch(e){G.err=e.message;setGx(G);if(bruit)toast(e.message);if(onglet()==='reglages')render()}finally{syncEnCours=false}}
 /* --- Comptes (Supabase) : connexion Google ; la partie est gardée en ligne dans la table « game_sessions » (une ligne par joueur, protégée par RLS).
    La clé publique (publishable) est faite pour être dans l'app ; la clé secrète ne doit jamais y être. --- */
 const SB_URL='https://gssogsffrtbqipkwtlfl.supabase.co',SB_KEY='sb_publishable_4lNkJ59SRIsUwNxooD7ytg_zw-CVYZg';
@@ -1067,11 +1067,11 @@ const nomJoueur=()=>{const m=compte?.user_metadata||{};return m.given_name||(m.f
 function chargerSb(){if(!SB_URL||!SB_KEY)return;const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js';
  sc.onload=()=>{try{sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce'}});
   sb.auth.onAuthStateChange((ev,s)=>{const avant=compte?.id;compte=s?.user||null;sbPret=true;
-   if(compte&&compte.id!==avant)setTimeout(()=>{tirerSb(ev==='SIGNED_IN');if(gx()?.sb)syncGarmin(false)},0);else if(!compte&&avant||ev==='INITIAL_SESSION')setTimeout(()=>{if(onglet()==='profil')render()},0)})}catch(e){sbPret=true}};
+   if(compte&&compte.id!==avant)setTimeout(()=>{tirerSb(ev==='SIGNED_IN');if(gx()?.sb)syncGarmin(false)},0);else if(!compte&&avant||ev==='INITIAL_SESSION')setTimeout(()=>{if(onglet()==='reglages')render()},0)})}catch(e){sbPret=true}};
  sc.onerror=()=>{sbPret=true};document.head.append(sc)}
 function donneesSb(){const G=gx();return{jeu:etatJeu(),source:S.source,gx:G?(G.sb?{url:G.url,sb:1}:{url:G.url,token:G.token}):null,nom:nomJoueur()}}
 function pousserSb(){if(!sb||!compte||S.source!=='garmin')return;clearTimeout(minuteurSb);
- minuteurSb=setTimeout(async()=>{try{const{error}=await sb.from('game_sessions').upsert({user_id:compte.id,data:donneesSb(),updated_at:new Date().toISOString()});if(error)throw error;sbErr=null}catch(e){sbErr=e.message||'erreur';console.warn('Supabase',e)}if(onglet()==='profil')render()},2000)}
+ minuteurSb=setTimeout(async()=>{try{const{error}=await sb.from('game_sessions').upsert({user_id:compte.id,data:donneesSb(),updated_at:new Date().toISOString()});if(error)throw error;sbErr=null}catch(e){sbErr=e.message||'erreur';console.warn('Supabase',e)}if(onglet()==='reglages')render()},2000)}
 /* au retour de Google (ou à l'ouverture) : la partie la plus récente gagne ; un appareil neuf récupère aussi le lien avec la montre */
 async function tirerSb(bruit){if(!sb||!compte)return;
  try{const{data,error}=await sb.from('game_sessions').select('data').eq('user_id',compte.id).maybeSingle();if(error)throw error;sbErr=null;const d=data?.data;
@@ -1083,7 +1083,7 @@ async function tirerSb(bruit){if(!sb||!compte)return;
   else if(S.source==='garmin'&&(S.t||0)>(d.jeu.t||0))pousserSb();
   try{localStorage.setItem('getfit-proto',JSON.stringify(S))}catch(e){}
   render();if(bruit)toast(`Bon retour, ${nomJoueur()} !`);if(S.source==='garmin')syncGarmin(false)}
- catch(e){sbErr=e.message||'erreur';if(onglet()==='profil')render();if(bruit)toast('Compte : '+sbErr)}}
+ catch(e){sbErr=e.message||'erreur';if(onglet()==='reglages')render();if(bruit)toast('Compte : '+sbErr)}}
 async function connexionSb(b){if(!sb)return toast('Connexion indisponible pour le moment');b.disabled=true;b.textContent='Ouverture de Google…';
  const{error}=await sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname,queryParams:{prompt:'select_account'}}});
  if(error){b.disabled=false;b.textContent='Continuer avec Google';toast(error.message)}}
@@ -2101,7 +2101,7 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  Son.musique(M.boss?'boss':'combat');maj();
  const fermer=()=>{document.body.classList.remove('enCombat');d.classList.add('sort');setTimeout(()=>{d.remove();Son.musique(zoneDe(n).id);apres&&apres()},350)};
  const terminer=async win=>{fini=true;maj();$d('.spec')?.remove();$d('.icC')?.remove();let t;
-  if(win){Son.sfx('victoire');mEl.classList.add('meurt');mW?.classList.add('mort');hEl.classList.add('gagne');await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
+  if(win){Son.sfx('victoire');mEl.classList.add('meurt');mW?.classList.add('mort');hEl.classList.add('gagne');proF(6);await T(800);t=fin(true);const or=(t.match(/\+(\d+) or/)||[])[1];if(or)bulle(`+${or} or`,MX-26,MY-110,'or');
    if(/\(/.test(t)&&!/pas de butin/.test(t))sc.insertAdjacentHTML('beforeend',`<i class="coffreC" style="left:${MX-16}px;top:${MY-40}px"></i>`);txt(`<b>Victoire !</b> ${t}`)}
   else{t=fin(false);if(fuite){Son.sfx('fuite');hEl.classList.add('fuit');txt(`<b>Tu prends la fuite.</b> ${t}`)}else{Son.sfx('defaite');hEl.classList.add('ko');txt(`<b>Défaite…</b> ${t}`)}}
   $d('.actC').innerHTML='<button class="btn atk" id="cOk">Continuer</button>';$d('.actC').classList.add('on');
@@ -2132,12 +2132,12 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
     const na=pm.images[1];
     vif(mW,'att');mW.style.zIndex=4;/* celui qui attaque passe devant */for(let k=0;k<na;k++){mobF(1,k,r.charge||r.crit);if(k===1)mEl.style.translate=att?'-14px 0':'-34px 0';if(k===na-2){
       if(r.esq){Son.sfx('esquive');hEl.style.translate='-26px -10px';bulle('Esquive !',HX-40,HY-150,'soin');txt(`${r.tete?(M.mec==='hydre'?'Une tête':'Un oiseau'):titreE(e)} ${r.tete?'rate':pl('rate','ratent')} ${r.charge?'son attaque puissante':'son coup'} : tu esquives !`)}
-      else{Son.sfx('touche');hEl.classList.add('touche');vif(hEl,'aie');{const fm=FX_MONSTRE[e.m]||['impact','impact'],gros=r.crit||r.charge;fxAttaque(sc,fm[gros?1:0],HX+30,HY-110,gros,-1)}hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
+      else{Son.sfx('touche');hEl.classList.add('touche');vif(hEl,'aie');proF(5);{const fm=FX_MONSTRE[e.m]||['impact','impact'],gros=r.crit||r.charge;fxAttaque(sc,fm[gros?1:0],HX+30,HY-110,gros,-1)}hEl.style.translate='-10px 0';bulle((TYP[r.type]||'')+(r.crit?'CRIT ':'')+r.v,HX-20,HY-150,r.crit?'crit':'');if(r.charge||r.crit)sec();
        txt(`${r.tete?(M.mec==='hydre'?`La tête ${r.tete} te mord`:`L'oiseau ${r.tete} te frappe`):`${r.deux?'Deuxième attaque ! ':r.charge?'Attaque puissante ! ':''}${titreE(e)} ${pl('te touche','te touchent')}`} : −${r.v} PV${r.rage?` · rage ×${(1+.05*r.rage).toFixed(2)}`:''}${r.type==='feu'?' (feu)':''}${r.epines?` · tes pointes renvoient ${r.epines}`:''}${r.soin?` · il récupère ${r.soin} PV`:''}${r.dodo?' · tu t\'endors…':''}`);
        if(r.epines)bulle('-'+r.epines,MX-30,MY-fh*K-30,'')}
       sync()}
      await T(115)}
-    mEl.style.translate='';mobRepos();mW.style.zIndex='';await T(150);hEl.classList.remove('touche');hEl.style.translate=''}
+    mEl.style.translate='';mobRepos();mW.style.zIndex='';await T(150);hEl.classList.remove('touche');hEl.style.translate='';proF(0)}
    mEl.classList.remove('charge');sync();
    if(E.mp<=0){await terminer(true);break}
    if(E.hp<=0){await terminer(false);break}
@@ -2231,12 +2231,12 @@ const H2={ok:false,m:null,c:null,cache:{}};
 const h2Img=src=>new Promise(ok=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>ok(null);i.src=src});
 const h2Charger=()=>H2.p??=Promise.all([h2Img('assets/heros2/marche.png'),h2Img('assets/heros2/combat.png'),h2Img('assets/heros2/attaque_poing.png')]).then(([m,c,a])=>{H2.m=m;H2.c=c;H2.a=a;H2.ok=!!(m&&c);document.body.classList.toggle('h2',H2.ok)});
 // vue → [largeur, hauteur, nb d'images] (unités de la poupée), hauteur du héros, pied (y), centre (x)
-const H2V={dos:[24,36,4,21,34.5,12],face:[48,64,2,42,61,24],marche:[48,64,4,42,61,24],profil:[92,64,5,50,62.5,30]};
+const H2V={dos:[24,36,4,21,34.5,12],face:[48,64,2,42,61,24],marche:[48,64,4,42,61,24],profil:[92,64,7,50,62.5,30]};
 function h2Planche(vue,k){const key=vue+k;if(H2.cache[key])return H2.cache[key];const[w,h,n,ht,py,cx]=H2V[vue],R=vue==='marche'?3:1,c=document.createElement('canvas');c.width=w*n*k;c.height=h*k*R;
  const g=c.getContext('2d');g.imageSmoothingEnabled=k<4;g.imageSmoothingQuality='high';
  for(let rr=0;rr<R;rr++)for(let f=0;f<n;f++){let src=H2.m,sx,sy,sw=39,sh=65,ax=0;
-  // profil : 0 garde, 1 armé, 2 coup de poing, 3 uppercut (coup critique / technique), 4 retour en garde (attaque_poing.png : 4 images de 100×107, dessin ChatGPT remis au pixel du jeu)
-  if(vue==='profil'){if(H2.a){src=H2.a;sw=H2.a.width/4;sh=H2.a.height;sx=[0,1,2,3,0][f]*sw;sy=0;ax=72}else{src=H2.c;sx=0;sy=0;sw=H2.c.width;sh=H2.c.height}}
+  // profil : 0 garde, 1 armé, 2 coup de poing, 3 uppercut (critique / technique), 4 retour en garde, 5 touché, 6 victoire (attaque_poing.png : 6 images de 87×88)
+  if(vue==='profil'){if(H2.a){src=H2.a;sw=H2.a.width/6;sh=H2.a.height;sx=[0,1,2,3,0,4,5][f]*sw;sy=0;ax=82}else{src=H2.c;sx=0;sy=0;sw=H2.c.width;sh=H2.c.height}}
   else{const row=vue==='dos'?3:rr,col=vue==='face'?0:f;sx=col*39;sy=row*65}
   const s=ht/sh,dw=sw*s,dh=ht,x=f*w+cx-(ax?ax*s:dw)/2,y=rr*h+py-dh+(vue==='face'&&f===1?.5:0);
   g.drawImage(src,sx,sy,sw,sh,Math.round(x*k),Math.round(y*k),Math.round(dw*k),Math.round(dh*k))}
