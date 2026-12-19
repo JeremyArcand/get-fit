@@ -215,7 +215,7 @@ body.aventure .app{display:none}
 @keyframes aieM{20%{transform:rotate(5deg) translateX(10px) scale(.97,1.03)}45%{transform:rotate(-3deg) translateX(-4px)}70%{transform:rotate(1.5deg)}}
 .cMonW.vif.mort,.cMonW.vif.la.mort{animation:mortM .9s ease-in forwards}
 @keyframes mortM{30%{transform:rotate(6deg) scale(1.04,.96)}100%{transform:rotate(14deg) translateY(18px) scale(1.1,.4);opacity:0}}
-body.h2 .cHeros{transform-origin:36% 94%;animation:entreH .7s ease-out,souffleH 2.1s ease-in-out .7s infinite}
+body.h2 .cHeros{scale:.8;transform-origin:36% 94%;animation:entreH .7s ease-out,souffleH 2.1s ease-in-out .7s infinite}
 @keyframes souffleH{50%{transform:scale(1.02,.98)}}
 body.h2 .cHeros.la{animation:souffleH 2.1s ease-in-out infinite}.cHeros.la.att{animation:atkH .42s ease-out}
 @keyframes atkH{30%{transform:scale(.95,1.05) skewX(5deg)}60%{transform:scale(1.07,.94) skewX(-9deg)}}
@@ -2056,7 +2056,8 @@ function combatPage(e,n,fin,apres){const c=compute(),H=statsHeros(c),M=statsMons
  let hp=H.pv,mp=M.pv,tour=0,fini=false,vite=1,fuite=false,jauge=0,special=false;
  const T=ms=>new Promise(r=>setTimeout(r,(reduit?Math.min(ms,120):ms)/vite));
  const cle=`${e.m}_${e.v||'normal'}`,cbm=EISO[cle]?.cb,nom=e.m==='harpie'?'harpie_normal':e.nom,pm=cbm?{images:[2,4,2]}:EI.planches[nom],[fx,fy,fh,fw]=cbm?[...cbm.pieds,cbm.haut,cbm.w]:EI.pieds[nom],src=cbm?`assets/regions/cb_${cle}.png`:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,[CW,CH]=cbm?[cbm.w,cbm.h]:pm.cadre;
- const K=cbm?.n?3:cbm?2:Math.min(2,150/fh,180/fw),MX=cbm?.n?Math.min(288,384-(CW-fx)*K):288,MY=464,HX=104,HY=464;
+ /* taille du monstre : 3× au maximum, réduite pour les gros boss afin qu'il ne chevauche pas le héros (corps entre x 192 et 380 ; héros réduit à 80 %) */
+ const bb=cbm?.bb||[0,CW,0,fh],K=cbm?.n?Math.min(3,188/(bb[1]-bb[0]),220/(bb[3]-bb[2])):cbm?2:Math.min(2,150/fh,180/fw),MX=cbm?.n?Math.max(192+(fx-bb[0])*K,Math.min(292,380-(bb[1]-fx)*K)):288,MY=464,HX=104,HY=464;
  const d=document.createElement('div');d.className='bataille';d.setAttribute('role','dialog');d.setAttribute('aria-label','Combat');
  const LIEU=LIEU_C||MW.id||'arcadie';DCD=DCDS[LIEU]||null;const decor=DCD?Object.keys(DCD)[Math.floor(Math.random()*Object.keys(DCD).length)]:null;
  d.innerHTML=`<div class="scene" style="background-image:url(assets/regions/combat_${LIEU}${decor?'_'+decor:''}.png)">
