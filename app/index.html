@@ -748,10 +748,10 @@ body.enCombat #pan{visibility:hidden}body.enCombat #pan *{animation-play-state:p
 .jS.pleine{animation:pret .4s ease-in-out infinite alternate}.cHeros.charge{filter:drop-shadow(0 0 4px #ffd54a) drop-shadow(0 0 8px #ffd54a)}
 .jS i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,#ffd54a 0 calc(25% - 2px),#1b1410 0 25%);transition:width .3s}
 .btn.frappe{background:#ce3c34;color:#fff;white-space:nowrap}.btn.frappe:disabled{opacity:.45}.btn.frappe.pret{animation:pret .6s ease-in-out infinite alternate}@keyframes pret{to{box-shadow:0 0 0 3px #ffd54a,3px 3px 0 #1b1410;scale:1.05}}
-.vil{position:absolute;left:0;top:0;width:14px;height:20px;padding:0;border:0;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;cursor:pointer;will-change:transform;transform-origin:7px 19px}
+.vil{position:absolute;left:0;top:0;width:20px;height:24px;padding:0;border:0;background:url(assets/ile/villageois.png) no-repeat;background-size:80px 240px;image-rendering:pixelated;cursor:pointer;will-change:transform;transform-origin:8px 23px}
 .bat.ruine img{filter:saturate(.8)}
-.bat.chantier .echaf{position:absolute;left:50%;top:10%;width:14px;height:20px;background:url(assets/ile/villageois.png) no-repeat;image-rendering:pixelated;animation:marteler .5s steps(1) infinite}
-@keyframes marteler{0%{background-position:0 0}50%{background-position:-42px 0}}
+.bat.chantier .echaf{position:absolute;left:50%;top:10%;width:20px;height:24px;background:url(assets/ile/villageois.png) no-repeat;background-size:80px 240px;image-rendering:pixelated;animation:marteler .5s steps(1) infinite}
+@keyframes marteler{0%{background-position:0 0}50%{background-position:-60px 0}}
 
 /* Récit : prologue et dialogues (texte seulement) */
 .recit{position:fixed;inset:0;z-index:9000;display:flex;align-items:flex-end;justify-content:center;padding:0 10px calc(84px + env(safe-area-inset-bottom));background:#140d0866}
@@ -1235,7 +1235,7 @@ const nbVillageois=()=>Math.min(VILLAGEOIS.length,1+Object.keys(RECON).filter(ac
 function animerVillage(){const m=document.getElementById('monde');if(!m)return;const sol=m.querySelector('.sol');if(!sol)return;
  const dest=[...Object.keys(RECON).filter(actif),'temple','portail'].filter(k=>VJ.routes[k]),chant=enChantier();
  const VG={els:[],t:performance.now()};
- for(let i=0;i<nbVillageois();i++){const[k,nom]=VILLAGEOIS[i],el=document.createElement('button');el.className='vil';el.dataset.vil=i;el.setAttribute('aria-label',nom);el.style.backgroundPositionY=`-${i*20}px`;sol.append(el);
+ for(let i=0;i<nbVillageois();i++){const[k,nom]=VILLAGEOIS[i],el=document.createElement('button');el.className='vil';el.dataset.vil=i;el.setAttribute('aria-label',nom);el.style.backgroundPositionY=`-${i*24}px`;sol.append(el);
   const v={el,i,route:null,sens:1,pos:0,pause:Math.random()*3,travail:k==='ouvrier'&&chant?chant:null,pas:0};
   v.route=VJ.routes[v.travail||dest[Math.floor(Math.random()*dest.length)]];v.pos=Math.random()*(v.route.length-1);VG.els.push(v)}
  const f=now=>{if(!sol.isConnected)return;const dt=Math.min(.1,(now-VG.t)/1000);VG.t=now;
@@ -1245,7 +1245,7 @@ function animerVillage(){const m=document.getElementById('monde');if(!m)return;c
     if(v.pos>=R0.length-1){v.pos=R0.length-1;v.sens=-1;v.pause=v.travail?6:1.5+Math.random()*3}
     else if(v.pos<=0){v.pos=0;v.sens=1;v.pause=.5+Math.random()*2;if(!v.travail){v.route=VJ.routes[dest[Math.floor(Math.random()*dest.length)]]}}}
    const a=Math.floor(v.pos),b=Math.min(R0.length-1,a+1),t=v.pos-a,P0=R0[a],P1=R0[b],x=P0[0]+(P1[0]-P0[0])*t,y=P0[1]+(P1[1]-P0[1])*t,d=P0[2]+(P1[2]-P0[2])*t,dx=(P1[0]-P0[0])*v.sens;
-   v.el.style.transform=`translate(${Math.round(x-7)}px,${Math.round(y-19)}px)${(dx<0)?' scaleX(-1)':''}`;v.el.style.zIndex=Math.round(d)+2;v.el.style.backgroundPositionX=`-${fr*14}px`}
+   v.el.style.transform=`translate(${Math.round(x-8)}px,${Math.round(y-23)}px)${(dx<0)?' scaleX(-1)':''}`;v.el.style.zIndex=Math.round(d)+2;v.el.style.backgroundPositionX=`-${fr*20}px`}
   requestAnimationFrame(f)};requestAnimationFrame(f)}
 /* ---- le héros se promène : toucher le sol = y aller (A* sur la grille, dalles préférées) ---- */
 /* ---- monde courant : le village ou une île de région (même moteur : grille, marche, vie) ---- */
