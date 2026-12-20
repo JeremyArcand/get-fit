@@ -489,6 +489,16 @@ body.glisse,body.glisse *{cursor:grabbing!important;user-select:none}
 .eclo>*{grid-area:1/1}.eclo b{align-self:end;font:800 14px var(--ft);color:#3a2616}
 .eclo .casse{animation:casse 1.3s forwards}.eclo .nait{opacity:0;animation:aniB 1s infinite,nait .6s 1.2s forwards}
 @keyframes casse{0%,60%{transform:rotate(0)}10%,30%,50%{transform:rotate(-12deg)}20%,40%{transform:rotate(12deg)}75%{transform:scale(1.25);filter:brightness(2.5)}100%{transform:scale(1.6);opacity:0;filter:brightness(4)}}
+.ecloD{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;background:radial-gradient(circle at 50% 38%,#3a2a6a,#0b0716 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.ecloD::backdrop{background:#000a}
+.ecloR{position:absolute;left:50%;top:38%;width:640px;height:640px;margin:-320px 0 0 -320px;background:repeating-conic-gradient(#ffd76a2e 0 9deg,transparent 9deg 18deg);-webkit-mask:radial-gradient(#000 30%,transparent 70%);mask:radial-gradient(#000 30%,transparent 70%);border-radius:50%;opacity:0;animation:ecloRay 1s 1.4s forwards,ecloTour 14s 1.4s linear infinite}
+.ecloS{position:relative;display:grid;place-items:center;width:220px;height:220px}.ecloD .sts span{color:#fff;font-weight:800}.ecloD .sts{gap:12px}.ecloS>*{grid-area:1/1}
+.ecloS .casse2{animation:aniB 1s infinite,casse2 1.6s forwards}.ecloS .nait2{opacity:0;animation:aniB 1s infinite,nait2 .7s 1.4s forwards}
+.ecloT{position:relative;text-align:center;padding:0 24px;opacity:0;animation:nait .5s 1.9s forwards;display:grid;gap:8px;justify-items:center}
+.ecloT b{font:800 14px var(--ft);color:#ffd76a;letter-spacing:.06em;text-transform:uppercase}.ecloT h3{margin:0;font:800 24px var(--ft);color:#fff}.ecloT .t12{color:#e8e0ff}.ecloT .btnp{margin-top:10px;min-width:180px}
+@keyframes nait2{0%{opacity:0;transform:scale(.2) translateY(30px)}60%{opacity:1;transform:scale(1.15) translateY(-10px)}100%{opacity:1;transform:scale(1)}}
+@keyframes casse2{0%,8%{transform:none;opacity:1;filter:none}16%,32%,48%{transform:rotate(-12deg);opacity:1;filter:none}24%,40%,56%{transform:rotate(12deg);opacity:1;filter:none}64%{transform:none;opacity:1;filter:none}78%{transform:scale(1.25);opacity:1;filter:brightness(2.5)}100%{transform:scale(1.7);opacity:0;filter:brightness(4)}}
+@keyframes ecloRay{to{opacity:1}}@keyframes ecloTour{to{transform:rotate(360deg)}}
 @keyframes nait{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
 .enclos{display:grid;place-items:center;height:120px;margin-top:8px;border:8px solid transparent;border-image:url(assets/ui/gui/fente.png) 4 fill/8px stretch;background:linear-gradient(#bfe3f5 55%,#8fbf5c 55%);background-clip:padding-box;image-rendering:pixelated}
 .anile{position:absolute;pointer-events:none;filter:drop-shadow(0 1px 0 #0003)}
@@ -1420,7 +1430,7 @@ const PERSOS=[
  ['achille','Achille',3,{atk:12,esq:3},'Presque invincible.'],
  ['ulysse','Ulysse',3,{or:10,butin:8},'Le plus rusé des héros.'],
  ['heracles','Héraclès',4,{atk:15,def:10,pv:40},'Fils de Zeus, vainqueur des douze travaux.']];
-const TAUX_INV=[60,28,9,2.5,.5],COUT_INV=3,ST_P={atk:['atk','Attaque',''],def:['def','Défense',''],pv:['pv','PV',''],esq:['pas','Esquive',' %'],or:['or','Or',' %'],butin:['coffre','Butin',' %']};
+const TAUX_INV=[60,28,9,2.5,.5],COUT_INV=3,ST_P={atk:['atk','Attaque',''],def:['def','Défense',''],pv:['pv','PV',''],esq:['pas','Esquive',' %'],or:['or','Or',' %'],butin:['coffre','Butin',' %'],crit:['etoile','Critique',' %'],jauge:['energie','Jauge',' %'],riposte:['def','Riposte',' %']};
 const perso=id=>PERSOS.find(x=>x[0]===id),etoiles=id=>(S.persos||{})[id]||0;
 const statsPerso=(id,et)=>Object.fromEntries(Object.entries(perso(id)[3]).map(([k,v])=>[k,Math.round(v*(1+.25*((et||etoiles(id)||1)-1)))]));
 const stPerso=t=>`<span class="sts">${Object.entries(t).map(([k,v])=>`<span>${ic(ST_P[k][0])}+${v}${ST_P[k][2]}</span>`).join('')}</span>`;
@@ -1490,7 +1500,7 @@ const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.
 function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0,crit:0,jauge:0,riposte:0},a=animalActif();if(a){const st=stadeAni(a)+1;for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st*(1+.05*(nivB('animalerie')-1))}return b}
 const spriteAni=(id,px=32,cl='',st=stadeAni(id))=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${st*2*px}px;--b:-${(st*2+1)*px}px"></span>`};
 const spriteOeuf=(id,px=32,cl='')=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani oeuf ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${8*px}px;--b:-${9*px}px"></span>`};
-const stAni=b=>`<span class="sts">${Object.entries(b).filter(([,v])=>v).map(([k,v])=>`<span>${ic(k==='en'?'energie':ST_P[k][0])}+${v}${k==='en'||ST_P[k]?.[2]?' %':''}</span>`).join('')}</span>`;
+const stAni=b=>`<span class="sts">${Object.entries(b).filter(([,v])=>v).map(([k,v])=>`<span>${ic(k==='en'?'energie':ST_P[k]?.[0]||'etoile')}+${k==='jauge'?Math.round(v*100):+v.toFixed(1)}${k==='en'||ST_P[k]?.[2]?' %':''}</span>`).join('')}</span>`;
 const oeufAuHasard=()=>BASE_A[Math.floor(Math.random()*BASE_A.length)];
 function donnerOeuf(id){ani0().nid.push(id);return`un œuf ${hybride(id)?'scintillant':'de '+nomA(id).split(' ')[0].toLowerCase()}`}
 /* pas faits depuis que l'œuf couve (les pas du jour de départ comptent à partir de ce moment) */
@@ -1498,6 +1508,12 @@ function pasCouv(){const c=S.ani?.couv;if(!c)return 0;if(createur())return PAS_O
  S.days.forEach((d,i)=>{if(d.date?d.date>=c.d0:i>=c.i0)tot+=d.steps||0});return Math.max(0,tot-c.p0)}
 const repos=id=>S.ani?.repos?.[id]&&S.ani.repos[id]>jourISO(),eligible=id=>possede(id)&&stadeAni(id)>=1&&!repos(id);
 let aniParents=[],eclosion=null;
+function ecloreAnim(t,msg){const a=ANIMAUX.find(x=>x[0]===t),d=document.createElement('dialog');d.className='ecloD';
+ const b={};for(const[k,v]of Object.entries(a[2]))b[k]=v;
+ d.innerHTML=`<div class="ecloR"></div><div class="ecloS">${spriteOeuf(t,144,'casse2')}${spriteAni(t,192,'nait2',stadeAni(t))}</div>
+ <div class="ecloT"><b>${hybride(t)?'Créature légendaire !':'Nouveau compagnon !'}</b><h3>${a[1]}</h3><div class="t12">${a[3]}</div><div class="lig" style="justify-content:center">${stAni(b)}</div><div class="t12">${msg}</div><button class="btnp" data-ecloOk>${ic('etoile')}Génial !</button></div>`;
+ d.addEventListener('click',e=>{if(e.target.closest('[data-ecloOk]')||e.target===d)d.close()});d.addEventListener('close',()=>d.remove());
+ document.body.append(d);d.showModal();Son.sfx('ouvrir');setTimeout(()=>Son.sfx('niveau'),1500)}
 function vAnimalerie(c){const A=ani0(),a=animalActif(),nourri=A.nourri===jourISO(),wins=S.quests.filter(q=>q.win).length;
  let h=`<div class="row sp"><h3>Animalerie</h3><span class="t12">${ic('or')} ${nb(S.gold)}</span></div>`;
  if(eclosion)h+=`<div class="eclo">${spriteOeuf(eclosion.t,96,'casse')}${spriteAni(eclosion.t,96,'nait',0)}<b>${eclosion.msg}</b></div>`;
@@ -2489,7 +2505,7 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.dataset.couver){const A=ani0(),i=+b.dataset.couver;if(A.couv||!A.nid[i])return;const t=A.nid.splice(i,1)[0],c=compute(),d=S.days[c.n-1];A.couv={t,d0:d?.date||jourISO(),i0:c.n-1,p0:d?.steps||0};eclosion=null;Son.sfx('equiper');save();majFiche(b);return toast("L'œuf est au chaud. Marche pour le faire éclore !")}
  if(b.hasAttribute('data-eclore')){const A=ani0();if(!A.couv||pasCouv()<PAS_OEUF(A.couv.t))return;const t=A.couv.t;delete A.couv;let msg;
   if(possede(t)){A.liens[t]=(A.liens[t]||0)+10;msg=`Un frère pour ${nomA(t)} : +10 liens !`}else{A.adoptes.push(t);A.liens[t]??=0;if(!A.actif)A.actif=t;msg=`${nomA(t)} est né !`}
-  if(hybride(t)&&!A.decouv.includes(t))A.decouv.push(t);eclosion={t,msg};Son.sfx('niveau');save();majFiche(b);setTimeout(()=>{eclosion=null},4000);return toast(msg)}
+  if(hybride(t)&&!A.decouv.includes(t))A.decouv.push(t);eclosion=null;save();majFiche(b);return ecloreAnim(t,msg)}
  if(b.dataset.parent){const id=b.dataset.parent;aniParents=aniParents.includes(id)?aniParents.filter(x=>x!==id):[...aniParents.slice(-1),id];return majFiche(b)}
  if(b.hasAttribute('data-elever')){const A=ani0(),[p1,p2]=aniParents;if(!p1||!p2||!eligible(p1)||!eligible(p2)||S.gold<PRIX_ELEVAGE)return;S.gold-=PRIX_ELEVAGE;
   const res=HYBR[[p1,p2].sort().join('+')]||(Math.random()<.5?p1:p2),fin=plusJour(jourISO(),3);A.repos[p1]=fin;A.repos[p2]=fin;aniParents=[];const m=donnerOeuf(res);Son.sfx('talent');save();majFiche(b);return toast(`${nomA(p1)} et ${nomA(p2)} te confient ${m} !`)}
