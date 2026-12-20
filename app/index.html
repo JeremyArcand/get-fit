@@ -925,7 +925,7 @@ function energieLive(R,ancienne){const now=Date.now(),cap=R.cap;
  if(!S.en||typeof S.en.v!=='number')S.en={v:Math.min(cap,ancienne),t:now,vus:clesActs()};
  const td=jourISO();if(S.en.j!==td){S.en.j=td;const bb=R.today?.bb;if(bb!=null)S.en.v=Math.max(S.en.v,40+bb*.6)}
  const vus=new Set(S.en.vus||[]),lim=plusJour(jourISO(),-14);
- for(const d of S.days)if(d.date&&d.date>=lim)d.acts.forEach((a,k)=>{const cle=`${d.date}|${k}|${a.t}|${a.mins}`;if(!vus.has(cle)){vus.add(cle);S.en.v+=(a.src==='manuel'?30:40)+5*tal('second');S.gold=(S.gold||0)+Math.round(60*orH());S.dr=(S.dr||0)+1;if(S.ani?.actif){S.ani.liens[S.ani.actif]=(S.ani.liens[S.ani.actif]||0)+1}}});
+ for(const d of S.days)if(d.date&&d.date>=lim)d.acts.forEach((a,k)=>{const cle=`${d.date}|${k}|${a.t}|${a.mins}`;if(!vus.has(cle)){vus.add(cle);S.en.v+=(a.src==='manuel'?30:40)+5*tal('second');S.gold=(S.gold||0)+Math.round(60*orH());S.dr=(S.dr||0)+1;if(S.ani?.actif){ajLien(S.ani.actif,1)}}});
  S.en.vus=[...vus].filter(k=>k.slice(0,10)>=lim);
  const n=Math.floor((now-S.en.t)/EN_PAS);if(n>0){S.en.v+=n*tauxEn(R.today?.etat)*(1+bonusAnimal().en/100)*regenM();S.en.t+=n*EN_PAS}
  S.en.v=Math.max(0,Math.min(cap,S.en.v));if(S.en.v>=cap)S.en.t=now;
@@ -1209,7 +1209,7 @@ function carteNiv(id){const n=nivB(id),f=NIVB[id][1],max=n>=NIV_MAX,k=max?0:cout
   <div class="lig t12">${ic('check')}<span>${f(n)}</span></div>${max?'':`<div class="lig t12">${ic('aller')}<span>Niveau ${n+1} : ${f(n+1)}</span></div><button class="btnp" data-upb="${id}" ${S.gold>=k?'':'disabled'}>${ic('marteau')}Améliorer · ${ic('or')}${nb(k)}</button>`}</div>`}
 /* Maison : potager. Un villageois part récolter (1, 4 ou 8 h) et revient avec de la nourriture pour les familiers. */
 const JARD=[['berger','Le berger'],['boulanger','Le boulanger']];
-const recoltePot=(x,c)=>{const nuit=x.h>=8?(c.today.etat==='Reposé'?1.5:c.today.etat==='Fatigué'?.8:1):1;return Math.max(1,Math.round(x.h*2*nuit*(1+.1*(nivB('maison')-1))))};
+const recoltePot=(x,c)=>{const nuit=x.h>=8?(c.today.etat==='Reposé'?1.5:c.today.etat==='Fatigué'?.8:1):1;return Math.max(1,Math.round(x.h*.75*nuit*(1+.1*(nivB('maison')-1))))};
 function vMaison(c){const P=S.pot||[],n=nivB('maison')>=5?2:1;
  let h=`<h3 class="rub">${ic('sac')}Potager<small>${S.nour||0} nourriture</small></h3><div class="lig t12">Envoie un villageois récolter : il revient avec de la nourriture pour tes familiers (1 nourriture = +1 lien). Une récolte de 8 h rapporte plus après une nuit Reposé.</div>`;
  for(let i=0;i<n;i++){const x=P[i],[,jn]=JARD[i];
@@ -1505,8 +1505,9 @@ const BASE_A=['chouette','chien','poulain','lionceau','serpent'],HYBR={'chouette
 const STADES=[['Bébé',0],['Jeune',5],['Adulte',15],['Légendaire',35]],PRIX_NOURRIR=25,PRIX_ELEVAGE=300,PRIX_OEUF=1500;
 const PAS_OEUF=id=>BASE_A.includes(id)?15000:30000,nomA=id=>ANIMAUX.find(x=>x[0]===id)[1],hybride=id=>!BASE_A.includes(id);
 const animalActif=()=>S.ani?.actif||null,liens=id=>S.ani?.liens?.[id]||0,possede=id=>!!S.ani?.adoptes?.includes(id);
+const LIEN_MAX=35,REPAS_J=2,repasJ=()=>S.ani?.repas?.d===jourISO()?S.ani.repas.n:0,ajLien=(id,n)=>{S.ani.liens[id]=Math.min(LIEN_MAX,(S.ani.liens[id]||0)+n)};
 const stadeAni=id=>{const l=liens(id);let k=0;STADES.forEach(([,m],i)=>{if(l>=m)k=i});return k};
-const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.ani.decouv??=[];S.ani.repos??={};return S.ani};
+const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.ani.decouv??=[];S.ani.repos??={};for(const k in S.ani.liens)if(S.ani.liens[k]>35)S.ani.liens[k]=35;return S.ani};
 function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0,crit:0,jauge:0,riposte:0},a=animalActif();if(a){const st=stadeAni(a)+1;for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st*(1+.05*(nivB('animalerie')-1))}return b}
 const spriteAni=(id,px=32,cl='',st=stadeAni(id))=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${st*2*px}px;--b:-${(st*2+1)*px}px"></span>`};
 const spriteOeuf=(id,px=32,cl='')=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani oeuf ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${8*px}px;--b:-${9*px}px"></span>`};
@@ -1531,7 +1532,7 @@ function vAnimalerie(c){const A=ani0(),a=animalActif(),nourri=A.nourri===jourISO
   h+=`<div class="enclos">${spriteAni(a,96)}</div><div class="row sp" style="margin-top:6px"><b style="font:800 16px var(--ft)">${nomA(a)}</b><span class="pill">${ic('etoile')}${STADES[st][0]}</span></div>
   <div class="lig t12">${ic('pv')}Lien : ${l}${proch?` / ${proch[1]} pour devenir ${proch[0]}`:' · stade maximum'}</div>${proch?bar(l-STADES[st][1],proch[1]-STADES[st][1]):''}
   <div class="lig">${ic('xp')}<span>Bonus : </span>${stAni(bonusAnimal())}</div>
-  <button class="btnp" data-nourrir ${(S.nour||0)>0?'':'disabled'}>${ic('sac')}${(S.nour||0)>0?`Nourrir · +1 lien · reste ${S.nour} nourriture`:'Plus de nourriture : récolte au potager de ta Maison'}</button>
+  ${(()=>{const max=l>=LIEN_MAX,rj=repasJ(),plein=rj>=REPAS_J,ok=!max&&!plein&&(S.nour||0)>0;return`<button class="btnp" data-nourrir ${ok?'':'disabled'}>${ic('sac')}${max?'Stade maximum : plus besoin de liens':plein?'Il a assez mangé aujourd\'hui · reviens demain':(S.nour||0)>0?`Nourrir · +1 lien · ${REPAS_J-rj} repas restant${REPAS_J-rj>1?'s':''} aujourd\'hui`:'Plus de nourriture : récolte au potager de ta Maison'}</button><div class="lig t12">${ic('sac')}${S.nour||0} nourriture en réserve · ${REPAS_J} repas par jour</div>`})()}
   <div class="lig t12">${ic('haltere')}+1 lien à chaque vraie séance.</div>`}
  if(!A.mission)h+=`<h3 class="rub">${ic('parchemin')}Mission : le nid d'Arcadie</h3><div class="tal row">${spriteOeuf('chouette',48)}<div style="flex:1;min-width:0"><b>Un œuf abandonné attend un héros</b><div class="t12">Gagne 3 combats sur la carte pour le récupérer.</div>${bar(Math.min(3,wins),3)}</div><button class="btn" data-mission ${wins>=3?'':'disabled'}>${ic('coffre')}${Math.min(3,wins)}/3</button></div>`;
  // couveuse
@@ -2524,13 +2525,13 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(b.hasAttribute('data-mission')){const A=ani0();if(A.mission||S.quests.filter(q=>q.win).length<3)return;A.mission=1;const t=oeufAuHasard();const m=donnerOeuf(t);eclosion=null;Son.sfx('coffre');save();majFiche(b);return toast(`Mission réussie : ${m} !`)}
  if(b.dataset.couver){const A=ani0(),i=+b.dataset.couver;if(A.couv||!A.nid[i])return;const t=A.nid.splice(i,1)[0],c=compute(),d=S.days[c.n-1];A.couv={t,d0:d?.date||jourISO(),i0:c.n-1,p0:d?.steps||0};eclosion=null;Son.sfx('equiper');save();majFiche(b);return toast("L'œuf est au chaud. Marche pour le faire éclore !")}
  if(b.hasAttribute('data-eclore')){const A=ani0();if(!A.couv||pasCouv()<PAS_OEUF(A.couv.t))return;const t=A.couv.t;delete A.couv;let msg;
-  if(possede(t)){A.liens[t]=(A.liens[t]||0)+10;msg=`Un frère pour ${nomA(t)} : +10 liens !`}else{A.adoptes.push(t);A.liens[t]??=0;if(!A.actif)A.actif=t;msg=`${nomA(t)} est né !`}
+  if(possede(t)){if(liens(t)>=LIEN_MAX){S.dr=(S.dr||0)+3;msg=`${nomA(t)} est déjà légendaire : +3 drachmes`}else{ajLien(t,10);msg=`Un frère pour ${nomA(t)} : +10 liens !`}}else{A.adoptes.push(t);A.liens[t]??=0;if(!A.actif)A.actif=t;msg=`${nomA(t)} est né !`}
   if(hybride(t)&&!A.decouv.includes(t))A.decouv.push(t);eclosion=null;save();majFiche(b);return ecloreAnim(t,msg)}
  if(b.dataset.parent){const id=b.dataset.parent;aniParents=aniParents.includes(id)?aniParents.filter(x=>x!==id):[...aniParents.slice(-1),id];return majFiche(b)}
  if(b.hasAttribute('data-elever')){const A=ani0(),[p1,p2]=aniParents;if(!p1||!p2||!eligible(p1)||!eligible(p2)||S.gold<PRIX_ELEVAGE)return;S.gold-=PRIX_ELEVAGE;
   const res=HYBR[[p1,p2].sort().join('+')]||(Math.random()<.5?p1:p2),fin=plusJour(jourISO(),3);A.repos[p1]=fin;A.repos[p2]=fin;aniParents=[];const m=donnerOeuf(res);Son.sfx('talent');save();majFiche(b);return toast(`${nomA(p1)} et ${nomA(p2)} te confient ${m} !`)}
  if(b.dataset.actif){if(!possede(b.dataset.actif))return;S.ani.actif=b.dataset.actif;Son.sfx('equiper');save();return majFiche(b)}
- if(b.hasAttribute('data-nourrir')){const a=animalActif(),d=jourISO();if(!a||(S.nour||0)<1)return;const st=stadeAni(a);S.nour--;S.ani.liens[a]=(S.ani.liens[a]||0)+1;
+ if(b.hasAttribute('data-nourrir')){const a=animalActif(),d=jourISO();if(!a||(S.nour||0)<1||liens(a)>=LIEN_MAX||repasJ()>=REPAS_J)return;const st=stadeAni(a);S.nour--;ajLien(a,1);S.ani.repas={d,n:repasJ()+1};
   const st2=stadeAni(a);Son.sfx(st2>st?'niveau':'or');save();majFiche(b);return toast(st2>st?`${nomA(a)} devient ${STADES[st2][0]} !`:'Miam ! +1 lien')}
  if(b.dataset.ttab){ongletT=b.dataset.ttab;return majFiche(b)}
  if(b.dataset.troph){const k=b.dataset.troph,id=k.slice(0,-1),i=+k.slice(-1),c=compute(),x=etatsTroph(c).find(e=>e.t[0]===id);if(!x||!x.rangs[i]?.ok||pris(k))return;
