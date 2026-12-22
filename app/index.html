@@ -1502,13 +1502,14 @@ const ANIMAUX=[
  ['chimere','Chimère',{atk:5,esq:1,crit:1},'Lionceau + Serpent.'],
  ['hippocampe','Hippocampe',{or:5,en:8},'Poulain + Serpent.']];
 const BASE_A=['chouette','chien','poulain','lionceau','serpent'],HYBR={'chouette+lionceau':'griffon','chouette+poulain':'pegase','chien+serpent':'orthros','lionceau+serpent':'chimere','poulain+serpent':'hippocampe'};
-const STADES=[['Bébé',0],['Jeune',5],['Adulte',15],['Légendaire',35]],PRIX_NOURRIR=25,PRIX_ELEVAGE=300,PRIX_OEUF=1500;
+const STADES=[['Bébé',0],['Jeune',30],['Adulte',90],['Légendaire',200]],PRIX_NOURRIR=25,PRIX_ELEVAGE=300,PRIX_OEUF=1500;
 const PAS_OEUF=id=>BASE_A.includes(id)?15000:30000,nomA=id=>ANIMAUX.find(x=>x[0]===id)[1],hybride=id=>!BASE_A.includes(id);
 const animalActif=()=>S.ani?.actif||null,liens=id=>S.ani?.liens?.[id]||0,possede=id=>!!S.ani?.adoptes?.includes(id);
-const LIEN_MAX=35,REPAS_J=2,repasJ=()=>S.ani?.repas?.d===jourISO()?S.ani.repas.n:0,ajLien=(id,n)=>{S.ani.liens[id]=Math.min(LIEN_MAX,(S.ani.liens[id]||0)+n)};
+const LIEN_MAX=200,REPAS_J=2,repasJ=()=>S.ani?.repas?.d===jourISO()?S.ani.repas.n:0,ajLien=(id,n)=>{S.ani.liens[id]=Math.min(LIEN_MAX,(S.ani.liens[id]||0)+n)};
 const stadeAni=id=>{const l=liens(id);let k=0;STADES.forEach(([,m],i)=>{if(l>=m)k=i});return k};
-const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.ani.decouv??=[];S.ani.repos??={};for(const k in S.ani.liens)if(S.ani.liens[k]>35)S.ani.liens[k]=35;return S.ani};
-function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0,crit:0,jauge:0,riposte:0},a=animalActif();if(a){const st=stadeAni(a)+1;for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st*(1+.05*(nivB('animalerie')-1))}return b}
+const ani0=()=>{S.ani??={};S.ani.liens??={};S.ani.adoptes??=[];S.ani.nid??=[];S.ani.decouv??=[];S.ani.repos??={};for(const k in S.ani.liens)if(S.ani.liens[k]>200)S.ani.liens[k]=200;return S.ani};
+const MULT_ST=[1,2,3,4];/* bonus × stade ; c'est la montée des liens qui est lente (seuils 30 / 90 / 200) */
+function bonusAnimal(){const b={atk:0,def:0,pv:0,esq:0,or:0,butin:0,en:0,crit:0,jauge:0,riposte:0},a=animalActif();if(a){const st=MULT_ST[stadeAni(a)];for(const[k,v]of Object.entries(ANIMAUX.find(x=>x[0]===a)[2]))b[k]+=v*st*(1+.05*(nivB('animalerie')-1))}return b}
 const spriteAni=(id,px=32,cl='',st=stadeAni(id))=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${st*2*px}px;--b:-${(st*2+1)*px}px"></span>`};
 const spriteOeuf=(id,px=32,cl='')=>{const i=ANIMAUX.findIndex(x=>x[0]===id);return`<span class="ani oeuf ${cl}" style="width:${px}px;height:${px}px;background-size:${10*px}px ${10*px}px;background-position-y:-${i*px}px;--a:-${8*px}px;--b:-${9*px}px"></span>`};
 const stAni=b=>`<span class="sts">${Object.entries(b).filter(([,v])=>v).map(([k,v])=>`<span>${ic(k==='en'?'energie':ST_P[k]?.[0]||'etoile')}+${k==='jauge'?Math.round(v*100):+v.toFixed(1)}${k==='en'||ST_P[k]?.[2]?' %':''}</span>`).join('')}</span>`;
@@ -1520,7 +1521,7 @@ function pasCouv(){const c=S.ani?.couv;if(!c)return 0;if(createur())return PAS_O
 const repos=id=>S.ani?.repos?.[id]&&S.ani.repos[id]>jourISO(),eligible=id=>possede(id)&&stadeAni(id)>=1&&!repos(id);
 let aniParents=[],eclosion=null;
 function ecloreAnim(t,msg){const a=ANIMAUX.find(x=>x[0]===t),d=document.createElement('dialog');d.className='ecloD';
- const b={};for(const[k,v]of Object.entries(a[2]))b[k]=v;
+ const b={},m=MULT_ST[stadeAni(t)];for(const[k,v]of Object.entries(a[2]))b[k]=v*m;
  d.innerHTML=`<div class="ecloR"></div><div class="ecloS">${spriteOeuf(t,144,'casse2')}${spriteAni(t,192,'nait2',stadeAni(t))}</div>
  <div class="ecloT"><b>${hybride(t)?'Créature légendaire !':'Nouveau compagnon !'}</b><h3>${a[1]}</h3><div class="t12">${a[3]}</div><div class="lig" style="justify-content:center">${stAni(b)}</div><div class="t12">${msg}</div><button class="btnp" data-ecloOk>${ic('etoile')}Génial !</button></div>`;
  d.addEventListener('click',e=>{if(e.target.closest('[data-ecloOk]')||e.target===d)d.close()});d.addEventListener('close',()=>d.remove());
@@ -1544,7 +1545,7 @@ function vAnimalerie(c){const A=ani0(),a=animalActif(),nourri=A.nourri===jourISO
  // élevage
  const el=ANIMAUX.filter(x=>eligible(x[0])).map(x=>x[0]);
  h+=`<h3 class="rub">${ic('pv')}Élevage<small>${ic('or')}${PRIX_ELEVAGE}</small></h3>`;
- if(el.length<2)h+=`<div class="tal lig">${ic('info',1)}<span>Il faut 2 compagnons au stade Jeune ou plus (5 liens). Unis-les pour obtenir un œuf ; certaines paires donnent une créature légendaire.</span></div>`;
+ if(el.length<2)h+=`<div class="tal lig">${ic('info',1)}<span>Il faut 2 compagnons au stade Jeune ou plus (30 liens). Unis-les pour obtenir un œuf ; certaines paires donnent une créature légendaire.</span></div>`;
  else{aniParents=aniParents.filter(x=>el.includes(x));const [p1,p2]=aniParents,cle=p1&&p2?[p1,p2].sort().join('+'):null,res=cle&&HYBR[cle];
   h+=`<div class="lig t12">Choisis 2 parents (repos de 3 jours après un élevage).</div><div class="pgrid petit">${el.map(id=>`<button data-parent="${id}" class="${aniParents.includes(id)?'sel':''}">${`<span class="slotI pslot ${aniParents.includes(id)?'equipe':''}">${spriteAni(id,48)}</span>`}</button>`).join('')}</div>
   ${cle?`<div class="tal row">${res?spriteOeuf(res,48,A.decouv.includes(res)?'':'mystere'):spriteOeuf(p1,48)}<div style="flex:1;min-width:0"><b>${nomA(p1)} + ${nomA(p2)}</b><div class="t12">${res?(A.decouv.includes(res)?`Donne un œuf de ${nomA(res)}`:'Combinaison mystère…'):'Donne un œuf de l\'un des parents'}</div></div><button class="btn" data-elever ${S.gold>=PRIX_ELEVAGE?'':'disabled'}>${ic('pv')}Unir</button></div>`:''}`}
@@ -1952,7 +1953,7 @@ function vRegion(c){const R=MW,M=modeIle(R.id),cur=curM(R.id,M),fM=n=>faitM(n,R.
  ${['entree','sortie'].map(k=>{const[x,y,w,h,d]=R[k].img;return`<button class="bat portail" data-portile="${k}" style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;z-index:${d}" aria-label="${k==='entree'?(R.id==='arcadie'?'Portail vers le village':'Portail vers la carte des îles'):'Portail vers la suite de la carte'}"><img src="assets/regions/${R.portail||'portail'}.png" alt="" width="${w}" height="${h}"></button>`}).join('')}
  ${R.spots.map(sp=>{if(voile(sp))return'';const[x,y]=ecranF(...sp.c),fait=fM(sp.n),z=Math.round(profY(y));
   const marque=`<i class="clair${sp.n===cur?' actuel':''}${fait?' fait':''}" style="transform:translate(${x-22}px,${y-9}px)"></i>`;
-  if(fait)return marque+`<button class="drapeau" data-mob="${sp.n}" aria-label="Niveau ${sp.n} gagné" style="transform:translate(${x-6}px,${y-26}px);z-index:${z}"><img src="assets/regions/drapeau.png" alt="" width="12" height="26"></button>`;
+  if(fait)return marque+vMob(sp,ennemiDe(sp.n,false,M),' vaincu')+`<button class="drapeau" data-mob="${sp.n}" aria-label="Niveau ${sp.n} gagné, rejouer" style="transform:translate(${x+12}px,${y-30}px);z-index:${z+1}"><img src="assets/regions/drapeau.png" alt="" width="12" height="26"></button>`;
   return marque+vMob(sp,ennemiDe(sp.n,false,M),sp.n!==cur&&!createur()?' cache':'')}).join('')}
  ${spB&&nb<R.spots.length?`<div class="brumeR" style="top:-400px;height:${ecranF(...spB.c)[1]-60+400}px"></div>`:''}
  <div class="herosV" id="herosV" style="transform:translate(${pos[0]-12}px,${pos[1]-34}px);z-index:${Math.round(profY(pos[1]))+2}"><div class="hfig" data-poupee="face" role="img" aria-label="Ton héros"></div><div class="hmar" data-poupee="faceMarche"></div><div class="hdos" data-poupee="dos"></div><div class="hpro" data-poupee="profil"></div></div>${animalActif()?`<div class="anile" id="aniV" style="transform:translate(${pos[0]+2}px,${pos[1]-30}px);z-index:${Math.round(profY(pos[1]))+1}">${spriteAni(animalActif(),32)}</div>`:''}
@@ -1967,9 +1968,9 @@ const hautMob=(e,boss)=>{const i=EISO[`${e.m}_${e.v||'normal'}`];return i?i.haut
 function vBoutonsIle(){return`<button class="vbtn" data-vuemonde aria-label="Voir les autres mondes"><img src="assets/regions/vig_${RG?.id||'arcadie'}.png" alt="" style="width:56px;height:53px"><span>Mondes</span></button>`}
 const NTYP={physique:'armes',foudre:'⚡ foudre',feu:'🔥 feu',poison:'☠ poison'};
 const traitsM=m=>{const f=Object.keys(m.faible).map(k=>NTYP[k]),r=Object.keys(m.res).map(k=>NTYP[k]);return`<div class="traitsN">${m.cap?`<span>${m.cap}</span>`:''}${f.length?`<span class="fa">Faible : ${f.join(', ')}</span>`:''}${r.length?`<span class="re">Résiste : ${r.join(', ')}</span>`:''}${m.type!=='physique'?`<span class="re">Attaque : ${NTYP[m.type]}</span>`:''}</div>`};
-function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n)&&(!fM||!k||ileFinie(k)):fM||n===cur,mS=statsMonstre(n,e),inconnu=n!==cur&&!fM&&!createur();
+function ficheNiveau(n){const c=compute(),sp=MW.spots.find(s=>s.n===n),k=MW.id,M=k?modeIle(k):'normal',e=ennemiDe(n,false,M),z=zoneDe(n),fM=k?faitM(n,k,M):n<=faites(),cur=k?curM(k,M):faites()+1,et=M==='normal'?etatEtape(c,n):fM?'fait':'actuelle',ok=M==='normal'?jouable(c,n):fM||n===cur,mS=statsMonstre(n,e),inconnu=n!==cur&&!fM&&!createur();
  document.querySelector('.ficheN')?.remove();const d=document.createElement('div');d.className='ficheN';
- const btn=et==='verrou'?`<button class="btn" disabled>Verrouillé · ${z.txt||''}</button>`:fM&&M==='normal'&&k&&!ileFinie(k)?`<button class="btn" disabled>Gagné ✓ · finis l'île pour débloquer le mode Héroïque</button>`:!ok?`<button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:c.energy<20&&!createur()?`<button class="btn" disabled>Énergie insuffisante (20 ⚡)</button>`:`<button class="btn atk${M!=='normal'?' '+M:''}" data-q="${n}" data-qm="${M}">${et==='fait'?'Rejouer':'Combattre'}${M!=='normal'?` (${MODES.find(x=>x[0]===M)[1]})`:''} · 20 ⚡</button>`;
+ const btn=et==='verrou'?`<button class="btn" disabled>Verrouillé · ${z.txt||''}</button>`:!ok?`<button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:c.energy<20&&!createur()?`<button class="btn" disabled>Énergie insuffisante (20 ⚡)</button>`:`<button class="btn atk${M!=='normal'?' '+M:''}" data-q="${n}" data-qm="${M}">${et==='fait'?'Rejouer':'Combattre'}${M!=='normal'?` (${MODES.find(x=>x[0]===M)[1]})`:''} · 20 ⚡</button>`;
  d.innerHTML=inconnu?`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}????</b><small>Niveau ${n} · une silhouette rôde dans la clairière…</small><button class="btn" disabled>Bats d'abord le niveau ${cur}</button>`:`<button class="fx" data-fermefiche aria-label="Fermer">×</button><b>${sp?.boss?'Boss · ':''}${titreE(e)}</b><small>Niveau ${n} · ${z.nom}${M!=='normal'?` · mode ${MODES.find(x=>x[0]===M)[1]} (récompenses ×${GAINM[M]})`:''}</small>${traitsM(mS)}${n<=ILE1&&BOBJ_N[n]&&M==='normal'?`<small class="lig" style="margin:0">${ic('coffre')}<span>Butin rare : <b>${BOBJ[BOBJ_N[n]].n}</b> (1 chance sur 10) · ${effTexte({b:BOBJ_N[n]})}</span></small>`:''}${btn}`;
  $('world').append(d)}
 /* combat sur place, sans changer d'écran */
