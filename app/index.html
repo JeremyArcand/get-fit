@@ -674,6 +674,7 @@ body.h2 .portrait.ok{background-position:-20px -34px}body.h2 .portrait.grand.ok{
 .drapIle{position:absolute;left:96px;top:6px;image-rendering:pixelated}
 .mondeV .pion{position:absolute;left:74px;top:30px;width:24px;height:32px;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 0 #0004)}.mondeV .pion .hfig{position:absolute;left:0;top:0}
 .mondeV .pion::after{content:'';position:absolute;left:3px;bottom:-1px;width:18px;height:5px;border-radius:50%;background:#0003;z-index:-1}
+.sol .mob.vaincu .spr{animation:none;transform:translateY(14%) scaleY(.8) rotate(-8deg);transform-origin:50% 100%;filter:grayscale(.35) brightness(.8)}.sol .mob.vaincu .ombreM{opacity:.35}
 .sol .mob.cache .spr{filter:brightness(0) opacity(.75)}.sol .mob.cache .ombreM{opacity:.5}
 .retourMonde{position:absolute;left:12px;top:calc(110px + env(safe-area-inset-top));z-index:9;padding:8px 12px}
 .swoosh{position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(115deg,#000 0 26px,#fff0 26px 52px);animation:swoosh .7s ease-in-out forwards}
@@ -1958,7 +1959,7 @@ function vRegion(c){const R=MW,M=modeIle(R.id),cur=curM(R.id,M),fM=n=>faitM(n,R.
  ${spB&&nb<R.spots.length?`<div class="brumeR" style="top:-400px;height:${ecranF(...spB.c)[1]-60+400}px"></div>`:''}
  <div class="herosV" id="herosV" style="transform:translate(${pos[0]-12}px,${pos[1]-34}px);z-index:${Math.round(profY(pos[1]))+2}"><div class="hfig" data-poupee="face" role="img" aria-label="Ton héros"></div><div class="hmar" data-poupee="faceMarche"></div><div class="hdos" data-poupee="dos"></div><div class="hpro" data-poupee="profil"></div></div>${animalActif()?`<div class="anile" id="aniV" style="transform:translate(${pos[0]+2}px,${pos[1]-30}px);z-index:${Math.round(profY(pos[1]))+1}">${spriteAni(animalActif(),32)}</div>`:''}
  </div></div>
- <div class="etiq" id="etiq">${R.spots.map(sp=>{if(voile(sp))return'';const[x,y]=ecranF(...sp.c),X=150+x,Y=130+y-(fM(sp.n)?34:hautMob(ennemiDe(sp.n,false,M),sp.boss)+12);return`<span class="plaque${sp.boss?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${sp.boss?'Boss · ':''}Niv. ${sp.n}</b>${fM(sp.n)?'gagné':sp.n===cur||sp.boss&&R.id==='arcadie'&&TITRE1[sp.n]?titreE(ennemiDe(sp.n,false,M)):'????'}</span>`}).join('')}</div>
+ <div class="etiq" id="etiq">${R.spots.map(sp=>{if(voile(sp)||fM(sp.n))return'';const[x,y]=ecranF(...sp.c),X=150+x,Y=130+y-(fM(sp.n)?34:hautMob(ennemiDe(sp.n,false,M),sp.boss)+12);return`<span class="plaque${sp.boss?' bleue':''}" aria-hidden="true" data-x="${X}" data-y="${Y}" style="left:${X*zIle}px;top:${Y*zIle}px"><b>${sp.boss?'Boss · ':''}Niv. ${sp.n}</b>${fM(sp.n)?'gagné':sp.n===cur||sp.boss&&R.id==='arcadie'&&TITRE1[sp.n]?titreE(ennemiDe(sp.n,false,M)):'????'}</span>`}).join('')}</div>
  </div></div>
  <div class="zoomer zv"><button id="zvPlus" aria-label="Zoom avant">+</button><button id="zvMoins" aria-label="Zoom arrière">−</button></div>
  <div class="ileTitre"><b>${zoneDe(R.spots[R.spots.length-1].n).nom}${M!=='normal'?` · ${MODES.find(x=>x[0]===M)[1]}`:''}</b><span>${modeFini(R.id,M)?(M==='corrompu'?'Île purifiée : bravo !':'Mode terminé : le mode suivant est ouvert'):M==='normal'&&!ileFinie(R.id)?'Touche un monstre pour l\'affronter':'Touche un monstre pour l\'affronter'}</span></div>
