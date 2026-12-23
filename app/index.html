@@ -674,7 +674,7 @@ body.h2 .portrait.ok{background-position:-20px -34px}body.h2 .portrait.grand.ok{
 .drapIle{position:absolute;left:96px;top:6px;image-rendering:pixelated}
 .mondeV .pion{position:absolute;left:74px;top:30px;width:24px;height:32px;pointer-events:none;z-index:3;filter:drop-shadow(0 2px 0 #0004)}.mondeV .pion .hfig{position:absolute;left:0;top:0}
 .mondeV .pion::after{content:'';position:absolute;left:3px;bottom:-1px;width:18px;height:5px;border-radius:50%;background:#0003;z-index:-1}
-.sol .mob.vaincu .spr{animation:none;transform:translateY(14%) scaleY(.8) rotate(-8deg);transform-origin:50% 100%;filter:grayscale(.35) brightness(.8)}.sol .mob.vaincu .ombreM{opacity:.35}
+.sol .mob.vaincu:not(.vpose) .spr{animation:none;transform:translateY(14%) scaleY(.8) rotate(-8deg);transform-origin:50% 100%;filter:grayscale(.35) brightness(.8)}.sol .mob.vaincu .ombreM{opacity:.35}
 .sol .mob.cache .spr{filter:brightness(0) opacity(.75)}.sol .mob.cache .ombreM{opacity:.5}
 .retourMonde{position:absolute;left:12px;top:calc(110px + env(safe-area-inset-top));z-index:9;padding:8px 12px}
 .swoosh{position:fixed;inset:0;z-index:80;pointer-events:none;background:repeating-linear-gradient(115deg,#000 0 26px,#fff0 26px 52px);animation:swoosh .7s ease-in-out forwards}
@@ -1941,6 +1941,7 @@ function departCarte(){const k=S.ileChoisie;let ok=false;try{ok=!!(k&&RGS?.[k]&&
 const mondeActif=()=>!!(RG&&SAGA&&SHEETS)&&vueCarte==='monde';
 const planche=(e,boss)=>{const nom=e.m==='harpie'?'harpie_normal':e.nom;return{nom,src:e.m==='harpie'?'assets/regions/harpie_normal.png':`assets/sprites/ennemis/${e.nom}.png`,m:EI.planches[nom],p:EI.pieds[nom],k:boss?.7:.5}};
 function vMob(sp,e,cl=''){const[x,y]=ecranF(...sp.c),z=Math.round(profY(y))+1,iso=EISO[`${e.m}_${e.v||'normal'}`];
+ if(iso?.v&&cl.includes('vaincu')){const k=GEANT[e.m]||.5,V=iso.v,[fx,fy]=V.pieds;return`<button class="mob iso vpose${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${titreE(e)} vaincu, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${V.w}px;height:${V.h}px"><i class="ombreM" style="left:${fx-30}px;top:${fy-6}px;width:60px;height:12px"></i><i class="spr" style="width:${V.w}px;height:${V.h}px;background-image:url(assets/regions/isov_${e.m}_${e.v||'normal'}.png);animation:none"></i></button>`}
  if(iso){const k=GEANT[e.m]||.5,[fx,fy]=iso.pieds;return`<button class="mob iso${sp.boss?' boss':''}${cl}" data-mob="${sp.n}" aria-label="${cl.includes('cache')?'Monstre inconnu':titreE(e)}, niveau ${sp.n}" style="transform:translate(${x-fx*k}px,${y-fy*k}px) scale(${k});z-index:${z};width:${iso.w}px;height:${iso.h}px">
   <i class="ombreM" style="left:${fx-24}px;top:${fy-7}px;width:48px;height:14px"></i><i class="spr" style="width:${iso.w}px;height:${iso.h}px;background-image:url(assets/regions/iso_${e.m}_${e.v||'normal'}.png);--fin:${-2*iso.w}px;animation-duration:1.3s;animation-timing-function:steps(2)"></i></button>`}
  const P=planche(e,sp.boss),[W,H]=P.m.cadre,[fx,fy]=P.p,n=P.m.images[0],k=P.k;
